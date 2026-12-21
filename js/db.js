@@ -227,11 +227,12 @@ function orderEffect(order) {
     existing.name = l.itemName || existing.name;
     byItem[key] = existing;
   });
+  const kind = order.paymentMethodKind || "other";
   return {
     salesTotal: amount,
-    salesCash: paid && order.paymentMethodId === "cash" ? amount : 0,
-    salesCliq: paid && order.paymentMethodId === "cliq" ? amount : 0,
-    salesOtherMethods: paid && order.paymentMethodId !== "cash" && order.paymentMethodId !== "cliq" ? amount : 0,
+    salesCash: paid && kind === "cash" ? amount : 0,
+    salesCliq: paid && kind === "cliq" ? amount : 0,
+    salesOtherMethods: paid && kind !== "cash" && kind !== "cliq" ? amount : 0,
     salesUnpaid: paid ? 0 : amount,
     byPaymentMethod: paid ? { [pmKey]: { name: order.paymentMethodName || "", amount } } : {},
     byItem
@@ -250,10 +251,11 @@ function expenseEffect(expense) {
   if (expense.supplierId || expense.supplierName) {
     bySupplier[safeKey(expense.supplierId || expense.supplierName)] = amount;
   }
+  const kind = expense.paymentMethodKind || "other";
   return {
     expensesTotal: amount,
-    expensesTillCash: paid && expense.paymentMethodId === "cash" ? amount : 0,
-    expensesOutside: paid && expense.paymentMethodId !== "cash" ? amount : 0,
+    expensesTillCash: paid && kind === "cash" ? amount : 0,
+    expensesOutside: paid && kind !== "cash" ? amount : 0,
     expensesUnpaid: paid ? 0 : amount,
     byCategory: { [catKey]: amount },
     bySubCategory,
@@ -327,6 +329,7 @@ function normalizeOrder(order) {
     packagingMethodName: order.packagingMethodName || "",
     paymentMethodId: order.paymentMethodId || null,
     paymentMethodName: order.paymentMethodName || "",
+    paymentMethodKind: order.paymentMethodKind || "other",
     paid: order.paid !== false
   };
 }
@@ -407,6 +410,7 @@ function normalizeExpense(expense) {
     amount: Number(expense.amount) || 0,
     paymentMethodId: expense.paymentMethodId || null,
     paymentMethodName: expense.paymentMethodName || "",
+    paymentMethodKind: expense.paymentMethodKind || "other",
     paid: expense.paid !== false,
     invoiced: !!expense.invoiced
   };

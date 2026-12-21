@@ -156,6 +156,14 @@
       <label class="field-label" data-i18n="settings_supplier_phone">Mobile number</label>
       <input type="tel" id="item-phone">
     </div>
+    <div class="field" id="item-kind-field">
+      <label class="field-label" data-i18n="settings_payment_kind">Counts toward</label>
+      <select id="item-kind">
+        <option value="cash" data-i18n="kind_cash">Cash (till)</option>
+        <option value="cliq" data-i18n="kind_cliq">Cliq</option>
+        <option value="other" data-i18n="kind_other">Other (not till cash)</option>
+      </select>
+    </div>
     <div class="field" id="item-categories-field">
       <label class="field-label" data-i18n="settings_supplier_categories">Supplies these categories</label>
       <div id="item-categories-list" style="display:flex; flex-direction:column; gap:7px; max-height:180px; overflow-y:auto; border:1px solid var(--line-soft); border-radius:9px; padding:10px 12px;"></div>
@@ -272,12 +280,19 @@
   }
 
   // ---------- payment methods ----------
+  function kindLabel(kind) {
+    if (kind === "cash") return t("kind_cash");
+    if (kind === "cliq") return t("kind_cliq");
+    return t("kind_other");
+  }
+
   async function renderPayments() {
     const methods = await PaymentMethods.list(true);
     document.getElementById("payments-list").innerHTML = methods.map((m) => `
       <div style="display:flex; align-items:center; justify-content:space-between; padding:16px 0; border-bottom:1px solid var(--line-soft);">
         <div>
           <div style="font-weight:600; font-size:14px; ${m.active === false ? "color:var(--muted);" : ""}">${pickLocalized(m, "name")}</div>
+          <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">${kindLabel(m.kind)}</div>
         </div>
         <div style="display:flex; align-items:center; gap:16px;">
           <button class="btn-link" data-edit="paymentMethods" data-id="${m.id}">${t("common_edit")}</button>
@@ -371,6 +386,9 @@
     document.getElementById("item-phone-field").style.display = col === "suppliers" ? "block" : "none";
     document.getElementById("item-phone").value = row ? (row.phone || "") : "";
 
+    document.getElementById("item-kind-field").style.display = col === "paymentMethods" ? "block" : "none";
+    document.getElementById("item-kind").value = row ? (row.kind || "other") : "other";
+
     document.getElementById("item-categories-field").style.display = col === "suppliers" ? "block" : "none";
     if (col === "suppliers") {
       allCategories = await Categories.list(true);
@@ -401,6 +419,7 @@
       data.phone = document.getElementById("item-phone").value.trim();
       data.categoryIds = Array.from(document.querySelectorAll(".supplier-cat-check:checked")).map((c) => c.value);
     }
+    if (col === "paymentMethods") data.kind = document.getElementById("item-kind").value;
     if (!data.nameEn) { showToast("Enter at least an English name"); return; }
 
     if (id) await colFor[col].update(id, data);

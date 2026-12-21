@@ -71,8 +71,8 @@
     });
 
     if ((await PaymentMethods.list()).length === 0) {
-      await PaymentMethods.add({ nameEn: "Cash", nameAr: "كاش" });
-      await PaymentMethods.add({ nameEn: "Cliq", nameAr: "كليك" });
+      await PaymentMethods.add({ nameEn: "Cash", nameAr: "كاش", kind: "cash" });
+      await PaymentMethods.add({ nameEn: "Cliq", nameAr: "كليك", kind: "cliq" });
     }
 
     if ((await Categories.list()).length === 0) {

@@ -337,7 +337,7 @@
     suppliers = await Suppliers.list(false);
   }
 
-  function fillSelect(select, rows, { withPrice = false, withNone = false } = {}) {
+  function fillSelect(select, rows, { withPrice = false, withNone = false, withKind = false } = {}) {
     select.innerHTML = "";
     if (withNone) {
       const noneOpt = document.createElement("option");
@@ -350,6 +350,7 @@
       opt.value = r.id;
       opt.textContent = pickLocalized(r, "name");
       if (withPrice) opt.dataset.price = r.price || 0;
+      if (withKind) opt.dataset.kind = r.kind || "other";
       select.appendChild(opt);
     });
   }
@@ -531,7 +532,7 @@
     } else {
       addOrderLine();
     }
-    fillSelect(document.getElementById("order-payment"), paymentMethods);
+    fillSelect(document.getElementById("order-payment"), paymentMethods, { withKind: true });
     if (order && order.paymentMethodId) document.getElementById("order-payment").value = order.paymentMethodId;
     fillSelect(document.getElementById("order-packaging"), packagingMethods, { withNone: true });
     if (order && order.packagingMethodId) document.getElementById("order-packaging").value = order.packagingMethodId;
@@ -572,6 +573,7 @@
       packagingMethodName: pkgOpt && pkgOpt.value ? pkgOpt.textContent : "",
       paymentMethodId: payOpt ? payOpt.value : null,
       paymentMethodName: payOpt ? payOpt.textContent : "",
+      paymentMethodKind: payOpt ? (payOpt.dataset.kind || "other") : "other",
       paid: document.getElementById("order-paid").checked,
       createdBy: currentUser.uid
     };
@@ -628,7 +630,7 @@
     if (ex && ex.subCategoryId) document.getElementById("expense-subcategory").value = ex.subCategoryId;
     fillSuppliersForCategory(ex ? ex.categoryId : document.getElementById("expense-category").value);
     if (ex && ex.supplierId) document.getElementById("expense-supplier").value = ex.supplierId;
-    fillSelect(document.getElementById("expense-payment"), paymentMethods);
+    fillSelect(document.getElementById("expense-payment"), paymentMethods, { withKind: true });
     if (ex && ex.paymentMethodId) document.getElementById("expense-payment").value = ex.paymentMethodId;
     document.getElementById("expense-description").value = ex ? (ex.description || "") : "";
     document.getElementById("expense-quantity").value = ex && ex.quantity != null ? ex.quantity : "";
@@ -661,6 +663,7 @@
       description: document.getElementById("expense-description").value.trim(),
       amount: Number(document.getElementById("expense-amount").value) || 0,
       paymentMethodId: payOpt.value, paymentMethodName: payOpt.textContent,
+      paymentMethodKind: payOpt.dataset.kind || "other",
       paid: document.getElementById("expense-paid").checked,
       invoiced: document.getElementById("expense-invoiced").checked,
       createdBy: currentUser.uid

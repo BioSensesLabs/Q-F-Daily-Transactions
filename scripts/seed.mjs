@@ -81,8 +81,8 @@ async function seedConfig() {
   });
 
   const paymentMethods = {
-    cash: { nameEn: "Cash", nameAr: "كاش", active: true },
-    cliq: { nameEn: "Cliq", nameAr: "كليك", active: true }
+    cash: { nameEn: "Cash", nameAr: "كاش", active: true, kind: "cash" },
+    cliq: { nameEn: "Cliq", nameAr: "كليك", active: true, kind: "cliq" }
   };
   await db.ref("paymentMethods").update(paymentMethods);
 
