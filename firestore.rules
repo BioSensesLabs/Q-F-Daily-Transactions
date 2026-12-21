@@ -1,0 +1,72 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function myProfile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isActive() {
+      return signedIn() && myProfile().active != false;
+    }
+
+    function isAdmin() {
+      return isActive() && myProfile().role == 'admin';
+    }
+
+    // ---------- users ----------
+    match /users/{uid} {
+      allow read: if isActive() && (request.auth.uid == uid || isAdmin());
+      // Only an Admin creates/edits/deactivates accounts. A user may not
+      // grant themselves admin or flip their own active flag.
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ---------- shared configuration ----------
+    match /config/{docId} {
+      allow read: if isActive();
+      allow write: if isAdmin();
+    }
+    match /items/{itemId} {
+      allow read: if isActive();
+      allow write: if isAdmin();
+    }
+    match /expenseCategories/{catId} {
+      allow read: if isActive();
+      allow write: if isAdmin();
+    }
+    match /paymentMethods/{methodId} {
+      allow read: if isActive();
+      allow write: if isAdmin();
+    }
+
+    // ---------- days ----------
+    match /days/{dayId} {
+      allow read: if isActive();
+      // Anyone active can open a day (create) or update it while logging
+      // sales/expenses. Only an Admin can reopen a day that was closed.
+      allow create: if isActive();
+      allow update: if isActive() &&
+        !(resource.data.status == 'closed' && request.resource.data.status == 'open' && !isAdmin());
+      allow delete: if isAdmin();
+
+      match /sales/{saleId} {
+        allow read: if isActive();
+        allow create, update: if isActive() &&
+          get(/databases/$(database)/documents/days/$(dayId)).data.status == 'open';
+        allow delete: if isAdmin();
+      }
+      match /expenses/{expId} {
+        allow read: if isActive();
+        allow create, update: if isActive() &&
+          get(/databases/$(database)/documents/days/$(dayId)).data.status == 'open';
+        allow delete: if isAdmin();
+      }
+    }
+  }
+}
