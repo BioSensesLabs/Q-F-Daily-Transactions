@@ -16,7 +16,7 @@
 <body>
 <div class="close-wrap">
   <div class="close-col">
-    <a href="day.html" style="display:inline-block; font-size:13px; font-weight:500; margin-bottom:18px;" data-i18n="close_back">← Back to today's till</a>
+    <a href="day.html" id="back-link" style="display:inline-block; font-size:13px; font-weight:500; margin-bottom:18px;" data-i18n="close_back">← Back to today's till</a>
 
     <div class="card close-card">
       <div style="font-family:var(--font-display); font-weight:600; font-size:22px; margin-bottom:4px;" data-i18n="close_title">Close today's day</div>
@@ -44,7 +44,7 @@
       </div>
 
       <div style="display:flex; gap:12px;">
-        <a href="day.html" class="btn btn-outline" style="flex:1; justify-content:center;" data-i18n="close_cancel">Cancel</a>
+        <a href="day.html" id="cancel-link" class="btn btn-outline" style="flex:1; justify-content:center;" data-i18n="close_cancel">Cancel</a>
         <button class="btn" id="confirm-close-btn" style="flex:1.4; justify-content:center; background:var(--ink); color:#fff;" data-i18n="close_confirm">Confirm &amp; close day</button>
       </div>
 
@@ -62,7 +62,23 @@
   import { formatMoney, showToast } from "./js/ui.js";
 
   initI18n();
-  const dayId = todayId();
+
+  function dateFromQuery() {
+    const raw = new URLSearchParams(window.location.search).get("date");
+    return raw && /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : todayId();
+  }
+
+  // Builds a local Date from the YYYY-MM-DD id so the label always reflects
+  // the day being closed, not the browser's actual current moment.
+  function formatDayId(id) {
+    const [y, m, d] = id.split("-").map(Number);
+    const local = new Date(y, m - 1, d);
+    return local.toLocaleDateString(getLocale() === "ar" ? "ar-JO" : "en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+  }
+
+  const dayId = dateFromQuery();
+  document.getElementById("back-link").href = `day.html?date=${dayId}`;
+  document.getElementById("cancel-link").href = `day.html?date=${dayId}`;
   let currentUser = null;
   let expected = 0;
 
@@ -94,14 +110,14 @@
     const day = await getDay(dayId);
     if (!day || day.status !== "open") {
       showToast("No open day to close");
-      window.location.href = "day.html";
+      window.location.href = `day.html?date=${dayId}`;
       return;
     }
     const totals = day.totals || {};
     const opening = day.openingFloat || 0;
     expected = opening + (totals.salesCash || 0) - (totals.expensesTillCash || 0);
 
-    document.getElementById("close-date").textContent = new Date().toLocaleDateString(getLocale() === "ar" ? "ar-JO" : "en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+    document.getElementById("close-date").textContent = formatDayId(dayId);
     document.getElementById("c-opening").textContent = money(opening);
     document.getElementById("c-sales").textContent = money(totals.salesCash || 0);
     document.getElementById("c-expenses").textContent = money(totals.expensesTillCash || 0);
@@ -116,7 +132,7 @@
     const countedCash = document.getElementById("counted-input").value;
     await closeDay(dayId, { countedCash, uid: currentUser.uid });
     showToast(t("close_confirm"));
-    window.location.href = "day.html";
+    window.location.href = `day.html?date=${dayId}`;
   });
 </script>
 </body>

@@ -15,7 +15,9 @@
       <div class="sidebar-brand-name" data-i18n="appName">Qidra wu Fakhara</div>
     </div>
     <nav>
+      <a href="calendar.html" data-i18n="nav_calendar">Calendar</a>
       <a href="day.html" class="active" data-i18n="nav_today">Today</a>
+      <a href="kitchen.html" data-i18n="nav_kitchen">Kitchen</a>
       <a href="reports.html" data-i18n="nav_reports">Reports</a>
       <div class="sidebar-divider" data-admin-only></div>
       <div class="sidebar-section-label" data-admin-only data-i18n="nav_admin">Admin</div>
@@ -53,13 +55,18 @@
 
       <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:flex-end; justify-content:space-between; margin-bottom:24px;">
         <div>
-          <div id="date-label" style="font-size:12.5px; color:var(--ink-soft); margin-bottom:4px;"></div>
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
+            <a href="calendar.html" id="back-to-calendar" style="font-size:12.5px; color:var(--ink-soft);">← <span data-i18n="nav_calendar">Calendar</span></a>
+            <button type="button" class="btn-link" id="prev-day-btn" style="font-size:12.5px;">‹</button>
+            <div id="date-label" style="font-size:12.5px; color:var(--ink-soft);"></div>
+            <button type="button" class="btn-link" id="next-day-btn" style="font-size:12.5px;">›</button>
+          </div>
           <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
             <div class="page-title" style="margin-bottom:0;" data-i18n="day_title">Today's till</div>
             <span id="status-pill" class="chip chip-active"><span class="chip-dot" style="background:var(--primary);"></span><span id="status-text"></span></span>
           </div>
         </div>
-        <a href="day-close.html" class="btn btn-accent" data-i18n="day_close_day">Close day →</a>
+        <a href="#" id="close-day-link" class="btn btn-accent" data-i18n="day_close_day">Close day →</a>
       </div>
 
       <div class="card" style="padding:20px 24px; margin-bottom:24px; display:flex; flex-wrap:wrap; gap:28px;">
@@ -99,9 +106,12 @@
               <th data-i18n="col_items">Items</th>
               <th data-i18n="col_customer">Customer</th>
               <th data-i18n="col_fulfillment">Fulfillment</th>
+              <th data-i18n="col_delivery_time">Delivery time</th>
+              <th data-i18n="col_packaging">Packaging</th>
               <th data-i18n="col_paid_via">Paid via</th>
               <th data-i18n="col_paid">Paid</th>
               <th data-i18n="col_amount">Amount</th>
+              <th></th>
             </tr></thead>
             <tbody id="sales-rows"></tbody>
           </table>
@@ -121,6 +131,7 @@
               <th data-i18n="col_amount">Amount</th>
               <th data-i18n="col_invoiced">Invoiced</th>
               <th data-i18n="col_paid">Paid</th>
+              <th></th>
             </tr></thead>
             <tbody id="expenses-rows"></tbody>
           </table>
@@ -181,9 +192,17 @@
         </select>
       </div>
       <div class="field" style="flex:1;">
-        <label class="field-label" data-i18n="col_paid_via">Paid via</label>
-        <select id="order-payment"></select>
+        <label class="field-label" data-i18n="order_delivery_time">Delivery time (optional)</label>
+        <input type="time" id="order-delivery-time">
       </div>
+    </div>
+    <div class="field">
+      <label class="field-label" data-i18n="order_packaging">Packaging method</label>
+      <select id="order-packaging"></select>
+    </div>
+    <div class="field">
+      <label class="field-label" data-i18n="col_paid_via">Paid via</label>
+      <select id="order-payment"></select>
     </div>
     <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink-soft); margin-bottom:6px;">
       <input type="checkbox" id="order-paid" checked style="width:auto;"> <span data-i18n="order_paid">Paid already</span>
@@ -268,17 +287,37 @@
   import { requireAuth } from "./js/auth-guard.js";
   import { auth } from "./js/firebase.js";
   import {
-    todayId, getGeneralConfig, getDay, openDay, Items, PaymentMethods, Categories,
-    SubCategories, Suppliers, listOrders, listExpenses, addOrder, addExpense
+    todayId, shiftDays, getGeneralConfig, getDay, openDay, Items, PaymentMethods, PackagingMethods, Categories,
+    SubCategories, Suppliers, listOrders, listExpenses, addOrder, updateOrder, removeOrder,
+    addExpense, updateExpense, removeExpense
   } from "./js/db.js";
   import { formatMoney, showToast } from "./js/ui.js";
 
   initI18n();
 
+  // The day this page operates on comes from ?date=YYYY-MM-DD (set when the
+  // user picks a day on the calendar); falls back to today if absent or malformed.
+  function dateFromQuery() {
+    const raw = new URLSearchParams(window.location.search).get("date");
+    return raw && /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : todayId();
+  }
+
+  // Builds a local Date from the YYYY-MM-DD id (not via idToDate's UTC Date,
+  // which can shift a day when formatted in the browser's local timezone) so
+  // the label always shows the actual selected day, not browser-"now".
+  function formatDayId(id) {
+    const [y, m, d] = id.split("-").map(Number);
+    const local = new Date(y, m - 1, d);
+    return local.toLocaleDateString(getLocale() === "ar" ? "ar-JO" : "en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+  }
+
   let currentUser = null;
-  let dayId = todayId();
+  let isAdmin = false;
+  let dayId = dateFromQuery();
   let dayDoc = null;
-  let items = [], paymentMethods = [], categories = [], subCategories = [], suppliers = [];
+  let items = [], paymentMethods = [], packagingMethods = [], categories = [], subCategories = [], suppliers = [];
+  let editingOrderId = null;
+  let editingExpenseId = null;
 
   function money(n) { return formatMoney(n); }
 
@@ -287,6 +326,7 @@
     document.querySelectorAll("[data-currency]").forEach((el) => { el.textContent = general.currencySymbol || "JD"; });
     items = await Items.list(false);
     paymentMethods = await PaymentMethods.list(false);
+    packagingMethods = await PackagingMethods.list(false);
     categories = await Categories.list(false);
     subCategories = await SubCategories.list(false);
     suppliers = await Suppliers.list(false);
@@ -343,11 +383,20 @@
     return v ? '<span style="color:var(--primary); font-weight:700;">✓</span>' : '<span style="color:var(--muted);">—</span>';
   }
 
+  let ordersCache = [], expensesCache = [];
+
+  function rowActions(kind, id) {
+    const removeBtn = isAdmin
+      ? `<button class="btn-link btn-danger-link" data-remove-${kind}="${id}" style="margin-inline-start:10px;">${t("common_remove")}</button>`
+      : "";
+    return `<button class="btn-link" data-edit-${kind}="${id}">${t("common_edit")}</button>${removeBtn}`;
+  }
+
   async function renderSales() {
-    const orders = await listOrders(dayId);
-    document.getElementById("sales-count").textContent = orders.length;
+    ordersCache = await listOrders(dayId);
+    document.getElementById("sales-count").textContent = ordersCache.length;
     const tbody = document.getElementById("sales-rows");
-    tbody.innerHTML = orders.map((o) => {
+    tbody.innerHTML = ordersCache.map((o) => {
       const itemsSummary = (o.items || []).map((l) => `${l.qty}× ${l.itemName}`).join(", ") || "—";
       const fulfillLabel = o.fulfillment === "delivery" ? t("fulfillment_delivery") : t("fulfillment_pickup");
       return `
@@ -355,18 +404,21 @@
         <td>${itemsSummary}</td>
         <td>${o.customerName || "—"}</td>
         <td>${fulfillLabel}</td>
+        <td class="mono">${o.deliveryTime || "—"}</td>
+        <td>${o.packagingMethodName || "—"}</td>
         <td><span class="chip ${paymentChipClass(o.paymentMethodId)}">${o.paymentMethodName || "—"}</span></td>
         <td>${checkMark(o.paid)}</td>
         <td class="mono">${money(o.amount)}</td>
+        <td style="white-space:nowrap;">${rowActions("order", o.id)}</td>
       </tr>`;
-    }).join("") || `<tr><td colspan="6" style="color:var(--muted); text-align:center; padding:20px 0;">—</td></tr>`;
+    }).join("") || `<tr><td colspan="9" style="color:var(--muted); text-align:center; padding:20px 0;">—</td></tr>`;
   }
 
   async function renderExpenses() {
-    const expenses = await listExpenses(dayId);
-    document.getElementById("expenses-count").textContent = expenses.length;
+    expensesCache = await listExpenses(dayId);
+    document.getElementById("expenses-count").textContent = expensesCache.length;
     const tbody = document.getElementById("expenses-rows");
-    tbody.innerHTML = expenses.map((ex) => `
+    tbody.innerHTML = expensesCache.map((ex) => `
       <tr>
         <td>${ex.categoryName}${ex.description ? ` — ${ex.description}` : ""}</td>
         <td>${ex.subCategoryName || "—"}</td>
@@ -375,12 +427,14 @@
         <td class="mono">${money(ex.amount)}</td>
         <td>${checkMark(ex.invoiced)}</td>
         <td>${checkMark(ex.paid)}</td>
-      </tr>`).join("") || `<tr><td colspan="7" style="color:var(--muted); text-align:center; padding:20px 0;">—</td></tr>`;
+        <td style="white-space:nowrap;">${rowActions("expense", ex.id)}</td>
+      </tr>`).join("") || `<tr><td colspan="8" style="color:var(--muted); text-align:center; padding:20px 0;">—</td></tr>`;
   }
 
   async function refreshDay() {
     dayDoc = await getDay(dayId);
     document.getElementById("loading").style.display = "none";
+    document.getElementById("date-label").textContent = formatDayId(dayId);
     if (!dayDoc || dayDoc.status !== "open") {
       document.getElementById("day-content").style.display = "none";
       document.getElementById("no-day-card").style.display = dayDoc && dayDoc.status === "closed" ? "none" : "block";
@@ -393,7 +447,6 @@
     }
     document.getElementById("no-day-card").style.display = "none";
     document.getElementById("day-content").style.display = "block";
-    document.getElementById("date-label").textContent = new Date().toLocaleDateString(getLocale() === "ar" ? "ar-JO" : "en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
     document.getElementById("status-text").textContent = t("day_open_since");
     renderStats();
     await Promise.all([renderSales(), renderExpenses()]);
@@ -458,17 +511,35 @@
     }
   });
 
-  document.getElementById("add-sale-btn").addEventListener("click", () => {
+  function openOrderModal(order) {
+    editingOrderId = order ? order.id : null;
     document.getElementById("order-lines").innerHTML = "";
-    addOrderLine();
+    if (order && order.items && order.items.length) {
+      order.items.forEach((l) => {
+        addOrderLine();
+        const row = document.getElementById("order-lines").lastElementChild;
+        const select = row.querySelector(".line-item");
+        if (l.itemId) select.value = l.itemId;
+        row.querySelector(".line-qty").value = l.qty;
+        row.querySelector(".line-amount").value = l.amount.toFixed(3);
+      });
+    } else {
+      addOrderLine();
+    }
     fillSelect(document.getElementById("order-payment"), paymentMethods);
-    document.getElementById("order-customer").value = "";
-    document.getElementById("order-description").value = "";
-    document.getElementById("order-fulfillment").value = "pickup";
-    document.getElementById("order-paid").checked = true;
+    if (order && order.paymentMethodId) document.getElementById("order-payment").value = order.paymentMethodId;
+    fillSelect(document.getElementById("order-packaging"), packagingMethods, { withNone: true });
+    if (order && order.packagingMethodId) document.getElementById("order-packaging").value = order.packagingMethodId;
+    document.getElementById("order-customer").value = order ? (order.customerName || "") : "";
+    document.getElementById("order-description").value = order ? (order.description || "") : "";
+    document.getElementById("order-fulfillment").value = order ? (order.fulfillment || "pickup") : "pickup";
+    document.getElementById("order-delivery-time").value = order ? (order.deliveryTime || "") : "";
+    document.getElementById("order-paid").checked = order ? order.paid !== false : true;
     recalcOrderTotal();
     openModal("sale-modal");
-  });
+  }
+
+  document.getElementById("add-sale-btn").addEventListener("click", () => openOrderModal(null));
 
   document.getElementById("save-sale-btn").addEventListener("click", async () => {
     const lines = [];
@@ -484,19 +555,41 @@
     if (!lines.length) { showToast(t("order_add_line")); return; }
     const paySelect = document.getElementById("order-payment");
     const payOpt = paySelect.options[paySelect.selectedIndex];
-    await addOrder(dayId, {
+    const pkgSelect = document.getElementById("order-packaging");
+    const pkgOpt = pkgSelect.options[pkgSelect.selectedIndex];
+    const payload = {
       items: lines,
       customerName: document.getElementById("order-customer").value.trim(),
       description: document.getElementById("order-description").value.trim(),
       fulfillment: document.getElementById("order-fulfillment").value,
+      deliveryTime: document.getElementById("order-delivery-time").value || null,
+      packagingMethodId: pkgOpt && pkgOpt.value ? pkgOpt.value : null,
+      packagingMethodName: pkgOpt && pkgOpt.value ? pkgOpt.textContent : "",
       paymentMethodId: payOpt ? payOpt.value : null,
       paymentMethodName: payOpt ? payOpt.textContent : "",
       paid: document.getElementById("order-paid").checked,
       createdBy: currentUser.uid
-    });
+    };
+    if (editingOrderId) await updateOrder(dayId, editingOrderId, payload);
+    else await addOrder(dayId, payload);
     closeModal("sale-modal");
     showToast(t("common_save"));
     await refreshDay();
+  });
+
+  document.getElementById("sales-rows").addEventListener("click", async (e) => {
+    const editBtn = e.target.closest("[data-edit-order]");
+    const removeBtn = e.target.closest("[data-remove-order]");
+    if (editBtn) {
+      const order = ordersCache.find((o) => o.id === editBtn.dataset.editOrder);
+      if (order) openOrderModal(order);
+    }
+    if (removeBtn) {
+      if (confirm(t("common_remove") + "?")) {
+        await removeOrder(dayId, removeBtn.dataset.removeOrder);
+        await refreshDay();
+      }
+    }
   });
 
   // ---------- expenses ----------
@@ -509,20 +602,38 @@
     fillSelect(document.getElementById("expense-subcategory"), filtered, { withNone: true });
   }
 
-  document.getElementById("expense-category").addEventListener("change", refreshExpenseSubcategories);
+  // Suppliers can be mapped to one or more categories (set in Settings).
+  // A supplier with no categories mapped at all is treated as "general"
+  // and shown regardless of which category is picked.
+  function fillSuppliersForCategory(categoryId) {
+    const filtered = suppliers.filter((s) => !s.categoryIds || s.categoryIds.length === 0 || s.categoryIds.includes(categoryId));
+    fillSelect(document.getElementById("expense-supplier"), filtered, { withNone: true });
+  }
 
-  document.getElementById("add-expense-btn").addEventListener("click", () => {
-    fillSelect(document.getElementById("expense-category"), categories);
+  document.getElementById("expense-category").addEventListener("change", () => {
     refreshExpenseSubcategories();
-    fillSelect(document.getElementById("expense-supplier"), suppliers, { withNone: true });
-    fillSelect(document.getElementById("expense-payment"), paymentMethods);
-    document.getElementById("expense-description").value = "";
-    document.getElementById("expense-quantity").value = "";
-    document.getElementById("expense-amount").value = "";
-    document.getElementById("expense-paid").checked = true;
-    document.getElementById("expense-invoiced").checked = false;
-    openModal("expense-modal");
+    fillSuppliersForCategory(document.getElementById("expense-category").value);
   });
+
+  function openExpenseModal(ex) {
+    editingExpenseId = ex ? ex.id : null;
+    fillSelect(document.getElementById("expense-category"), categories);
+    if (ex && ex.categoryId) document.getElementById("expense-category").value = ex.categoryId;
+    refreshExpenseSubcategories();
+    if (ex && ex.subCategoryId) document.getElementById("expense-subcategory").value = ex.subCategoryId;
+    fillSuppliersForCategory(ex ? ex.categoryId : document.getElementById("expense-category").value);
+    if (ex && ex.supplierId) document.getElementById("expense-supplier").value = ex.supplierId;
+    fillSelect(document.getElementById("expense-payment"), paymentMethods);
+    if (ex && ex.paymentMethodId) document.getElementById("expense-payment").value = ex.paymentMethodId;
+    document.getElementById("expense-description").value = ex ? (ex.description || "") : "";
+    document.getElementById("expense-quantity").value = ex && ex.quantity != null ? ex.quantity : "";
+    document.getElementById("expense-amount").value = ex ? ex.amount : "";
+    document.getElementById("expense-paid").checked = ex ? ex.paid !== false : true;
+    document.getElementById("expense-invoiced").checked = ex ? !!ex.invoiced : false;
+    openModal("expense-modal");
+  }
+
+  document.getElementById("add-expense-btn").addEventListener("click", () => openExpenseModal(null));
 
   document.getElementById("save-expense-btn").addEventListener("click", async () => {
     const catSelect = document.getElementById("expense-category");
@@ -535,7 +646,7 @@
     const payOpt = paySelect.options[paySelect.selectedIndex];
     if (!catOpt || !payOpt) return;
     const qtyRaw = document.getElementById("expense-quantity").value;
-    await addExpense(dayId, {
+    const payload = {
       categoryId: catOpt.value, categoryName: catOpt.textContent,
       subCategoryId: subOpt && subOpt.value ? subOpt.value : null,
       subCategoryName: subOpt && subOpt.value ? subOpt.textContent : "",
@@ -548,16 +659,46 @@
       paid: document.getElementById("expense-paid").checked,
       invoiced: document.getElementById("expense-invoiced").checked,
       createdBy: currentUser.uid
-    });
+    };
+    if (editingExpenseId) await updateExpense(dayId, editingExpenseId, payload);
+    else await addExpense(dayId, payload);
     closeModal("expense-modal");
     showToast(t("common_save"));
     await refreshDay();
   });
 
+  document.getElementById("expenses-rows").addEventListener("click", async (e) => {
+    const editBtn = e.target.closest("[data-edit-expense]");
+    const removeBtn = e.target.closest("[data-remove-expense]");
+    if (editBtn) {
+      const ex = expensesCache.find((x) => x.id === editBtn.dataset.editExpense);
+      if (ex) openExpenseModal(ex);
+    }
+    if (removeBtn) {
+      if (confirm(t("common_remove") + "?")) {
+        await removeExpense(dayId, removeBtn.dataset.removeExpense);
+        await refreshDay();
+      }
+    }
+  });
+
   document.addEventListener("localechange", () => { if (dayDoc) refreshDay(); });
 
-  requireAuth({ role: "any" }).then(async ({ user }) => {
+  document.getElementById("prev-day-btn").addEventListener("click", () => {
+    window.location.href = `day.html?date=${shiftDays(dayId, -1)}`;
+  });
+  document.getElementById("next-day-btn").addEventListener("click", () => {
+    window.location.href = `day.html?date=${shiftDays(dayId, 1)}`;
+  });
+  document.getElementById("close-day-link").addEventListener("click", (e) => {
+    e.preventDefault();
+    window.location.href = `day-close.html?date=${dayId}`;
+  });
+
+  requireAuth({ role: "any" }).then(async ({ user, profile }) => {
     currentUser = user;
+    isAdmin = profile.role === "admin";
+    document.getElementById("date-label").textContent = formatDayId(dayId);
     await loadConfig();
     await refreshDay();
   });

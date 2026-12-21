@@ -18,7 +18,9 @@
       <div class="sidebar-brand-name" data-i18n="appName">Qidra wu Fakhara</div>
     </div>
     <nav>
+      <a href="calendar.html" data-i18n="nav_calendar">Calendar</a>
       <a href="day.html" data-i18n="nav_today">Today</a>
+      <a href="kitchen.html" data-i18n="nav_kitchen">Kitchen</a>
       <a href="reports.html" data-i18n="nav_reports">Reports</a>
       <div class="sidebar-divider" data-admin-only></div>
       <div class="sidebar-section-label" data-admin-only data-i18n="nav_admin">Admin</div>
@@ -48,6 +50,7 @@
       <button data-tab="subcategories" data-i18n="settings_tab_subcategories">Sub-categories</button>
       <button data-tab="suppliers" data-i18n="settings_tab_suppliers">Suppliers</button>
       <button data-tab="payments" data-i18n="settings_tab_payments">Payment methods</button>
+      <button data-tab="packaging" data-i18n="settings_tab_packaging">Packaging methods</button>
       <button data-tab="info" data-i18n="settings_tab_info">Restaurant info</button>
     </div>
 
@@ -89,6 +92,14 @@
       </div>
     </div>
 
+    <!-- Packaging methods -->
+    <div class="card" id="tab-packaging" style="display:none; padding:8px 20px;">
+      <div id="packaging-list"></div>
+      <div style="padding:16px 0 8px;">
+        <button class="btn-link" id="add-packaging-btn" data-i18n="settings_add_packaging">+ Add packaging method</button>
+      </div>
+    </div>
+
     <!-- Restaurant info -->
     <div class="card" id="tab-info" style="display:none; padding:22px 24px; max-width:520px;">
       <div style="font-weight:600; font-size:14.5px; margin-bottom:18px;" data-i18n="settings_tab_info">Restaurant info</div>
@@ -124,6 +135,10 @@
 <div class="modal-overlay" id="item-modal" style="display:none;">
   <div class="modal">
     <h3 id="item-modal-title"></h3>
+    <div class="field" id="item-parent-field">
+      <label class="field-label" data-i18n="settings_parent_category">Parent category</label>
+      <select id="item-parent"></select>
+    </div>
     <div class="field">
       <label class="field-label" data-i18n="common_name_en">Name (English)</label>
       <input type="text" id="item-name-en">
@@ -136,9 +151,13 @@
       <label class="field-label" data-i18n="settings_default_price">Default price</label>
       <input type="number" step="0.001" id="item-price">
     </div>
-    <div class="field" id="item-parent-field">
-      <label class="field-label" data-i18n="settings_parent_category">Parent category</label>
-      <select id="item-parent"></select>
+    <div class="field" id="item-phone-field">
+      <label class="field-label" data-i18n="settings_supplier_phone">Mobile number</label>
+      <input type="tel" id="item-phone">
+    </div>
+    <div class="field" id="item-categories-field">
+      <label class="field-label" data-i18n="settings_supplier_categories">Supplies these categories</label>
+      <div id="item-categories-list" style="display:flex; flex-direction:column; gap:7px; max-height:180px; overflow-y:auto; border:1px solid var(--line-soft); border-radius:9px; padding:10px 12px;"></div>
     </div>
     <div class="modal-actions">
       <button class="btn btn-outline" data-close-modal data-i18n="common_cancel">Cancel</button>
@@ -150,7 +169,7 @@
 <script type="module">
   import { initI18n, t, pickLocalized } from "./js/i18n.js";
   import { requireAuth } from "./js/auth-guard.js";
-  import { Items, Categories, SubCategories, Suppliers, PaymentMethods, getGeneralConfig, saveGeneralConfig } from "./js/db.js";
+  import { Items, Categories, SubCategories, Suppliers, PaymentMethods, PackagingMethods, getGeneralConfig, saveGeneralConfig } from "./js/db.js";
   import { formatMoney, showToast } from "./js/ui.js";
 
   initI18n();
@@ -159,7 +178,7 @@
   let allCategories = []; // cached for the sub-category parent dropdown
 
   // ---------- tabs ----------
-  const tabs = ["items", "categories", "subcategories", "suppliers", "payments", "info"];
+  const tabs = ["items", "categories", "subcategories", "suppliers", "payments", "packaging", "info"];
   document.getElementById("tabs").addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-tab]");
     if (!btn) return;
@@ -228,16 +247,26 @@
 
   // ---------- suppliers ----------
   async function renderSuppliers() {
+    allCategories = await Categories.list(true);
     const sups = await Suppliers.list(true);
     sups.sort((a, b) => pickLocalized(a, "name").localeCompare(pickLocalized(b, "name")));
-    document.getElementById("suppliers-grid").innerHTML = sups.map((s) => `
-      <div class="cat-chip" style="${s.active === false ? "opacity:0.5;" : ""}">
-        <span>${pickLocalized(s, "name")}</span>
-        <span>
-          <button class="btn-link" data-edit="suppliers" data-id="${s.id}" style="margin-inline-end:8px;">${t("common_edit")}</button>
-          <button class="btn-link btn-danger-link" data-remove="suppliers" data-id="${s.id}">×</button>
-        </span>
-      </div>`).join("") + `
+    document.getElementById("suppliers-grid").innerHTML = sups.map((s) => {
+      const mappedNames = (s.categoryIds || []).map((cid) => {
+        const c = allCategories.find((x) => x.id === cid);
+        return c ? pickLocalized(c, "name") : null;
+      }).filter(Boolean);
+      return `
+      <div class="cat-chip" style="${s.active === false ? "opacity:0.5;" : ""} flex-direction:column; align-items:stretch; gap:4px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span>${pickLocalized(s, "name")}</span>
+          <span>
+            <button class="btn-link" data-edit="suppliers" data-id="${s.id}" style="margin-inline-end:8px;">${t("common_edit")}</button>
+            <button class="btn-link btn-danger-link" data-remove="suppliers" data-id="${s.id}">×</button>
+          </span>
+        </div>
+        <div style="font-size:11.5px; color:var(--muted);">${s.phone ? s.phone : ""}${s.phone && mappedNames.length ? " · " : ""}${mappedNames.join(", ")}</div>
+      </div>`;
+    }).join("") + `
       <button class="btn" id="add-supplier-btn" style="justify-content:center; border:1.5px dashed #C7D0C3; background:transparent; color:var(--primary);">${t("settings_add_supplier")}</button>`;
   }
 
@@ -256,9 +285,24 @@
       </div>`).join("");
   }
 
+  // ---------- packaging methods ----------
+  async function renderPackaging() {
+    const methods = await PackagingMethods.list(true);
+    document.getElementById("packaging-list").innerHTML = methods.map((m) => `
+      <div style="display:flex; align-items:center; justify-content:space-between; padding:16px 0; border-bottom:1px solid var(--line-soft);">
+        <div>
+          <div style="font-weight:600; font-size:14px; ${m.active === false ? "color:var(--muted);" : ""}">${pickLocalized(m, "name")}</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:16px;">
+          <button class="btn-link" data-edit="packagingMethods" data-id="${m.id}">${t("common_edit")}</button>
+          <button class="toggle ${m.active === false ? "off" : "on"}" data-toggle="packagingMethods" data-id="${m.id}" data-active="${m.active !== false}"><span class="knob"></span></button>
+        </div>
+      </div>`).join("");
+  }
+
   // ---------- generic edit/remove/toggle ----------
-  const colFor = { items: Items, categories: Categories, subcategories: SubCategories, suppliers: Suppliers, paymentMethods: PaymentMethods };
-  const rendererFor = { items: renderItems, categories: renderCategories, subcategories: renderSubcategories, suppliers: renderSuppliers, paymentMethods: renderPayments };
+  const colFor = { items: Items, categories: Categories, subcategories: SubCategories, suppliers: Suppliers, paymentMethods: PaymentMethods, packagingMethods: PackagingMethods };
+  const rendererFor = { items: renderItems, categories: renderCategories, subcategories: renderSubcategories, suppliers: renderSuppliers, paymentMethods: renderPayments, packagingMethods: renderPackaging };
 
   document.addEventListener("click", async (e) => {
     const editBtn = e.target.closest("[data-edit]");
@@ -292,12 +336,13 @@
     if (e.target.id === "add-subcategory-btn") openItemModal("subcategories", null);
     if (e.target.id === "add-supplier-btn") openItemModal("suppliers", null);
     if (e.target.id === "add-payment-btn") openItemModal("paymentMethods", null);
+    if (e.target.id === "add-packaging-btn") openItemModal("packagingMethods", null);
   });
 
   const addLabelFor = {
     items: "settings_add_item", categories: "settings_add_category",
     subcategories: "settings_add_subcategory", suppliers: "settings_add_supplier",
-    paymentMethods: "settings_add_payment"
+    paymentMethods: "settings_add_payment", packagingMethods: "settings_add_packaging"
   };
 
   async function openItemModal(col, row) {
@@ -322,6 +367,20 @@
       if (row && row.categoryId) select.value = row.categoryId;
     }
 
+    document.getElementById("item-phone-field").style.display = col === "suppliers" ? "block" : "none";
+    document.getElementById("item-phone").value = row ? (row.phone || "") : "";
+
+    document.getElementById("item-categories-field").style.display = col === "suppliers" ? "block" : "none";
+    if (col === "suppliers") {
+      allCategories = await Categories.list(true);
+      const checkedIds = new Set((row && row.categoryIds) || []);
+      document.getElementById("item-categories-list").innerHTML = allCategories.map((c) => `
+        <label style="display:flex; align-items:center; gap:8px; font-size:13px;">
+          <input type="checkbox" class="supplier-cat-check" value="${c.id}" style="width:auto;" ${checkedIds.has(c.id) ? "checked" : ""}>
+          <span>${pickLocalized(c, "name")}</span>
+        </label>`).join("") || `<div style="color:var(--muted); font-size:13px;">—</div>`;
+    }
+
     document.getElementById("item-modal").style.display = "flex";
   }
 
@@ -337,6 +396,10 @@
     };
     if (col === "items") data.price = Number(document.getElementById("item-price").value) || 0;
     if (col === "subcategories") data.categoryId = document.getElementById("item-parent").value;
+    if (col === "suppliers") {
+      data.phone = document.getElementById("item-phone").value.trim();
+      data.categoryIds = Array.from(document.querySelectorAll(".supplier-cat-check:checked")).map((c) => c.value);
+    }
     if (!data.nameEn) { showToast("Enter at least an English name"); return; }
 
     if (id) await colFor[col].update(id, data);
@@ -369,13 +432,13 @@
   });
 
   document.addEventListener("localechange", () => {
-    renderItems(); renderCategories(); renderSubcategories(); renderSuppliers(); renderPayments();
+    renderItems(); renderCategories(); renderSubcategories(); renderSuppliers(); renderPayments(); renderPackaging();
   });
 
   requireAuth({ role: "admin" }).then(async () => {
     const general = await getGeneralConfig();
     currencySymbol = general.currencySymbol || "JD";
-    await Promise.all([renderItems(), renderCategories(), renderSubcategories(), renderSuppliers(), renderPayments(), renderInfo()]);
+    await Promise.all([renderItems(), renderCategories(), renderSubcategories(), renderSuppliers(), renderPayments(), renderPackaging(), renderInfo()]);
   });
 </script>
 </body>

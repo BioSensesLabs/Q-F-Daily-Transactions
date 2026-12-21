@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendar — Qidra wu Fakhara</title>
+<link rel="stylesheet" href="css/styles.css">
+<style>
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+  .cal-weekday { text-align: center; font-size: 11.5px; font-weight: 600; color: var(--ink-soft); padding-bottom: 6px; }
+  .cal-cell {
+    aspect-ratio: 1 / 0.82; border-radius: 10px; border: 1px solid var(--line-soft);
+    padding: 8px 9px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;
+    background: #fff; transition: border-color .12s, box-shadow .12s;
+  }
+  .cal-cell:hover { border-color: var(--primary); box-shadow: 0 2px 8px rgba(47,93,66,0.1); }
+  .cal-cell.empty { visibility: hidden; cursor: default; }
+  .cal-cell.is-today { border: 1.5px solid var(--accent); background: var(--accent-wash); }
+  .cal-daynum { font-weight: 600; font-size: 14px; }
+  .cal-status { font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 999px; align-self: flex-start; }
+  .cal-status.open { background: var(--primary-wash); color: var(--primary); }
+  .cal-status.closed { background: #EDEFEA; color: var(--ink-soft); }
+  .cal-net { font-size: 10.5px; font-family: var(--font-mono, monospace); color: var(--ink-soft); }
+  @media (max-width: 760px) {
+    .cal-grid { gap: 5px; }
+    .cal-cell { padding: 6px; border-radius: 8px; }
+    .cal-daynum { font-size: 12.5px; }
+    .cal-status, .cal-net { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo"><img src="assets/logo.jpg" alt=""></div>
+      <div class="sidebar-brand-name" data-i18n="appName">Qidra wu Fakhara</div>
+    </div>
+    <nav>
+      <a href="calendar.html" class="active" data-i18n="nav_calendar">Calendar</a>
+      <a href="day.html" data-i18n="nav_today">Today</a>
+      <a href="kitchen.html" data-i18n="nav_kitchen">Kitchen</a>
+      <a href="reports.html" data-i18n="nav_reports">Reports</a>
+      <div class="sidebar-divider" data-admin-only></div>
+      <div class="sidebar-section-label" data-admin-only data-i18n="nav_admin">Admin</div>
+      <a href="admin-users.html" data-admin-only data-i18n="nav_users">Users</a>
+      <a href="admin-settings.html" data-admin-only data-i18n="nav_settings">Settings</a>
+    </nav>
+    <div class="sidebar-footer">
+      <button type="button" class="lang-toggle" data-lang-toggle>AR</button>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div class="avatar" data-user-initials>··</div>
+        <div>
+          <div style="font-size:13px; font-weight:500;" data-user-name>…</div>
+          <div style="font-size:11px; color:rgba(242,244,239,0.5);" data-user-role data-i18n="role_cashier">Cashier</div>
+        </div>
+      </div>
+      <a href="#" data-signout style="font-size:12.5px; color:rgba(242,244,239,0.55);" data-i18n="nav_signout">Sign out</a>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="page-title" data-i18n="calendar_title">Calendar</div>
+    <div class="page-subtitle" data-i18n="calendar_subtitle">Pick a day to open the till, review it, or re-open it.</div>
+
+    <div class="card" style="padding:20px 22px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;">
+        <button class="btn btn-sm" id="prev-month-btn" style="background:#F6F7F3;">‹</button>
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div id="month-label" style="font-family:var(--font-display); font-weight:600; font-size:18px;"></div>
+          <button class="btn-link" id="go-today-btn" data-i18n="calendar_go_today">Jump to today</button>
+        </div>
+        <button class="btn btn-sm" id="next-month-btn" style="background:#F6F7F3;">›</button>
+      </div>
+
+      <div class="cal-grid" id="weekday-row"></div>
+      <div class="cal-grid" id="cal-grid" style="margin-top:8px;"></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initI18n, getLocale, t } from "./js/i18n.js";
+  import { requireAuth } from "./js/auth-guard.js";
+  import { todayId, idToDate, startOfMonthId, endOfMonthId, daySpan, getDaysInRange } from "./js/db.js";
+  import { formatMoney } from "./js/ui.js";
+
+  initI18n();
+
+  const today = todayId();
+  let anchor = today; // any date within the month currently displayed
+
+  function weekdayLabels() {
+    // Generate locale-correct short weekday names without hardcoding
+    // translations — anchor on a known Sunday (2023-01-01) and step forward.
+    const base = new Date(Date.UTC(2023, 0, 1)); // a Sunday
+    const locale = getLocale() === "ar" ? "ar-JO" : "en-US";
+    return Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(base);
+      d.setUTCDate(base.getUTCDate() + i);
+      return d.toLocaleDateString(locale, { weekday: "short", timeZone: "UTC" });
+    });
+  }
+
+  function renderWeekdayRow() {
+    document.getElementById("weekday-row").innerHTML = weekdayLabels()
+      .map((w) => `<div class="cal-weekday">${w}</div>`).join("");
+  }
+
+  async function renderMonth() {
+    const monthStart = startOfMonthId(anchor);
+    const monthEnd = endOfMonthId(anchor);
+    const totalDays = daySpan(monthStart, monthEnd);
+    const firstDow = idToDate(monthStart).getUTCDay(); // 0 = Sunday
+
+    const locale = getLocale() === "ar" ? "ar-JO" : "en-US";
+    document.getElementById("month-label").textContent =
+      idToDate(monthStart).toLocaleDateString(locale, { month: "long", year: "numeric", timeZone: "UTC" });
+
+    const days = await getDaysInRange(monthStart, monthEnd);
+    const byId = {};
+    days.forEach((d) => { byId[d.id] = d; });
+
+    const cells = [];
+    for (let i = 0; i < firstDow; i++) cells.push(`<div class="cal-cell empty"></div>`);
+    for (let dayNum = 1; dayNum <= totalDays; dayNum++) {
+      const id = `${monthStart.slice(0, 8)}${String(dayNum).padStart(2, "0")}`;
+      const doc = byId[id];
+      const isToday = id === today;
+      let statusHtml = `<span class="cal-status closed" style="background:transparent; color:var(--muted);">${t("calendar_status_none")}</span>`;
+      let netHtml = "";
+      if (doc) {
+        const totals = doc.totals || {};
+        const net = (totals.salesTotal || 0) - (totals.expensesTotal || 0);
+        if (doc.status === "open") {
+          statusHtml = `<span class="cal-status open">${t("calendar_status_open")}</span>`;
+        } else {
+          statusHtml = `<span class="cal-status closed">${t("calendar_status_closed")}</span>`;
+        }
+        netHtml = `<span class="cal-net">${(net >= 0 ? "+" : "")}${formatMoney(net)}</span>`;
+      }
+      cells.push(`
+        <div class="cal-cell${isToday ? " is-today" : ""}" data-date="${id}">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <span class="cal-daynum">${dayNum}</span>
+            ${isToday ? `<span style="font-size:9.5px; font-weight:700; color:var(--accent-ink); background:var(--accent-wash); padding:1px 6px; border-radius:999px;">${t("calendar_today_chip")}</span>` : ""}
+          </div>
+          <div style="display:flex; flex-direction:column; gap:3px;">
+            ${statusHtml}
+            ${netHtml}
+          </div>
+        </div>`);
+    }
+    document.getElementById("cal-grid").innerHTML = cells.join("");
+  }
+
+  document.getElementById("cal-grid").addEventListener("click", (e) => {
+    const cell = e.target.closest(".cal-cell[data-date]");
+    if (!cell) return;
+    window.location.href = `day.html?date=${cell.dataset.date}`;
+  });
+
+  document.getElementById("prev-month-btn").addEventListener("click", () => {
+    const [y, m] = startOfMonthId(anchor).split("-").map(Number);
+    anchor = todayId(new Date(Date.UTC(y, m - 2, 15))); // mid-month to stay safely inside target month
+    renderMonth();
+  });
+  document.getElementById("next-month-btn").addEventListener("click", () => {
+    const [y, m] = startOfMonthId(anchor).split("-").map(Number);
+    anchor = todayId(new Date(Date.UTC(y, m, 15)));
+    renderMonth();
+  });
+  document.getElementById("go-today-btn").addEventListener("click", () => {
+    anchor = today;
+    renderMonth();
+  });
+
+  document.addEventListener("localechange", () => { renderWeekdayRow(); renderMonth(); });
+
+  requireAuth({ role: "any" }).then(async () => {
+    renderWeekdayRow();
+    await renderMonth();
+  });
+</script>
+</body>
+</html>

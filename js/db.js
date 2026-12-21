@@ -68,6 +68,14 @@ export function startOfYearId(id) {
   return `${y}-01-01`;
 }
 
+export function endOfMonthId(id) {
+  const [y, m] = id.split("-").map(Number);
+  // Date.UTC's month arg is 0-indexed, so passing the 1-indexed target month
+  // number here means "day 0 of the month after" — i.e. the last day of
+  // the target month itself.
+  return todayId(new Date(Date.UTC(y, m, 0)));
+}
+
 export function shiftDays(id, n) {
   const date = idToDate(id);
   date.setUTCDate(date.getUTCDate() + n);
@@ -136,6 +144,7 @@ export const Categories = collectionHelpers("expenseCategories");
 export const SubCategories = collectionHelpers("expenseSubCategories"); // { categoryId, nameEn, nameAr, active }
 export const Suppliers = collectionHelpers("suppliers");
 export const PaymentMethods = collectionHelpers("paymentMethods");
+export const PackagingMethods = collectionHelpers("packagingMethods");
 
 // ---------- users ----------
 
@@ -200,6 +209,98 @@ export async function reopenDay(dayId) {
   await update(ref(db, `days/${dayId}`), { status: "open" });
 }
 
+// ---------- totals delta helpers (shared by create/update/delete) ----------
+// Each "effect" describes what an order/expense contributes to days/{id}/totals.
+// Applying it with sign=+1 adds that contribution; sign=-1 removes it — so
+// editing or deleting an entry is just "subtract its old effect, add its new
+// one" inside a single transaction, instead of three separate code paths.
+
+function orderEffect(order) {
+  const amount = (order.items || []).reduce((sum, l) => sum + (Number(l.amount) || 0), 0);
+  const paid = order.paid !== false;
+  const pmKey = safeKey(order.paymentMethodId || order.paymentMethodName || "other");
+  const byItem = {};
+  (order.items || []).forEach((l) => {
+    const key = safeKey(l.itemId || l.itemName || "item");
+    const existing = byItem[key] || { name: l.itemName || "", amount: 0 };
+    existing.amount += Number(l.amount) || 0;
+    existing.name = l.itemName || existing.name;
+    byItem[key] = existing;
+  });
+  return {
+    salesTotal: amount,
+    salesCash: paid && order.paymentMethodId === "cash" ? amount : 0,
+    salesCliq: paid && order.paymentMethodId === "cliq" ? amount : 0,
+    salesOtherMethods: paid && order.paymentMethodId !== "cash" && order.paymentMethodId !== "cliq" ? amount : 0,
+    salesUnpaid: paid ? 0 : amount,
+    byPaymentMethod: paid ? { [pmKey]: { name: order.paymentMethodName || "", amount } } : {},
+    byItem
+  };
+}
+
+function expenseEffect(expense) {
+  const amount = Number(expense.amount) || 0;
+  const paid = expense.paid !== false;
+  const catKey = safeKey(expense.categoryId || expense.categoryName || "other");
+  const bySubCategory = {};
+  if (expense.subCategoryId || expense.subCategoryName) {
+    bySubCategory[safeKey(expense.subCategoryId || expense.subCategoryName)] = amount;
+  }
+  const bySupplier = {};
+  if (expense.supplierId || expense.supplierName) {
+    bySupplier[safeKey(expense.supplierId || expense.supplierName)] = amount;
+  }
+  return {
+    expensesTotal: amount,
+    expensesTillCash: paid && expense.paymentMethodId === "cash" ? amount : 0,
+    expensesOutside: paid && expense.paymentMethodId !== "cash" ? amount : 0,
+    expensesUnpaid: paid ? 0 : amount,
+    byCategory: { [catKey]: amount },
+    bySubCategory,
+    bySupplier
+  };
+}
+
+function applyScalar(totals, key, delta, sign) {
+  totals[key] = (totals[key] || 0) + sign * delta;
+}
+
+function applyAmountMap(totals, mapKey, entries, sign) {
+  if (!totals[mapKey]) totals[mapKey] = {};
+  Object.entries(entries).forEach(([key, v]) => {
+    const amount = typeof v === "object" ? v.amount : v;
+    const name = typeof v === "object" ? v.name : undefined;
+    if (typeof v === "object") {
+      const existing = totals[mapKey][key] || { name: name || "", amount: 0 };
+      existing.amount += sign * amount;
+      existing.name = name || existing.name;
+      totals[mapKey][key] = existing;
+    } else {
+      totals[mapKey][key] = (totals[mapKey][key] || 0) + sign * amount;
+    }
+  });
+}
+
+function applyOrderEffect(totals, effect, sign) {
+  applyScalar(totals, "salesTotal", effect.salesTotal, sign);
+  applyScalar(totals, "salesCash", effect.salesCash, sign);
+  applyScalar(totals, "salesCliq", effect.salesCliq, sign);
+  applyScalar(totals, "salesOtherMethods", effect.salesOtherMethods, sign);
+  applyScalar(totals, "salesUnpaid", effect.salesUnpaid, sign);
+  applyAmountMap(totals, "byPaymentMethod", effect.byPaymentMethod, sign);
+  applyAmountMap(totals, "byItem", effect.byItem, sign);
+}
+
+function applyExpenseEffect(totals, effect, sign) {
+  applyScalar(totals, "expensesTotal", effect.expensesTotal, sign);
+  applyScalar(totals, "expensesTillCash", effect.expensesTillCash, sign);
+  applyScalar(totals, "expensesOutside", effect.expensesOutside, sign);
+  applyScalar(totals, "expensesUnpaid", effect.expensesUnpaid, sign);
+  applyAmountMap(totals, "byCategory", effect.byCategory, sign);
+  applyAmountMap(totals, "bySubCategory", effect.bySubCategory, sign);
+  applyAmountMap(totals, "bySupplier", effect.bySupplier, sign);
+}
+
 // ---------- orders (replaces the old single-line "sales") ----------
 
 export async function listOrders(dayId) {
@@ -207,66 +308,83 @@ export async function listOrders(dayId) {
   return snapToArray(snap).reverse(); // newest first
 }
 
-export async function addOrder(dayId, order) {
-  const statusSnap = await get(ref(db, `days/${dayId}/status`));
-  if (statusSnap.val() !== "open") throw new Error("day-not-open");
-
-  const lines = (order.items || []).map((l) => ({
+function normalizeOrder(order) {
+  const items = (order.items || []).map((l) => ({
     itemId: l.itemId || null,
     itemName: l.itemName || "",
     qty: Number(l.qty) || 0,
     unitPrice: Number(l.unitPrice) || 0,
     amount: Number(l.amount) || 0
   }));
-  const amount = lines.reduce((sum, l) => sum + l.amount, 0);
-
-  const orderRef = push(ref(db, `dayOrders/${dayId}`));
-  await set(orderRef, {
-    items: lines,
-    amount,
+  return {
+    items,
+    amount: items.reduce((sum, l) => sum + l.amount, 0),
     customerName: order.customerName || "",
     description: order.description || "",
     fulfillment: order.fulfillment || "pickup",
+    deliveryTime: order.deliveryTime || null,
+    packagingMethodId: order.packagingMethodId || null,
+    packagingMethodName: order.packagingMethodName || "",
     paymentMethodId: order.paymentMethodId || null,
     paymentMethodName: order.paymentMethodName || "",
-    paid: order.paid !== false,
+    paid: order.paid !== false
+  };
+}
+
+export async function addOrder(dayId, order) {
+  const statusSnap = await get(ref(db, `days/${dayId}/status`));
+  if (statusSnap.val() !== "open") throw new Error("day-not-open");
+
+  const normalized = normalizeOrder(order);
+  const orderRef = push(ref(db, `dayOrders/${dayId}`));
+  await set(orderRef, {
+    ...normalized,
     createdBy: order.createdBy || null,
     createdAt: serverTimestamp()
   });
 
+  const effect = orderEffect(normalized);
   await runTransaction(ref(db, `days/${dayId}/totals`), (totals) => {
     totals = totals || emptyTotals();
-    if (!totals.byPaymentMethod) totals.byPaymentMethod = {};
-    if (!totals.byItem) totals.byItem = {};
-
-    totals.salesTotal = (totals.salesTotal || 0) + amount;
-
-    if (order.paid !== false) {
-      if (order.paymentMethodId === "cash") totals.salesCash = (totals.salesCash || 0) + amount;
-      else if (order.paymentMethodId === "cliq") totals.salesCliq = (totals.salesCliq || 0) + amount;
-      else totals.salesOtherMethods = (totals.salesOtherMethods || 0) + amount;
-
-      const pmKey = safeKey(order.paymentMethodId || order.paymentMethodName || "other");
-      const pmExisting = totals.byPaymentMethod[pmKey] || { name: order.paymentMethodName || "", amount: 0 };
-      pmExisting.amount += amount;
-      pmExisting.name = order.paymentMethodName || pmExisting.name;
-      totals.byPaymentMethod[pmKey] = pmExisting;
-    } else {
-      totals.salesUnpaid = (totals.salesUnpaid || 0) + amount;
-    }
-
-    lines.forEach((l) => {
-      const itemKey = safeKey(l.itemId || l.itemName || "item");
-      const existing = totals.byItem[itemKey] || { name: l.itemName || "", amount: 0 };
-      existing.amount += l.amount;
-      existing.name = l.itemName || existing.name;
-      totals.byItem[itemKey] = existing;
-    });
-
+    applyOrderEffect(totals, effect, 1);
     return totals;
   });
 
   return orderRef.key;
+}
+
+export async function updateOrder(dayId, orderId, patch) {
+  const orderRef = ref(db, `dayOrders/${dayId}/${orderId}`);
+  const snap = await get(orderRef);
+  if (!snap.exists()) throw new Error("order-not-found");
+  const old = snap.val();
+  const updated = normalizeOrder(patch);
+
+  await update(orderRef, { ...updated, updatedAt: serverTimestamp() });
+
+  const oldEffect = orderEffect(old);
+  const newEffect = orderEffect(updated);
+  await runTransaction(ref(db, `days/${dayId}/totals`), (totals) => {
+    totals = totals || emptyTotals();
+    applyOrderEffect(totals, oldEffect, -1);
+    applyOrderEffect(totals, newEffect, 1);
+    return totals;
+  });
+}
+
+export async function removeOrder(dayId, orderId) {
+  const orderRef = ref(db, `dayOrders/${dayId}/${orderId}`);
+  const snap = await get(orderRef);
+  if (!snap.exists()) return;
+  const old = snap.val();
+  await remove(orderRef);
+
+  const effect = orderEffect(old);
+  await runTransaction(ref(db, `days/${dayId}/totals`), (totals) => {
+    totals = totals || emptyTotals();
+    applyOrderEffect(totals, effect, -1);
+    return totals;
+  });
 }
 
 // ---------- expenses ----------
@@ -276,13 +394,8 @@ export async function listExpenses(dayId) {
   return snapToArray(snap).reverse(); // newest first
 }
 
-export async function addExpense(dayId, expense) {
-  const statusSnap = await get(ref(db, `days/${dayId}/status`));
-  if (statusSnap.val() !== "open") throw new Error("day-not-open");
-
-  const amount = Number(expense.amount) || 0;
-  const expRef = push(ref(db, `dayExpenses/${dayId}`));
-  await set(expRef, {
+function normalizeExpense(expense) {
+  return {
     categoryId: expense.categoryId || null,
     categoryName: expense.categoryName || "",
     subCategoryId: expense.subCategoryId || null,
@@ -291,47 +404,68 @@ export async function addExpense(dayId, expense) {
     supplierName: expense.supplierName || "",
     quantity: expense.quantity != null && expense.quantity !== "" ? Number(expense.quantity) : null,
     description: expense.description || "",
-    amount,
+    amount: Number(expense.amount) || 0,
     paymentMethodId: expense.paymentMethodId || null,
     paymentMethodName: expense.paymentMethodName || "",
     paid: expense.paid !== false,
-    invoiced: !!expense.invoiced,
+    invoiced: !!expense.invoiced
+  };
+}
+
+export async function addExpense(dayId, expense) {
+  const statusSnap = await get(ref(db, `days/${dayId}/status`));
+  if (statusSnap.val() !== "open") throw new Error("day-not-open");
+
+  const normalized = normalizeExpense(expense);
+  const expRef = push(ref(db, `dayExpenses/${dayId}`));
+  await set(expRef, {
+    ...normalized,
     createdBy: expense.createdBy || null,
     createdAt: serverTimestamp()
   });
 
+  const effect = expenseEffect(normalized);
   await runTransaction(ref(db, `days/${dayId}/totals`), (totals) => {
     totals = totals || emptyTotals();
-    if (!totals.byCategory) totals.byCategory = {};
-    if (!totals.bySubCategory) totals.bySubCategory = {};
-    if (!totals.bySupplier) totals.bySupplier = {};
-
-    totals.expensesTotal = (totals.expensesTotal || 0) + amount;
-
-    if (expense.paid !== false) {
-      if (expense.paymentMethodId === "cash") totals.expensesTillCash = (totals.expensesTillCash || 0) + amount;
-      else totals.expensesOutside = (totals.expensesOutside || 0) + amount;
-    } else {
-      totals.expensesUnpaid = (totals.expensesUnpaid || 0) + amount;
-    }
-
-    const catKey = safeKey(expense.categoryId || expense.categoryName || "other");
-    totals.byCategory[catKey] = (totals.byCategory[catKey] || 0) + amount;
-
-    if (expense.subCategoryId || expense.subCategoryName) {
-      const subKey = safeKey(expense.subCategoryId || expense.subCategoryName);
-      totals.bySubCategory[subKey] = (totals.bySubCategory[subKey] || 0) + amount;
-    }
-
-    if (expense.supplierId || expense.supplierName) {
-      const supKey = safeKey(expense.supplierId || expense.supplierName);
-      totals.bySupplier[supKey] = (totals.bySupplier[supKey] || 0) + amount;
-    }
-
+    applyExpenseEffect(totals, effect, 1);
     return totals;
   });
 
   return expRef.key;
+}
+
+export async function updateExpense(dayId, expId, patch) {
+  const expRef = ref(db, `dayExpenses/${dayId}/${expId}`);
+  const snap = await get(expRef);
+  if (!snap.exists()) throw new Error("expense-not-found");
+  const old = snap.val();
+  const updated = normalizeExpense(patch);
+
+  await update(expRef, { ...updated, updatedAt: serverTimestamp() });
+
+  const oldEffect = expenseEffect(old);
+  const newEffect = expenseEffect(updated);
+  await runTransaction(ref(db, `days/${dayId}/totals`), (totals) => {
+    totals = totals || emptyTotals();
+    applyExpenseEffect(totals, oldEffect, -1);
+    applyExpenseEffect(totals, newEffect, 1);
+    return totals;
+  });
+}
+
+export async function removeExpense(dayId, expId) {
+  const expRef = ref(db, `dayExpenses/${dayId}/${expId}`);
+  const snap = await get(expRef);
+  if (!snap.exists()) return;
+  const old = snap.val();
+  await remove(expRef);
+
+  const effect = expenseEffect(old);
+  await runTransaction(ref(db, `days/${dayId}/totals`), (totals) => {
+    totals = totals || emptyTotals();
+    applyExpenseEffect(totals, effect, -1);
+    return totals;
+  });
 }
 
 // ---------- reporting ----------

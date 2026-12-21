@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kitchen — Qidra wu Fakhara</title>
+<link rel="stylesheet" href="css/styles.css">
+<style>
+  .k-grid { display: flex; flex-direction: column; gap: 12px; }
+  .k-card {
+    display: flex; gap: 16px; align-items: flex-start; padding: 16px 18px;
+    border-radius: 12px; background: var(--surface); border: 1px solid var(--line);
+  }
+  .k-card.is-next { border-color: var(--accent); background: var(--accent-wash); }
+  .k-time {
+    min-width: 72px; text-align: center; font-family: var(--font-mono);
+    font-size: 18px; font-weight: 700; padding: 8px 6px; border-radius: 9px;
+    background: var(--primary-wash); color: var(--primary);
+  }
+  .k-time.is-asap { background: var(--line-soft); color: var(--ink-soft); font-size: 12.5px; }
+  .k-body { flex: 1; min-width: 0; }
+  .k-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+  .k-customer { font-weight: 600; font-size: 15px; }
+  .k-items { font-size: 14px; color: var(--ink); line-height: 1.6; }
+  .k-items .qty { font-weight: 700; color: var(--primary); margin-inline-end: 4px; }
+  .k-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .k-empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+  #clock { font-family: var(--font-mono); font-size: 13px; color: var(--ink-soft); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo"><img src="assets/logo.jpg" alt=""></div>
+      <div class="sidebar-brand-name" data-i18n="appName">Qidra wu Fakhara</div>
+    </div>
+    <nav>
+      <a href="calendar.html" data-i18n="nav_calendar">Calendar</a>
+      <a href="day.html" data-i18n="nav_today">Today</a>
+      <a href="kitchen.html" class="active" data-i18n="nav_kitchen">Kitchen</a>
+      <a href="reports.html" data-i18n="nav_reports">Reports</a>
+      <div class="sidebar-divider" data-admin-only></div>
+      <div class="sidebar-section-label" data-admin-only data-i18n="nav_admin">Admin</div>
+      <a href="admin-users.html" data-admin-only data-i18n="nav_users">Users</a>
+      <a href="admin-settings.html" data-admin-only data-i18n="nav_settings">Settings</a>
+    </nav>
+    <div class="sidebar-footer">
+      <button type="button" class="lang-toggle" data-lang-toggle>AR</button>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div class="avatar" data-user-initials>··</div>
+        <div>
+          <div style="font-size:13px; font-weight:500;" data-user-name>…</div>
+          <div style="font-size:11px; color:rgba(242,244,239,0.5);" data-user-role data-i18n="role_cashier">Cashier</div>
+        </div>
+      </div>
+      <a href="#" data-signout style="font-size:12.5px; color:rgba(242,244,239,0.55);" data-i18n="nav_signout">Sign out</a>
+    </div>
+  </div>
+
+  <div class="main">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; flex-wrap:wrap; gap:10px;">
+      <div>
+        <div class="page-title" style="margin-bottom:0;" data-i18n="kitchen_title">Kitchen view</div>
+        <div class="page-subtitle" style="margin-bottom:0;" id="kitchen-date"></div>
+      </div>
+      <div style="display:flex; align-items:center; gap:14px;">
+        <span id="clock"></span>
+        <button class="btn btn-sm" id="refresh-btn" style="background:#F6F7F3;" data-i18n="kitchen_refresh">Refresh</button>
+      </div>
+    </div>
+    <div style="height:16px;"></div>
+
+    <div id="loading" style="padding:40px 0; text-align:center; color:var(--muted);" data-i18n="common_loading">Loading…</div>
+    <div class="k-grid" id="kitchen-list"></div>
+  </div>
+</div>
+
+<script type="module">
+  import { initI18n, getLocale, t } from "./js/i18n.js";
+  import { requireAuth } from "./js/auth-guard.js";
+  import { todayId, listOrders } from "./js/db.js";
+
+  initI18n();
+
+  const dayId = todayId();
+
+  function formatToday() {
+    const [y, m, d] = dayId.split("-").map(Number);
+    const local = new Date(y, m - 1, d);
+    return local.toLocaleDateString(getLocale() === "ar" ? "ar-JO" : "en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+  }
+
+  function tickClock() {
+    document.getElementById("clock").textContent = new Date().toLocaleTimeString(getLocale() === "ar" ? "ar-JO" : "en-US", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  // Orders with an explicit delivery time are sequenced by that time;
+  // orders without one are treated as "as soon as possible" and sorted by
+  // when they were actually logged (createdAt), shown ahead of any timed
+  // order still further out, so the kitchen always sees what to start next.
+  function sortKey(order) {
+    if (order.deliveryTime) return { hasTime: true, value: order.deliveryTime };
+    const createdMs = order.createdAt || 0;
+    const d = new Date(createdMs);
+    const hh = String(d.getHours()).padStart(2, "0");
+    const mm = String(d.getMinutes()).padStart(2, "0");
+    return { hasTime: false, value: `${hh}:${mm}` };
+  }
+
+  function fulfillLabel(o) {
+    return o.fulfillment === "delivery" ? t("fulfillment_delivery") : t("fulfillment_pickup");
+  }
+
+  async function renderKitchen() {
+    const orders = await listOrders(dayId);
+    const tbody = document.getElementById("kitchen-list");
+    document.getElementById("loading").style.display = "none";
+
+    if (!orders.length) {
+      tbody.innerHTML = `<div class="k-empty">${t("kitchen_empty")}</div>`;
+      return;
+    }
+
+    const now = new Date();
+    const nowHHMM = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+    const sorted = [...orders].sort((a, b) => sortKey(a).value.localeCompare(sortKey(b).value));
+
+    // The first still-upcoming timed order (time >= now) is highlighted as "next up".
+    const nextUpId = sorted.find((o) => o.deliveryTime && o.deliveryTime >= nowHHMM)?.id;
+
+    tbody.innerHTML = sorted.map((o) => {
+      const key = sortKey(o);
+      const itemsHtml = (o.items || []).map((l) => `<div><span class="qty">${l.qty}×</span>${l.itemName}</div>`).join("") || "—";
+      const timeHtml = key.hasTime
+        ? `<div class="k-time">${o.deliveryTime}</div>`
+        : `<div class="k-time is-asap">${t("kitchen_asap")}</div>`;
+      return `
+      <div class="k-card ${o.id === nextUpId ? "is-next" : ""}">
+        ${timeHtml}
+        <div class="k-body">
+          <div class="k-head">
+            <span class="k-customer">${o.customerName || t("kitchen_walkin")}</span>
+            <span class="chip chip-cashier">${fulfillLabel(o)}</span>
+            ${o.packagingMethodName ? `<span class="chip chip-cashier">${o.packagingMethodName}</span>` : ""}
+          </div>
+          <div class="k-items">${itemsHtml}</div>
+          ${o.description ? `<div class="k-meta" style="color:var(--ink-soft); font-size:12.5px;">${o.description}</div>` : ""}
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  document.getElementById("refresh-btn").addEventListener("click", renderKitchen);
+  document.addEventListener("localechange", () => {
+    document.getElementById("kitchen-date").textContent = formatToday();
+    renderKitchen();
+  });
+
+  setInterval(tickClock, 1000 * 30);
+  setInterval(renderKitchen, 1000 * 30);
+
+  requireAuth({ role: "any" }).then(async () => {
+    document.getElementById("kitchen-date").textContent = formatToday();
+    tickClock();
+    await renderKitchen();
+  });
+</script>
+</body>
+</html>
