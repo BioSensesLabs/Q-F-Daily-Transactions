@@ -208,6 +208,18 @@
       const pct = ((top.amount / agg.salesTotal) * 100).toFixed(0);
       insights.push(buildInsight(`${top.name} ${getLocale() === "ar" ? "يتصدر بنسبة" : "leads at"} ${pct}% ${getLocale() === "ar" ? "من المبيعات." : "of sales."}`, "info"));
     }
+    if (agg.salesUnpaid > 0) {
+      const msg = getLocale() === "ar"
+        ? `يوجد ${currencySymbol} ${money(agg.salesUnpaid)} من الطلبات غير المدفوعة بعد.`
+        : `${currencySymbol} ${money(agg.salesUnpaid)} in orders are still unpaid.`;
+      insights.push(buildInsight(msg, "watch"));
+    }
+    if (agg.expensesUnpaid > 0) {
+      const msg = getLocale() === "ar"
+        ? `يوجد ${currencySymbol} ${money(agg.expensesUnpaid)} من المصروفات غير المدفوعة (آجلة).`
+        : `${currencySymbol} ${money(agg.expensesUnpaid)} in expenses are unpaid (on credit).`;
+      insights.push(buildInsight(msg, "watch"));
+    }
     document.getElementById("insights").innerHTML = insights.join("") ||
       `<div class="card" style="padding:14px 16px; grid-column:1/-1; color:var(--muted); font-size:13px;">${getLocale() === "ar" ? "لا توجد بيانات كافية بعد لعرض ملاحظات." : "Not enough data yet to surface insights."}</div>`;
 

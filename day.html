@@ -89,24 +89,39 @@
 
       <div style="display:flex; flex-wrap:wrap; gap:20px; margin-bottom:20px;">
 
-        <div class="card" style="flex:1 1 480px; min-width:320px; padding:18px 20px;">
+        <div class="card" style="flex:1 1 560px; min-width:340px; padding:18px 20px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-            <div style="font-weight:600; font-size:14.5px;"><span data-i18n="day_sales">Sales</span> <span style="color:var(--muted); font-weight:500;">· <span id="sales-count">0</span> <span data-i18n="day_entries">entries</span></span></div>
-            <button class="btn btn-sm" id="add-sale-btn" style="background:var(--primary-wash); color:var(--primary);" data-i18n="day_add_sale">+ Add sale</button>
+            <div style="font-weight:600; font-size:14.5px;"><span data-i18n="day_sales">Orders</span> <span style="color:var(--muted); font-weight:500;">· <span id="sales-count">0</span> <span data-i18n="day_entries">entries</span></span></div>
+            <button class="btn btn-sm" id="add-sale-btn" style="background:var(--primary-wash); color:var(--primary);" data-i18n="day_add_sale">+ Add order</button>
           </div>
           <table>
-            <thead><tr><th data-i18n="col_item">Item</th><th data-i18n="col_qty">Qty</th><th data-i18n="col_amount">Amount</th><th data-i18n="col_paid_via">Paid via</th></tr></thead>
+            <thead><tr>
+              <th data-i18n="col_items">Items</th>
+              <th data-i18n="col_customer">Customer</th>
+              <th data-i18n="col_fulfillment">Fulfillment</th>
+              <th data-i18n="col_paid_via">Paid via</th>
+              <th data-i18n="col_paid">Paid</th>
+              <th data-i18n="col_amount">Amount</th>
+            </tr></thead>
             <tbody id="sales-rows"></tbody>
           </table>
         </div>
 
-        <div class="card" style="flex:1 1 380px; min-width:300px; padding:18px 20px;">
+        <div class="card" style="flex:1 1 460px; min-width:340px; padding:18px 20px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
             <div style="font-weight:600; font-size:14.5px;"><span data-i18n="day_expenses">Expenses</span> <span style="color:var(--muted); font-weight:500;">· <span id="expenses-count">0</span> <span data-i18n="day_entries">entries</span></span></div>
             <button class="btn btn-sm" id="add-expense-btn" style="background:var(--accent-wash); color:var(--accent-ink);" data-i18n="day_add_expense">+ Add expense</button>
           </div>
           <table>
-            <thead><tr><th data-i18n="col_category">Category</th><th data-i18n="col_amount">Amount</th><th data-i18n="col_invoiced">Invoiced</th></tr></thead>
+            <thead><tr>
+              <th data-i18n="col_category">Category</th>
+              <th data-i18n="col_subcategory">Sub-category</th>
+              <th data-i18n="col_supplier">Supplier</th>
+              <th data-i18n="col_qty">Qty</th>
+              <th data-i18n="col_amount">Amount</th>
+              <th data-i18n="col_invoiced">Invoiced</th>
+              <th data-i18n="col_paid">Paid</th>
+            </tr></thead>
             <tbody id="expenses-rows"></tbody>
           </table>
         </div>
@@ -136,28 +151,43 @@
   </div>
 </div>
 
-<!-- Add sale modal -->
+<!-- Add order modal -->
 <div class="modal-overlay" id="sale-modal" style="display:none;">
-  <div class="modal">
-    <h3 data-i18n="day_add_sale">+ Add sale</h3>
+  <div class="modal" style="max-width:520px;">
+    <h3 data-i18n="day_add_sale">+ Add order</h3>
+
+    <div id="order-lines"></div>
+    <button type="button" class="btn-link" id="add-order-line-btn" style="margin-bottom:16px;" data-i18n="order_add_line">+ Add item</button>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-top:1px solid var(--line-soft); margin-bottom:14px;">
+      <span style="font-size:13px; color:var(--ink-soft);" data-i18n="order_total">Order total</span>
+      <span class="mono" style="font-size:17px; font-weight:700;" id="order-total-display">0.000</span>
+    </div>
+
     <div class="field">
-      <label class="field-label" data-i18n="col_item">Item</label>
-      <select id="sale-item"></select>
+      <label class="field-label" data-i18n="order_customer">Customer name (optional)</label>
+      <input type="text" id="order-customer">
+    </div>
+    <div class="field">
+      <label class="field-label" data-i18n="order_description">Description (optional)</label>
+      <input type="text" id="order-description">
     </div>
     <div style="display:flex; gap:12px;">
       <div class="field" style="flex:1;">
-        <label class="field-label" data-i18n="col_qty">Qty</label>
-        <input type="number" id="sale-qty" value="1" min="1" step="1">
+        <label class="field-label" data-i18n="order_fulfillment">Delivery or pick-up</label>
+        <select id="order-fulfillment">
+          <option value="pickup" data-i18n="fulfillment_pickup">Pick-up</option>
+          <option value="delivery" data-i18n="fulfillment_delivery">Delivery</option>
+        </select>
       </div>
       <div class="field" style="flex:1;">
-        <label class="field-label" data-i18n="col_amount">Amount</label>
-        <input type="number" id="sale-amount" step="0.001">
+        <label class="field-label" data-i18n="col_paid_via">Paid via</label>
+        <select id="order-payment"></select>
       </div>
     </div>
-    <div class="field">
-      <label class="field-label" data-i18n="col_paid_via">Paid via</label>
-      <select id="sale-payment"></select>
-    </div>
+    <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink-soft); margin-bottom:6px;">
+      <input type="checkbox" id="order-paid" checked style="width:auto;"> <span data-i18n="order_paid">Paid already</span>
+    </label>
     <div class="modal-actions">
       <button class="btn btn-outline" data-close-modal data-i18n="common_cancel">Cancel</button>
       <button class="btn btn-primary" id="save-sale-btn" data-i18n="common_save">Save</button>
@@ -165,13 +195,42 @@
   </div>
 </div>
 
+<!-- One order line row template (cloned via JS) -->
+<template id="order-line-template">
+  <div class="order-line" style="display:flex; gap:10px; align-items:flex-end; margin-bottom:10px;">
+    <div class="field" style="flex:2; margin-bottom:0;">
+      <label class="field-label" data-i18n="col_item">Item</label>
+      <select class="line-item"></select>
+    </div>
+    <div class="field" style="flex:1; margin-bottom:0;">
+      <label class="field-label" data-i18n="col_qty">Qty</label>
+      <input type="number" class="line-qty" value="1" min="1" step="1">
+    </div>
+    <div class="field" style="flex:1; margin-bottom:0;">
+      <label class="field-label" data-i18n="col_amount">Amount</label>
+      <input type="number" class="line-amount" step="0.001">
+    </div>
+    <button type="button" class="btn-link btn-danger-link line-remove" style="margin-bottom:10px;" data-i18n="order_remove_line">Remove</button>
+  </div>
+</template>
+
 <!-- Add expense modal -->
 <div class="modal-overlay" id="expense-modal" style="display:none;">
   <div class="modal">
     <h3 data-i18n="day_add_expense">+ Add expense</h3>
+    <div style="display:flex; gap:12px;">
+      <div class="field" style="flex:1;">
+        <label class="field-label" data-i18n="col_category">Category</label>
+        <select id="expense-category"></select>
+      </div>
+      <div class="field" style="flex:1;">
+        <label class="field-label" data-i18n="expense_subcategory">Sub-category (optional)</label>
+        <select id="expense-subcategory"></select>
+      </div>
+    </div>
     <div class="field">
-      <label class="field-label" data-i18n="col_category">Category</label>
-      <select id="expense-category"></select>
+      <label class="field-label" data-i18n="expense_supplier">Supplier (optional)</label>
+      <select id="expense-supplier"></select>
     </div>
     <div class="field">
       <label class="field-label" data-i18n="col_description">Description</label>
@@ -179,14 +238,21 @@
     </div>
     <div style="display:flex; gap:12px;">
       <div class="field" style="flex:1;">
+        <label class="field-label" data-i18n="expense_quantity">Quantity (optional)</label>
+        <input type="number" id="expense-quantity" step="0.001">
+      </div>
+      <div class="field" style="flex:1;">
         <label class="field-label" data-i18n="col_amount">Amount</label>
         <input type="number" id="expense-amount" step="0.001">
       </div>
-      <div class="field" style="flex:1;">
-        <label class="field-label" data-i18n="col_paid_via">Paid via</label>
-        <select id="expense-payment"></select>
-      </div>
     </div>
+    <div class="field">
+      <label class="field-label" data-i18n="col_paid_via">Paid via</label>
+      <select id="expense-payment"></select>
+    </div>
+    <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink-soft); margin-bottom:6px;">
+      <input type="checkbox" id="expense-paid" checked style="width:auto;"> <span data-i18n="expense_paid">Paid already</span>
+    </label>
     <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink-soft); margin-bottom:6px;">
       <input type="checkbox" id="expense-invoiced" style="width:auto;"> <span data-i18n="col_invoiced">Invoiced</span>
     </label>
@@ -203,7 +269,7 @@
   import { auth } from "./js/firebase.js";
   import {
     todayId, getGeneralConfig, getDay, openDay, Items, PaymentMethods, Categories,
-    listSales, listExpenses, addSale, addExpense
+    SubCategories, Suppliers, listOrders, listExpenses, addOrder, addExpense
   } from "./js/db.js";
   import { formatMoney, showToast } from "./js/ui.js";
 
@@ -212,7 +278,7 @@
   let currentUser = null;
   let dayId = todayId();
   let dayDoc = null;
-  let items = [], paymentMethods = [], categories = [];
+  let items = [], paymentMethods = [], categories = [], subCategories = [], suppliers = [];
 
   function money(n) { return formatMoney(n); }
 
@@ -222,10 +288,18 @@
     items = await Items.list(false);
     paymentMethods = await PaymentMethods.list(false);
     categories = await Categories.list(false);
+    subCategories = await SubCategories.list(false);
+    suppliers = await Suppliers.list(false);
   }
 
-  function fillSelect(select, rows, { withPrice = false } = {}) {
+  function fillSelect(select, rows, { withPrice = false, withNone = false } = {}) {
     select.innerHTML = "";
+    if (withNone) {
+      const noneOpt = document.createElement("option");
+      noneOpt.value = "";
+      noneOpt.textContent = t("common_none");
+      select.appendChild(noneOpt);
+    }
     rows.forEach((r) => {
       const opt = document.createElement("option");
       opt.value = r.id;
@@ -265,17 +339,27 @@
     return "chip-cashier";
   }
 
+  function checkMark(v) {
+    return v ? '<span style="color:var(--primary); font-weight:700;">✓</span>' : '<span style="color:var(--muted);">—</span>';
+  }
+
   async function renderSales() {
-    const sales = await listSales(dayId);
-    document.getElementById("sales-count").textContent = sales.length;
+    const orders = await listOrders(dayId);
+    document.getElementById("sales-count").textContent = orders.length;
     const tbody = document.getElementById("sales-rows");
-    tbody.innerHTML = sales.map((s) => `
+    tbody.innerHTML = orders.map((o) => {
+      const itemsSummary = (o.items || []).map((l) => `${l.qty}× ${l.itemName}`).join(", ") || "—";
+      const fulfillLabel = o.fulfillment === "delivery" ? t("fulfillment_delivery") : t("fulfillment_pickup");
+      return `
       <tr>
-        <td>${s.itemName}</td>
-        <td>${s.qty}</td>
-        <td class="mono">${money(s.amount)}</td>
-        <td><span class="chip ${paymentChipClass(s.paymentMethodId)}">${s.paymentMethodName}</span></td>
-      </tr>`).join("") || `<tr><td colspan="4" style="color:var(--muted); text-align:center; padding:20px 0;">—</td></tr>`;
+        <td>${itemsSummary}</td>
+        <td>${o.customerName || "—"}</td>
+        <td>${fulfillLabel}</td>
+        <td><span class="chip ${paymentChipClass(o.paymentMethodId)}">${o.paymentMethodName || "—"}</span></td>
+        <td>${checkMark(o.paid)}</td>
+        <td class="mono">${money(o.amount)}</td>
+      </tr>`;
+    }).join("") || `<tr><td colspan="6" style="color:var(--muted); text-align:center; padding:20px 0;">—</td></tr>`;
   }
 
   async function renderExpenses() {
@@ -285,9 +369,13 @@
     tbody.innerHTML = expenses.map((ex) => `
       <tr>
         <td>${ex.categoryName}${ex.description ? ` — ${ex.description}` : ""}</td>
+        <td>${ex.subCategoryName || "—"}</td>
+        <td>${ex.supplierName || "—"}</td>
+        <td>${ex.quantity != null ? ex.quantity : "—"}</td>
         <td class="mono">${money(ex.amount)}</td>
-        <td>${ex.invoiced ? '<span style="color:var(--primary); font-weight:700;">✓</span>' : '<span style="color:var(--muted);">—</span>'}</td>
-      </tr>`).join("") || `<tr><td colspan="3" style="color:var(--muted); text-align:center; padding:20px 0;">—</td></tr>`;
+        <td>${checkMark(ex.invoiced)}</td>
+        <td>${checkMark(ex.paid)}</td>
+      </tr>`).join("") || `<tr><td colspan="7" style="color:var(--muted); text-align:center; padding:20px 0;">—</td></tr>`;
   }
 
   async function refreshDay() {
@@ -324,47 +412,114 @@
     await refreshDay();
   });
 
-  document.getElementById("add-sale-btn").addEventListener("click", () => {
-    fillSelect(document.getElementById("sale-item"), items, { withPrice: true });
-    fillSelect(document.getElementById("sale-payment"), paymentMethods);
-    document.getElementById("sale-qty").value = 1;
+  // ---------- order lines (multi-item) ----------
+
+  function lineRowAmount(row) {
+    const select = row.querySelector(".line-item");
+    const opt = select.options[select.selectedIndex];
+    const price = opt ? Number(opt.dataset.price || 0) : 0;
+    const qty = Number(row.querySelector(".line-qty").value) || 0;
+    return { price, qty, amount: price * qty };
+  }
+
+  function recalcOrderTotal() {
+    let total = 0;
+    document.querySelectorAll("#order-lines .order-line").forEach((row) => {
+      total += Number(row.querySelector(".line-amount").value) || 0;
+    });
+    document.getElementById("order-total-display").textContent = money(total);
+    return total;
+  }
+
+  function addOrderLine() {
+    const tpl = document.getElementById("order-line-template");
+    const row = tpl.content.firstElementChild.cloneNode(true);
+    fillSelect(row.querySelector(".line-item"), items, { withPrice: true });
     const firstItem = items[0];
-    document.getElementById("sale-amount").value = firstItem ? firstItem.price : 0;
-    openModal("sale-modal");
+    row.querySelector(".line-amount").value = firstItem ? firstItem.price.toFixed(3) : "0.000";
+    document.getElementById("order-lines").appendChild(row);
+  }
+
+  document.getElementById("add-order-line-btn").addEventListener("click", addOrderLine);
+
+  document.getElementById("order-lines").addEventListener("input", (e) => {
+    const row = e.target.closest(".order-line");
+    if (!row) return;
+    if (e.target.classList.contains("line-item") || e.target.classList.contains("line-qty")) {
+      const { amount } = lineRowAmount(row);
+      row.querySelector(".line-amount").value = amount.toFixed(3);
+    }
+    recalcOrderTotal();
   });
-  document.addEventListener("change", (e) => {
-    if (e.target.id === "sale-item" || e.target.id === "sale-qty") {
-      const select = document.getElementById("sale-item");
-      const opt = select.options[select.selectedIndex];
-      const price = opt ? Number(opt.dataset.price || 0) : 0;
-      const qty = Number(document.getElementById("sale-qty").value) || 1;
-      document.getElementById("sale-amount").value = (price * qty).toFixed(3);
+  document.getElementById("order-lines").addEventListener("click", (e) => {
+    if (e.target.classList.contains("line-remove")) {
+      e.target.closest(".order-line").remove();
+      recalcOrderTotal();
     }
   });
 
+  document.getElementById("add-sale-btn").addEventListener("click", () => {
+    document.getElementById("order-lines").innerHTML = "";
+    addOrderLine();
+    fillSelect(document.getElementById("order-payment"), paymentMethods);
+    document.getElementById("order-customer").value = "";
+    document.getElementById("order-description").value = "";
+    document.getElementById("order-fulfillment").value = "pickup";
+    document.getElementById("order-paid").checked = true;
+    recalcOrderTotal();
+    openModal("sale-modal");
+  });
+
   document.getElementById("save-sale-btn").addEventListener("click", async () => {
-    const select = document.getElementById("sale-item");
-    const opt = select.options[select.selectedIndex];
-    const paySelect = document.getElementById("sale-payment");
+    const lines = [];
+    document.querySelectorAll("#order-lines .order-line").forEach((row) => {
+      const select = row.querySelector(".line-item");
+      const opt = select.options[select.selectedIndex];
+      if (!opt) return;
+      const qty = Number(row.querySelector(".line-qty").value) || 0;
+      const amount = Number(row.querySelector(".line-amount").value) || 0;
+      if (qty <= 0) return;
+      lines.push({ itemId: opt.value, itemName: opt.textContent, qty, unitPrice: qty ? amount / qty : 0, amount });
+    });
+    if (!lines.length) { showToast(t("order_add_line")); return; }
+    const paySelect = document.getElementById("order-payment");
     const payOpt = paySelect.options[paySelect.selectedIndex];
-    if (!opt || !payOpt) return;
-    await addSale(dayId, {
-      itemId: opt.value, itemName: opt.textContent,
-      qty: Number(document.getElementById("sale-qty").value) || 1,
-      amount: Number(document.getElementById("sale-amount").value) || 0,
-      paymentMethodId: payOpt.value, paymentMethodName: payOpt.textContent,
-      paid: true, createdBy: currentUser.uid
+    await addOrder(dayId, {
+      items: lines,
+      customerName: document.getElementById("order-customer").value.trim(),
+      description: document.getElementById("order-description").value.trim(),
+      fulfillment: document.getElementById("order-fulfillment").value,
+      paymentMethodId: payOpt ? payOpt.value : null,
+      paymentMethodName: payOpt ? payOpt.textContent : "",
+      paid: document.getElementById("order-paid").checked,
+      createdBy: currentUser.uid
     });
     closeModal("sale-modal");
     showToast(t("common_save"));
     await refreshDay();
   });
 
+  // ---------- expenses ----------
+
+  function refreshExpenseSubcategories() {
+    const catSelect = document.getElementById("expense-category");
+    const catOpt = catSelect.options[catSelect.selectedIndex];
+    const catId = catOpt ? catOpt.value : null;
+    const filtered = subCategories.filter((s) => s.categoryId === catId);
+    fillSelect(document.getElementById("expense-subcategory"), filtered, { withNone: true });
+  }
+
+  document.getElementById("expense-category").addEventListener("change", refreshExpenseSubcategories);
+
   document.getElementById("add-expense-btn").addEventListener("click", () => {
     fillSelect(document.getElementById("expense-category"), categories);
+    refreshExpenseSubcategories();
+    fillSelect(document.getElementById("expense-supplier"), suppliers, { withNone: true });
     fillSelect(document.getElementById("expense-payment"), paymentMethods);
     document.getElementById("expense-description").value = "";
+    document.getElementById("expense-quantity").value = "";
     document.getElementById("expense-amount").value = "";
+    document.getElementById("expense-paid").checked = true;
     document.getElementById("expense-invoiced").checked = false;
     openModal("expense-modal");
   });
@@ -372,15 +527,26 @@
   document.getElementById("save-expense-btn").addEventListener("click", async () => {
     const catSelect = document.getElementById("expense-category");
     const catOpt = catSelect.options[catSelect.selectedIndex];
+    const subSelect = document.getElementById("expense-subcategory");
+    const subOpt = subSelect.options[subSelect.selectedIndex];
+    const supSelect = document.getElementById("expense-supplier");
+    const supOpt = supSelect.options[supSelect.selectedIndex];
     const paySelect = document.getElementById("expense-payment");
     const payOpt = paySelect.options[paySelect.selectedIndex];
     if (!catOpt || !payOpt) return;
+    const qtyRaw = document.getElementById("expense-quantity").value;
     await addExpense(dayId, {
       categoryId: catOpt.value, categoryName: catOpt.textContent,
+      subCategoryId: subOpt && subOpt.value ? subOpt.value : null,
+      subCategoryName: subOpt && subOpt.value ? subOpt.textContent : "",
+      supplierId: supOpt && supOpt.value ? supOpt.value : null,
+      supplierName: supOpt && supOpt.value ? supOpt.textContent : "",
+      quantity: qtyRaw === "" ? null : Number(qtyRaw),
       description: document.getElementById("expense-description").value.trim(),
       amount: Number(document.getElementById("expense-amount").value) || 0,
       paymentMethodId: payOpt.value, paymentMethodName: payOpt.textContent,
-      paid: true, invoiced: document.getElementById("expense-invoiced").checked,
+      paid: document.getElementById("expense-paid").checked,
+      invoiced: document.getElementById("expense-invoiced").checked,
       createdBy: currentUser.uid
     });
     closeModal("expense-modal");

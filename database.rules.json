@@ -27,6 +27,16 @@
       ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
 
+    "expenseSubCategories": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+    },
+
+    "suppliers": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+    },
+
     "paymentMethods": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
       ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
@@ -39,11 +49,11 @@
       }
     },
 
-    "daySales": {
+    "dayOrders": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
       "$dayId": {
         ".indexOn": ["createdAt"],
-        "$saleId": {
+        "$orderId": {
           ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && (root.child('users').child(auth.uid).child('role').val() === 'admin' || (newData.exists() && root.child('days').child($dayId).child('status').val() === 'open'))"
         }
       }
