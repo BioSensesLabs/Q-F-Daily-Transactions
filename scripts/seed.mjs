@@ -7,10 +7,15 @@
 //   1. Firebase Console → Project settings → Service accounts →
 //      "Generate new private key". Save the file as
 //      scripts/serviceAccountKey.json (already in .gitignore — never commit it).
-//   2. node scripts/seed.mjs --email admin@qidrawufakhara.jo --name "Rana Saleh" --password "ChangeMe123!"
+//   2. Get your Realtime Database URL: Console → Build → Realtime Database →
+//      copy the URL shown at the top of the Data tab (e.g.
+//      https://qf-transactions-default-rtdb.firebaseio.com or a
+//      "...-default-rtdb.europe-west1.firebasedatabase.app" address).
+//   3. node scripts/seed.mjs --email admin@qidrawufakhara.jo --name "Rana Saleh" \
+//        --password "ChangeMe123!" --db-url "https://your-project-default-rtdb.firebaseio.com"
 //
 // Safe to re-run: it only creates the admin user/config if they don't
-// already exist, and uses merge writes for config docs.
+// already exist, and uses merge-style updates for config nodes.
 
 import admin from "firebase-admin";
 import { readFileSync } from "node:fs";
@@ -30,21 +35,23 @@ try {
   process.exit(1);
 }
 
-admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
-const auth = admin.auth();
-const db = admin.firestore();
-
 function arg(name, fallback) {
   const i = process.argv.indexOf(`--${name}`);
   return i !== -1 ? process.argv[i + 1] : fallback;
 }
+
+const databaseURL = arg("db-url", `https://${serviceAccount.project_id}-default-rtdb.firebaseio.com`);
+
+admin.initializeApp({ credential: admin.credential.cert(serviceAccount), databaseURL });
+const auth = admin.auth();
+const db = admin.database();
 
 async function ensureAdmin() {
   const email = arg("email");
   const name = arg("name", "Admin");
   const password = arg("password");
   if (!email || !password) {
-    console.error("Usage: node scripts/seed.mjs --email you@example.com --name \"Your Name\" --password \"TempPass123!\"");
+    console.error("Usage: node scripts/seed.mjs --email you@example.com --name \"Your Name\" --password \"TempPass123!\" --db-url \"https://your-project-default-rtdb.firebaseio.com\"");
     process.exit(1);
   }
 
@@ -57,29 +64,27 @@ async function ensureAdmin() {
     console.log(`Created Auth user for ${email} (${user.uid}).`);
   }
 
-  await db.collection("users").doc(user.uid).set({
+  await db.ref(`users/${user.uid}`).update({
     name, email, role: "admin", active: true,
-    createdAt: admin.firestore.FieldValue.serverTimestamp()
-  }, { merge: true });
-  console.log("Wrote Admin profile to Firestore.");
+    createdAt: admin.database.ServerValue.TIMESTAMP
+  });
+  console.log("Wrote Admin profile to Realtime Database.");
 }
 
 async function seedConfig() {
-  await db.collection("config").doc("general").set({
+  await db.ref("config/general").update({
     nameEn: "Qidra wu Fakhara",
     nameAr: "قدرة و فخارة",
     currencySymbol: "JD",
     timezone: "Asia/Amman",
     dayStartHour: 8
-  }, { merge: true });
+  });
 
-  const paymentMethods = [
-    { id: "cash", nameEn: "Cash", nameAr: "كاش", active: true },
-    { id: "cliq", nameEn: "Cliq", nameAr: "كليك", active: true }
-  ];
-  for (const m of paymentMethods) {
-    await db.collection("paymentMethods").doc(m.id).set(m, { merge: true });
-  }
+  const paymentMethods = {
+    cash: { nameEn: "Cash", nameAr: "كاش", active: true },
+    cliq: { nameEn: "Cliq", nameAr: "كليك", active: true }
+  };
+  await db.ref("paymentMethods").update(paymentMethods);
 
   // Matches the Expenses Shares sheet from the original workbook.
   const categories = [
@@ -95,13 +100,14 @@ async function seedConfig() {
     "Cleaning Kit": "مواد تنظيف", "Fakhar": "فخار", "Tamweenat": "مواد تموينية",
     "Delivery": "توصيل", "Others": "أخرى"
   };
-  const existingCats = await db.collection("expenseCategories").get();
-  if (existingCats.empty) {
+  const existingCats = await db.ref("expenseCategories").get();
+  if (!existingCats.exists()) {
+    const catUpdates = {};
     for (const nameEn of categories) {
-      await db.collection("expenseCategories").add({
-        nameEn, nameAr: categoryNamesAr[nameEn] || nameEn, active: true
-      });
+      const newRef = db.ref("expenseCategories").push();
+      catUpdates[newRef.key] = { nameEn, nameAr: categoryNamesAr[nameEn] || nameEn, active: true };
     }
+    await db.ref("expenseCategories").update(catUpdates);
     console.log(`Seeded ${categories.length} expense categories.`);
   } else {
     console.log("Expense categories already exist — skipping.");
@@ -116,17 +122,21 @@ async function seedConfig() {
     { nameEn: "Hummus plate", nameAr: "صحن حمص", price: 2.500 },
     { nameEn: "Soft drink", nameAr: "مشروب غازي", price: 0.750 }
   ];
-  const existingItems = await db.collection("items").get();
-  if (existingItems.empty) {
+  const existingItems = await db.ref("items").get();
+  if (!existingItems.exists()) {
+    const itemUpdates = {};
     for (const item of items) {
-      await db.collection("items").add({ ...item, active: true });
+      const newRef = db.ref("items").push();
+      itemUpdates[newRef.key] = { ...item, active: true };
     }
+    await db.ref("items").update(itemUpdates);
     console.log(`Seeded ${items.length} starting menu items.`);
   } else {
     console.log("Menu items already exist — skipping.");
   }
 }
 
+console.log(`Using Realtime Database: ${databaseURL}`);
 await ensureAdmin();
 await seedConfig();
 console.log("\nDone. Sign in at your deployed URL (or locally) with the email/password above.");

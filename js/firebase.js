@@ -7,15 +7,15 @@ import {
   createUserWithEmailAndPassword, updatePassword, sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
-  getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc,
-  collection, query, where, orderBy, limit, getDocs, serverTimestamp,
-  runTransaction, onSnapshot
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+  getDatabase, ref, get, set, update, remove, push,
+  query, orderByChild, orderByKey, startAt, endAt,
+  serverTimestamp, runTransaction
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 export const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 export const auth = getAuth(app);
-export const db = getFirestore(app);
+export const db = getDatabase(app); // Realtime Database instance
 
 // A second, independent app instance — used only so an Admin can create a
 // new cashier's Auth account (createUserWithEmailAndPassword) without that
@@ -32,7 +32,7 @@ export function getSecondaryAuth() {
 export {
   onAuthStateChanged, signInWithEmailAndPassword, signOut,
   createUserWithEmailAndPassword, updatePassword, sendPasswordResetEmail,
-  doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc,
-  collection, query, where, orderBy, limit, getDocs, serverTimestamp,
-  runTransaction, onSnapshot
+  ref, get, set, update, remove, push,
+  query, orderByChild, orderByKey, startAt, endAt,
+  serverTimestamp, runTransaction
 };

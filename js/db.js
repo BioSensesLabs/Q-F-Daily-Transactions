@@ -1,7 +1,7 @@
-// Firestore data layer. Everything the UI needs lives behind these
-// functions so pages don't touch Firestore calls directly.
+// Realtime Database data layer. Everything the UI needs lives behind these
+// functions so pages don't touch Database calls directly.
 //
-// Collections:
+// Tree shape:
 //   config/general                 { nameEn, nameAr, currencySymbol, timezone, dayStartHour }
 //   items/{itemId}                 { nameEn, nameAr, price, active }
 //   expenseCategories/{catId}      { nameEn, nameAr, active }
@@ -11,15 +11,20 @@
 //                                    closedAt, closedBy, countedCash, expectedCash, variance,
 //                                    totals: { salesCash, salesCliq, salesOtherMethods, salesTotal,
 //                                              expensesTillCash, expensesOutside, expensesTotal,
-//                                              byCategory: {catId: amount}, byItem: {itemId: {name, amount}} } }
-//     days/{day}/sales/{saleId}    { itemId, itemName, qty, amount, paymentMethodId, paymentMethodName, paid, notes, createdBy, createdAt }
-//     days/{day}/expenses/{expId}  { categoryId, categoryName, description, amount, paymentMethodId, paymentMethodName, paid, invoiced, createdBy, createdAt }
+//                                              byCategory: {catId: amount}, byItem: {itemId: {name, amount}},
+//                                              byPaymentMethod: {pmId: {name, amount}} } }
+//   daySales/{YYYY-MM-DD}/{saleId}      { itemId, itemName, qty, amount, paymentMethodId, paymentMethodName, paid, notes, createdBy, createdAt }
+//   dayExpenses/{YYYY-MM-DD}/{expId}    { categoryId, categoryName, description, amount, paymentMethodId, paymentMethodName, paid, invoiced, createdBy, createdAt }
+//
+// Sales/expenses are kept OUT of days/{id} (a separate top-level tree) so that
+// pulling a range of days for reports never has to download every line item —
+// only the small per-day totals object.
 
 import {
-  db, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, query,
-  where, orderBy, getDocs, serverTimestamp, runTransaction
+  db, ref, get, set, update, remove, push,
+  query, orderByChild, orderByKey, startAt, endAt,
+  serverTimestamp, runTransaction
 } from "./firebase.js";
-import { documentId } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 // ---------- dates ----------
 
@@ -66,18 +71,34 @@ export function daySpan(startId, endId) {
   return Math.round((idToDate(endId) - idToDate(startId)) / 86400000) + 1;
 }
 
+// ---------- helpers ----------
+
+// Realtime Database keys can't contain . # $ [ ] /  — sanitize anything
+// used as a map key that didn't come from push() (e.g. a name fallback).
+function safeKey(s) {
+  return String(s).replace(/[.#$\[\]/]/g, "_");
+}
+
+function snapToArray(snap) {
+  const rows = [];
+  snap.forEach((child) => {
+    rows.push({ id: child.key, ...child.val() });
+  });
+  return rows;
+}
+
 // ---------- config: general ----------
 
 export async function getGeneralConfig() {
-  const snap = await getDoc(doc(db, "config", "general"));
-  return snap.exists() ? snap.data() : {
+  const snap = await get(ref(db, "config/general"));
+  return snap.exists() ? snap.val() : {
     nameEn: "Qidra wu Fakhara", nameAr: "قدرة و فخارة",
     currencySymbol: "JD", timezone: "Asia/Amman", dayStartHour: 8
   };
 }
 
 export async function saveGeneralConfig(data) {
-  await setDoc(doc(db, "config", "general"), data, { merge: true });
+  await update(ref(db, "config/general"), data);
 }
 
 // ---------- config: items / categories / payment methods ----------
@@ -85,19 +106,20 @@ export async function saveGeneralConfig(data) {
 function collectionHelpers(name) {
   return {
     async list(includeInactive = true) {
-      const snap = await getDocs(collection(db, name));
-      const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const snap = await get(ref(db, name));
+      const rows = snapToArray(snap);
       return includeInactive ? rows : rows.filter((r) => r.active !== false);
     },
     async add(data) {
-      const ref = await addDoc(collection(db, name), { active: true, ...data, createdAt: serverTimestamp() });
-      return ref.id;
+      const newRef = push(ref(db, name));
+      await set(newRef, { active: true, ...data, createdAt: serverTimestamp() });
+      return newRef.key;
     },
     async update(id, data) {
-      await updateDoc(doc(db, name, id), data);
+      await update(ref(db, `${name}/${id}`), data);
     },
     async remove(id) {
-      await deleteDoc(doc(db, name, id));
+      await remove(ref(db, `${name}/${id}`));
     }
   };
 }
@@ -109,21 +131,21 @@ export const PaymentMethods = collectionHelpers("paymentMethods");
 // ---------- users ----------
 
 export async function listUsers() {
-  const snap = await getDocs(collection(db, "users"));
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  const snap = await get(ref(db, "users"));
+  return snapToArray(snap);
 }
 
 export async function getUser(uid) {
-  const snap = await getDoc(doc(db, "users", uid));
-  return snap.exists() ? { id: snap.id, ...snap.data() } : null;
+  const snap = await get(ref(db, `users/${uid}`));
+  return snap.exists() ? { id: uid, ...snap.val() } : null;
 }
 
 export async function createUserDoc(uid, data) {
-  await setDoc(doc(db, "users", uid), { active: true, createdAt: serverTimestamp(), ...data });
+  await set(ref(db, `users/${uid}`), { active: true, createdAt: serverTimestamp(), ...data });
 }
 
 export async function updateUserDoc(uid, data) {
-  await updateDoc(doc(db, "users", uid), data);
+  await update(ref(db, `users/${uid}`), data);
 }
 
 // ---------- days ----------
@@ -135,12 +157,12 @@ const emptyTotals = () => ({
 });
 
 export async function getDay(dayId) {
-  const snap = await getDoc(doc(db, "days", dayId));
-  return snap.exists() ? { id: snap.id, ...snap.data() } : null;
+  const snap = await get(ref(db, `days/${dayId}`));
+  return snap.exists() ? { id: dayId, ...snap.val() } : null;
 }
 
 export async function openDay(dayId, { openingFloat, uid }) {
-  await setDoc(doc(db, "days", dayId), {
+  await set(ref(db, `days/${dayId}`), {
     status: "open",
     openedAt: serverTimestamp(),
     openedBy: uid,
@@ -150,104 +172,105 @@ export async function openDay(dayId, { openingFloat, uid }) {
 }
 
 export async function closeDay(dayId, { countedCash, uid }) {
-  const dayRef = doc(db, "days", dayId);
-  await runTransaction(db, async (tx) => {
-    const snap = await tx.get(dayRef);
-    const data = snap.data();
-    const totals = data.totals || emptyTotals();
-    const expected = (data.openingFloat || 0) + totals.salesCash - totals.expensesTillCash;
-    tx.update(dayRef, {
-      status: "closed",
-      closedAt: serverTimestamp(),
-      closedBy: uid,
-      countedCash: Number(countedCash) || 0,
-      expectedCash: expected,
-      variance: (Number(countedCash) || 0) - expected
-    });
+  const snap = await get(ref(db, `days/${dayId}`));
+  const data = snap.val() || {};
+  const totals = data.totals || emptyTotals();
+  const expected = (data.openingFloat || 0) + (totals.salesCash || 0) - (totals.expensesTillCash || 0);
+  const counted = Number(countedCash) || 0;
+  await update(ref(db, `days/${dayId}`), {
+    status: "closed",
+    closedAt: serverTimestamp(),
+    closedBy: uid,
+    countedCash: counted,
+    expectedCash: expected,
+    variance: counted - expected
   });
 }
 
 export async function reopenDay(dayId) {
-  await updateDoc(doc(db, "days", dayId), { status: "open" });
+  await update(ref(db, `days/${dayId}`), { status: "open" });
 }
 
 export async function listSales(dayId) {
-  const snap = await getDocs(query(collection(db, "days", dayId, "sales"), orderBy("createdAt", "desc")));
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  const snap = await get(query(ref(db, `daySales/${dayId}`), orderByChild("createdAt")));
+  return snapToArray(snap).reverse(); // newest first
 }
 
 export async function listExpenses(dayId) {
-  const snap = await getDocs(query(collection(db, "days", dayId, "expenses"), orderBy("createdAt", "desc")));
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  const snap = await get(query(ref(db, `dayExpenses/${dayId}`), orderByChild("createdAt")));
+  return snapToArray(snap).reverse(); // newest first
 }
 
 export async function addSale(dayId, sale) {
-  const dayRef = doc(db, "days", dayId);
-  const saleRef = doc(collection(db, "days", dayId, "sales"));
-  await runTransaction(db, async (tx) => {
-    const daySnap = await tx.get(dayRef);
-    if (!daySnap.exists()) throw new Error("day-not-open");
-    const data = daySnap.data();
-    const totals = data.totals || emptyTotals();
-    const amount = Number(sale.amount) || 0;
+  const statusSnap = await get(ref(db, `days/${dayId}/status`));
+  if (statusSnap.val() !== "open") throw new Error("day-not-open");
 
-    if (sale.paymentMethodId === "cash") totals.salesCash += amount;
-    else if (sale.paymentMethodId === "cliq") totals.salesCliq += amount;
-    else totals.salesOtherMethods += amount;
-    totals.salesTotal += amount;
+  const amount = Number(sale.amount) || 0;
+  const saleRef = push(ref(db, `daySales/${dayId}`));
+  await set(saleRef, { ...sale, amount, createdAt: serverTimestamp() });
 
+  await runTransaction(ref(db, `days/${dayId}/totals`), (totals) => {
+    totals = totals || emptyTotals();
     if (!totals.byPaymentMethod) totals.byPaymentMethod = {};
-    const pmKey = sale.paymentMethodId || sale.paymentMethodName;
-    const pmExisting = totals.byPaymentMethod[pmKey] || { name: sale.paymentMethodName, amount: 0 };
+    if (!totals.byItem) totals.byItem = {};
+
+    if (sale.paymentMethodId === "cash") totals.salesCash = (totals.salesCash || 0) + amount;
+    else if (sale.paymentMethodId === "cliq") totals.salesCliq = (totals.salesCliq || 0) + amount;
+    else totals.salesOtherMethods = (totals.salesOtherMethods || 0) + amount;
+    totals.salesTotal = (totals.salesTotal || 0) + amount;
+
+    const pmKey = safeKey(sale.paymentMethodId || sale.paymentMethodName || "other");
+    const pmExisting = totals.byPaymentMethod[pmKey] || { name: sale.paymentMethodName || "", amount: 0 };
     pmExisting.amount += amount;
-    pmExisting.name = sale.paymentMethodName;
+    pmExisting.name = sale.paymentMethodName || pmExisting.name;
     totals.byPaymentMethod[pmKey] = pmExisting;
 
-    const key = sale.itemId || sale.itemName;
-    const existing = totals.byItem[key] || { name: sale.itemName, amount: 0 };
+    const itemKey = safeKey(sale.itemId || sale.itemName || "item");
+    const existing = totals.byItem[itemKey] || { name: sale.itemName || "", amount: 0 };
     existing.amount += amount;
-    existing.name = sale.itemName;
-    totals.byItem[key] = existing;
+    existing.name = sale.itemName || existing.name;
+    totals.byItem[itemKey] = existing;
 
-    tx.set(saleRef, { ...sale, amount, createdAt: serverTimestamp() });
-    tx.update(dayRef, { totals });
+    return totals;
   });
-  return saleRef.id;
+
+  return saleRef.key;
 }
 
 export async function addExpense(dayId, expense) {
-  const dayRef = doc(db, "days", dayId);
-  const expRef = doc(collection(db, "days", dayId, "expenses"));
-  await runTransaction(db, async (tx) => {
-    const daySnap = await tx.get(dayRef);
-    if (!daySnap.exists()) throw new Error("day-not-open");
-    const data = daySnap.data();
-    const totals = data.totals || emptyTotals();
-    const amount = Number(expense.amount) || 0;
+  const statusSnap = await get(ref(db, `days/${dayId}/status`));
+  if (statusSnap.val() !== "open") throw new Error("day-not-open");
 
-    if (expense.paymentMethodId === "cash") totals.expensesTillCash += amount;
-    else totals.expensesOutside += amount;
-    totals.expensesTotal += amount;
+  const amount = Number(expense.amount) || 0;
+  const expRef = push(ref(db, `dayExpenses/${dayId}`));
+  await set(expRef, { ...expense, amount, createdAt: serverTimestamp() });
 
-    const key = expense.categoryId || expense.categoryName;
-    totals.byCategory[key] = (totals.byCategory[key] || 0) + amount;
+  await runTransaction(ref(db, `days/${dayId}/totals`), (totals) => {
+    totals = totals || emptyTotals();
+    if (!totals.byCategory) totals.byCategory = {};
 
-    tx.set(expRef, { ...expense, amount, createdAt: serverTimestamp() });
-    tx.update(dayRef, { totals });
+    if (expense.paymentMethodId === "cash") totals.expensesTillCash = (totals.expensesTillCash || 0) + amount;
+    else totals.expensesOutside = (totals.expensesOutside || 0) + amount;
+    totals.expensesTotal = (totals.expensesTotal || 0) + amount;
+
+    const catKey = safeKey(expense.categoryId || expense.categoryName || "other");
+    totals.byCategory[catKey] = (totals.byCategory[catKey] || 0) + amount;
+
+    return totals;
   });
-  return expRef.id;
+
+  return expRef.key;
 }
 
 // ---------- reporting ----------
 
 export async function getDaysInRange(startId, endId) {
-  const q = query(
-    collection(db, "days"),
-    where(documentId(), ">=", startId),
-    where(documentId(), "<=", endId)
-  );
-  const snap = await getDocs(q);
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  const snap = await get(query(ref(db, "days"), orderByKey(), startAt(startId), endAt(endId)));
+  const rows = [];
+  snap.forEach((child) => {
+    rows.push({ id: child.key, ...child.val() });
+  });
+  return rows;
 }
 
 export function aggregateDays(days) {
