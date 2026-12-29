@@ -78,14 +78,14 @@
     <!-- Sub-categories -->
     <div class="card" id="tab-subcategories" style="display:none; padding:18px 20px;">
       <div style="font-weight:600; font-size:14.5px; margin-bottom:14px;" data-i18n="settings_tab_subcategories">Sub-categories</div>
-      <div style="display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px;" id="subcategories-grid"></div>
+      <div id="subcategories-grid"></div>
     </div>
 
     <!-- Suppliers (shared by expense billing and inventory sourcing) -->
     <div class="card" id="tab-suppliers" style="display:none; padding:18px 20px;">
       <div style="font-weight:600; font-size:14.5px; margin-bottom:14px;" data-i18n="settings_tab_suppliers">Suppliers</div>
       <div class="page-subtitle" style="margin:-10px 0 14px;" data-i18n="settings_suppliers_subtitle">Used for both expense billing and inventory sourcing.</div>
-      <div style="display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px;" id="suppliers-grid"></div>
+      <div id="suppliers-grid"></div>
     </div>
 
     <!-- Payment methods -->
@@ -237,40 +237,53 @@
       <button class="btn" id="add-category-btn" style="justify-content:center; border:1.5px dashed #C7D0C3; background:transparent; color:var(--primary);">${icon("plus", { size: 14 })}<span data-i18n="settings_add_category">${t("settings_add_category")}</span></button>`;
   }
 
-  // ---------- sub-categories ----------
-  async function renderSubcategories() {
-    allCategories = await Categories.list(true);
-    const subs = await SubCategories.list(true);
-    subs.sort((a, b) => pickLocalized(a, "name").localeCompare(pickLocalized(b, "name")));
-    document.getElementById("subcategories-grid").innerHTML = subs.map((s) => {
-      const parent = allCategories.find((c) => c.id === s.categoryId);
-      const parentName = parent ? pickLocalized(parent, "name") : "—";
-      return `
-      <div class="cat-chip" style="${s.active === false ? "opacity:0.5;" : ""} flex-direction:column; align-items:stretch; gap:4px;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span>${pickLocalized(s, "name")}</span>
-          <span class="row-actions">
-            <button class="icon-btn edit" data-edit="subcategories" data-id="${s.id}" title="${t("common_edit")}" aria-label="${t("common_edit")}">${icon("edit", { size: 14 })}</button>
-            <button class="icon-btn danger" data-remove="subcategories" data-id="${s.id}" title="${t("common_remove")}" aria-label="${t("common_remove")}">${icon("trash", { size: 14 })}</button>
-          </span>
-        </div>
-        <div style="font-size:11.5px; color:var(--muted);">${parentName}</div>
+  // ---------- sub-categories (grouped by parent category, collapsible) ----------
+  function subcatChip(s) {
+    return `
+      <div class="cat-chip" style="${s.active === false ? "opacity:0.5;" : ""}">
+        <span>${pickLocalized(s, "name")}</span>
+        <span class="row-actions">
+          <button class="icon-btn edit" data-edit="subcategories" data-id="${s.id}" title="${t("common_edit")}" aria-label="${t("common_edit")}">${icon("edit", { size: 14 })}</button>
+          <button class="icon-btn danger" data-remove="subcategories" data-id="${s.id}" title="${t("common_remove")}" aria-label="${t("common_remove")}">${icon("trash", { size: 14 })}</button>
+        </span>
       </div>`;
-    }).join("") + `
-      <button class="btn" id="add-subcategory-btn" style="justify-content:center; border:1.5px dashed #C7D0C3; background:transparent; color:var(--primary);">${icon("plus", { size: 14 })}<span>${t("settings_add_subcategory")}</span></button>`;
   }
 
-  // ---------- suppliers ----------
-  async function renderSuppliers() {
+  async function renderSubcategories() {
     allCategories = await Categories.list(true);
-    const sups = await Suppliers.list(true);
-    sups.sort((a, b) => pickLocalized(a, "name").localeCompare(pickLocalized(b, "name")));
-    document.getElementById("suppliers-grid").innerHTML = sups.map((s) => {
-      const mappedNames = (s.categoryIds || []).map((cid) => {
-        const c = allCategories.find((x) => x.id === cid);
-        return c ? pickLocalized(c, "name") : null;
-      }).filter(Boolean);
+    allCategories.sort((a, b) => pickLocalized(a, "name").localeCompare(pickLocalized(b, "name")));
+    const subs = await SubCategories.list(true);
+    subs.sort((a, b) => pickLocalized(a, "name").localeCompare(pickLocalized(b, "name")));
+
+    const groupsHtml = allCategories.map((cat) => {
+      const subsForCat = subs.filter((s) => s.categoryId === cat.id);
+      if (!subsForCat.length) return "";
       return `
+      <details class="group-details" open>
+        <summary class="group-summary">
+          <span>${pickLocalized(cat, "name")}</span>
+          <span class="group-count">${subsForCat.length}</span>
+        </summary>
+        <div class="group-body">
+          <div class="cat-chip-grid">${subsForCat.map(subcatChip).join("")}</div>
+        </div>
+      </details>`;
+    }).join("");
+
+    const orphaned = subs.filter((s) => !allCategories.some((c) => c.id === s.categoryId));
+    const orphanedHtml = orphaned.length ? `
+      <details class="group-details" open>
+        <summary class="group-summary"><span>${t("settings_uncategorized")}</span><span class="group-count">${orphaned.length}</span></summary>
+        <div class="group-body"><div class="cat-chip-grid">${orphaned.map(subcatChip).join("")}</div></div>
+      </details>` : "";
+
+    document.getElementById("subcategories-grid").innerHTML = groupsHtml + orphanedHtml + `
+      <button class="btn" id="add-subcategory-btn" style="justify-content:center; border:1.5px dashed #C7D0C3; background:transparent; color:var(--primary); margin-top:4px;">${icon("plus", { size: 14 })}<span>${t("settings_add_subcategory")}</span></button>`;
+  }
+
+  // ---------- suppliers (grouped by the categories each supplies, collapsible) ----------
+  function supplierChip(s, mappedNames) {
+    return `
       <div class="cat-chip" style="${s.active === false ? "opacity:0.5;" : ""} flex-direction:column; align-items:stretch; gap:4px;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <span>${pickLocalized(s, "name")}</span>
@@ -281,7 +294,42 @@
         </div>
         <div style="font-size:11.5px; color:var(--muted);">${s.phone ? s.phone : ""}${s.phone && mappedNames.length ? " · " : ""}${mappedNames.join(", ")}</div>
       </div>`;
-    }).join("") + `
+  }
+
+  async function renderSuppliers() {
+    allCategories = await Categories.list(true);
+    allCategories.sort((a, b) => pickLocalized(a, "name").localeCompare(pickLocalized(b, "name")));
+    const sups = await Suppliers.list(true);
+    sups.sort((a, b) => pickLocalized(a, "name").localeCompare(pickLocalized(b, "name")));
+
+    const mappedNamesFor = (s) => (s.categoryIds || []).map((cid) => {
+      const c = allCategories.find((x) => x.id === cid);
+      return c ? pickLocalized(c, "name") : null;
+    }).filter(Boolean);
+
+    const groupsHtml = allCategories.map((cat) => {
+      const supsForCat = sups.filter((s) => (s.categoryIds || []).includes(cat.id));
+      if (!supsForCat.length) return "";
+      return `
+      <details class="group-details" open>
+        <summary class="group-summary">
+          <span>${pickLocalized(cat, "name")}</span>
+          <span class="group-count">${supsForCat.length}</span>
+        </summary>
+        <div class="group-body">
+          <div class="cat-chip-grid">${supsForCat.map((s) => supplierChip(s, mappedNamesFor(s))).join("")}</div>
+        </div>
+      </details>`;
+    }).join("");
+
+    const unmapped = sups.filter((s) => !(s.categoryIds || []).length);
+    const unmappedHtml = unmapped.length ? `
+      <details class="group-details" open>
+        <summary class="group-summary"><span>${t("settings_unmapped_suppliers")}</span><span class="group-count">${unmapped.length}</span></summary>
+        <div class="group-body"><div class="cat-chip-grid">${unmapped.map((s) => supplierChip(s, [])).join("")}</div></div>
+      </details>` : "";
+
+    document.getElementById("suppliers-grid").innerHTML = groupsHtml + unmappedHtml + `
       <button class="btn" id="add-supplier-btn" style="justify-content:center; border:1.5px dashed #C7D0C3; background:transparent; color:var(--primary);">${icon("plus", { size: 14 })}<span>${t("settings_add_supplier")}</span></button>`;
   }
 
