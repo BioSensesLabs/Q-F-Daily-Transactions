@@ -144,6 +144,10 @@ function collectionHelpers(name) {
   };
 }
 
+// { nameEn, nameAr, price, active, categoryId, subCategoryId } — sale items on
+// the menu. categoryId/subCategoryId point at ItemCategories/ItemSubCategories
+// below, NOT at the shared Categories/SubCategories (those are for what you
+// buy — supplies — this is for what you sell — the menu).
 export const Items = collectionHelpers("items");
 // One shared category / sub-category tree, used by BOTH expense tracking and
 // inventory — a sack of rice is "Pantry & dry goods" whether you're logging
@@ -154,6 +158,12 @@ export const SubCategories = collectionHelpers("subCategories"); // { categoryId
 export const Suppliers = collectionHelpers("suppliers"); // used for BOTH expense billing and inventory sourcing
 export const PaymentMethods = collectionHelpers("paymentMethods");
 export const PackagingMethods = collectionHelpers("packagingMethods");
+// Menu categories / sub-categories for sale Items — a separate tree from the
+// shared Categories/SubCategories above, since the menu (Breakfast, Hot
+// drinks, Clay pot dishes...) has nothing to do with supply categories
+// (Cleaning supplies, Pantry & dry goods...).
+export const ItemCategories = collectionHelpers("itemCategories");
+export const ItemSubCategories = collectionHelpers("itemSubCategories"); // { categoryId, nameEn, nameAr, active }
 
 // ---------- users ----------
 
@@ -703,4 +713,76 @@ export async function resetAndReimportInventory(bundle, uid) {
     await update(ref(db), deletes);
   }
   return importInventorySeed(bundle, uid);
+}
+
+// Imports a menu catalog bundle ({categories, subCategories, items}, same
+// shape as the inventory seed) into ItemCategories/ItemSubCategories/Items.
+// Unlike the inventory import, this NEVER discards real data: an existing
+// Item is matched by Arabic name (only once each) and just gets its
+// categoryId/subCategoryId filled in, keeping its existing price and active
+// state. Only items with no matching existing name get created fresh, with
+// price left at 0 for the admin to fill in. Safe to run more than once.
+export async function importItemCatalog(bundle, uid) {
+  const existingCats = await ItemCategories.list(true);
+  const existingSubcats = await ItemSubCategories.list(true);
+  const existingItems = await Items.list(true);
+  const usedExistingItemIds = new Set();
+
+  const updates = {};
+
+  const catIdByBundleId = {};
+  for (const c of bundle.categories) {
+    const match = existingCats.find((e) => e.nameAr === c.nameAr);
+    if (match) { catIdByBundleId[c.id] = match.id; continue; }
+    const newId = push(ref(db, "itemCategories")).key;
+    updates[`itemCategories/${newId}`] = {
+      nameEn: c.nameEn || "", nameAr: c.nameAr, active: true, createdAt: serverTimestamp()
+    };
+    catIdByBundleId[c.id] = newId;
+  }
+
+  const subcatIdByBundleId = {};
+  for (const s of bundle.subCategories || []) {
+    const parentId = catIdByBundleId[s.categoryId] || null;
+    const match = existingSubcats.find((e) => e.nameAr === s.nameAr && e.categoryId === parentId);
+    if (match) { subcatIdByBundleId[s.id] = match.id; continue; }
+    const newId = push(ref(db, "itemSubCategories")).key;
+    updates[`itemSubCategories/${newId}`] = {
+      nameEn: s.nameEn || "", nameAr: s.nameAr, categoryId: parentId, active: true, createdAt: serverTimestamp()
+    };
+    subcatIdByBundleId[s.id] = newId;
+  }
+
+  let linked = 0, created = 0;
+  for (const it of bundle.items) {
+    const catId = catIdByBundleId[it.categoryId] || null;
+    const subId = it.subCategoryId ? (subcatIdByBundleId[it.subCategoryId] || null) : null;
+    const match = existingItems.find((e) =>
+      !usedExistingItemIds.has(e.id) && e.nameAr === it.nameAr && !e.categoryId
+    );
+    if (match) {
+      usedExistingItemIds.add(match.id);
+      updates[`items/${match.id}/categoryId`] = catId;
+      updates[`items/${match.id}/subCategoryId`] = subId;
+      linked++;
+    } else {
+      const newId = push(ref(db, "items")).key;
+      updates[`items/${newId}`] = {
+        nameEn: it.nameEn || "",
+        nameAr: it.nameAr,
+        price: 0,
+        active: true,
+        categoryId: catId,
+        subCategoryId: subId,
+        createdBy: uid,
+        createdAt: serverTimestamp()
+      };
+      created++;
+    }
+  }
+
+  if (Object.keys(updates).length) {
+    await update(ref(db), updates);
+  }
+  return { linked, created, categories: bundle.categories.length, subCategories: (bundle.subCategories || []).length };
 }

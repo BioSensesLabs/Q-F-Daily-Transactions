@@ -301,7 +301,7 @@
   import { auth } from "./js/firebase.js";
   import {
     todayId, shiftDays, getGeneralConfig, getDay, openDay, Items, PaymentMethods, PackagingMethods, Categories,
-    SubCategories, Suppliers, listOrders, listExpenses, addOrder, updateOrder, removeOrder,
+    SubCategories, Suppliers, ItemCategories, listOrders, listExpenses, addOrder, updateOrder, removeOrder,
     addExpense, updateExpense, removeExpense
   } from "./js/db.js";
   import { formatMoney, showToast, confirmDialog } from "./js/ui.js";
@@ -328,7 +328,7 @@
   let isAdmin = false;
   let dayId = dateFromQuery();
   let dayDoc = null;
-  let items = [], paymentMethods = [], packagingMethods = [], categories = [], subCategories = [], suppliers = [];
+  let items = [], paymentMethods = [], packagingMethods = [], categories = [], subCategories = [], suppliers = [], itemCategories = [];
   let editingOrderId = null;
   let editingExpenseId = null;
 
@@ -343,6 +343,47 @@
     categories = await Categories.list(false);
     subCategories = await SubCategories.list(false);
     suppliers = await Suppliers.list(false);
+    itemCategories = await ItemCategories.list(false);
+    itemCategories.sort((a, b) => pickLocalized(a, "name").localeCompare(pickLocalized(b, "name")));
+  }
+
+  // Groups items by menu category into <optgroup>s so the order line select
+  // reads like the actual menu, instead of one long flat alphabetical list.
+  function fillItemSelect(select) {
+    select.innerHTML = "";
+    const byCat = new Map();
+    const uncategorized = [];
+    items.forEach((it) => {
+      if (!it.categoryId) { uncategorized.push(it); return; }
+      if (!byCat.has(it.categoryId)) byCat.set(it.categoryId, []);
+      byCat.get(it.categoryId).push(it);
+    });
+    const addOptions = (container, rows) => {
+      rows
+        .slice()
+        .sort((a, b) => pickLocalized(a, "name").localeCompare(pickLocalized(b, "name")))
+        .forEach((r) => {
+          const opt = document.createElement("option");
+          opt.value = r.id;
+          opt.textContent = pickLocalized(r, "name");
+          opt.dataset.price = r.price || 0;
+          container.appendChild(opt);
+        });
+    };
+    itemCategories.forEach((cat) => {
+      const rows = byCat.get(cat.id);
+      if (!rows || !rows.length) return;
+      const group = document.createElement("optgroup");
+      group.label = pickLocalized(cat, "name");
+      addOptions(group, rows);
+      select.appendChild(group);
+    });
+    if (uncategorized.length) {
+      const group = document.createElement("optgroup");
+      group.label = t("settings_uncategorized");
+      addOptions(group, uncategorized);
+      select.appendChild(group);
+    }
   }
 
   function fillSelect(select, rows, { withPrice = false, withNone = false, withKind = false } = {}) {
@@ -501,9 +542,10 @@
   function addOrderLine() {
     const tpl = document.getElementById("order-line-template");
     const row = tpl.content.firstElementChild.cloneNode(true);
-    fillSelect(row.querySelector(".line-item"), items, { withPrice: true });
-    const firstItem = items[0];
-    row.querySelector(".line-amount").value = firstItem ? firstItem.price.toFixed(3) : "0.000";
+    const select = row.querySelector(".line-item");
+    fillItemSelect(select);
+    const firstOpt = select.options[0];
+    row.querySelector(".line-amount").value = firstOpt ? Number(firstOpt.dataset.price || 0).toFixed(3) : "0.000";
     document.getElementById("order-lines").appendChild(row);
   }
 

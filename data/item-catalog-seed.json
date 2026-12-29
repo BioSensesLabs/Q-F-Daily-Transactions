@@ -1,0 +1,994 @@
+{
+  "categories": [
+    {
+      "id": "cat_1",
+      "nameAr": "تواصي فقط",
+      "nameEn": "Pre-order only"
+    },
+    {
+      "id": "cat_2",
+      "nameAr": "وجبات يومية",
+      "nameEn": "Daily meals"
+    },
+    {
+      "id": "cat_3",
+      "nameAr": "فخارات",
+      "nameEn": "Clay pot dishes (Fakhara)"
+    },
+    {
+      "id": "cat_4",
+      "nameAr": "معجنات",
+      "nameEn": "Pastries"
+    },
+    {
+      "id": "cat_5",
+      "nameAr": "فطور",
+      "nameEn": "Breakfast"
+    },
+    {
+      "id": "cat_6",
+      "nameAr": "فتات",
+      "nameEn": "Fatteh"
+    },
+    {
+      "id": "cat_7",
+      "nameAr": "شوربة اليوم",
+      "nameEn": "Soup of the day"
+    },
+    {
+      "id": "cat_8",
+      "nameAr": "مشروبات ساخنة",
+      "nameEn": "Hot drinks"
+    },
+    {
+      "id": "cat_9",
+      "nameAr": "مشروبات باردة",
+      "nameEn": "Cold drinks"
+    },
+    {
+      "id": "cat_10",
+      "nameAr": "سلطات و مقبلات",
+      "nameEn": "Salads & appetizers"
+    }
+  ],
+  "subCategories": [
+    {
+      "id": "sub_1",
+      "categoryId": "cat_1",
+      "nameAr": "قدرة لحمة بلدي",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_2",
+      "categoryId": "cat_1",
+      "nameAr": "قدرة لحمة بلدي مع الثوم و الحمص",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_3",
+      "categoryId": "cat_1",
+      "nameAr": "مقلوبة باذنجان باللحمة البلدية",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_4",
+      "categoryId": "cat_1",
+      "nameAr": "خاروف محشي",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_5",
+      "categoryId": "cat_1",
+      "nameAr": "ضلعات خاروف بالفرن",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_6",
+      "categoryId": "cat_1",
+      "nameAr": "فخارة دجاج",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_7",
+      "categoryId": "cat_1",
+      "nameAr": "مقلوبة زهرة بالدجاج",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_8",
+      "categoryId": "cat_1",
+      "nameAr": "مفتول",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_9",
+      "categoryId": "cat_2",
+      "nameAr": "قدرة لحمة بلدي",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_10",
+      "categoryId": "cat_2",
+      "nameAr": "مقلوبة باذنجان باللحمة البلدية",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_11",
+      "categoryId": "cat_2",
+      "nameAr": "فخارة دجاج",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_12",
+      "categoryId": "cat_2",
+      "nameAr": "مقلوبة زهرة بالدجاج",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_13",
+      "categoryId": "cat_3",
+      "nameAr": "فخارة كفتة بالبندورة",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_14",
+      "categoryId": "cat_3",
+      "nameAr": "فخارة كفتة بالطحينة",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_15",
+      "categoryId": "cat_3",
+      "nameAr": "فخارة كفتة بالباذنجان",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_16",
+      "categoryId": "cat_3",
+      "nameAr": "فخارة حوسة باللحم و البصل و اللية",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_17",
+      "categoryId": "cat_3",
+      "nameAr": "فخارة البندورة",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_18",
+      "categoryId": "cat_3",
+      "nameAr": "فخارة البندورة باللحمة",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_19",
+      "categoryId": "cat_3",
+      "nameAr": "فخارة الريش",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_20",
+      "categoryId": "cat_3",
+      "nameAr": "فخارة اللحمة و الخضار",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_21",
+      "categoryId": "cat_3",
+      "nameAr": "فخارة معلاق",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_22",
+      "categoryId": "cat_3",
+      "nameAr": "فخارة كبدة خاروف",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_23",
+      "categoryId": "cat_3",
+      "nameAr": "فخارة البامية بلحمة راس العصفور",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_24",
+      "categoryId": "cat_3",
+      "nameAr": "فخارة المنزلة باللحمة و الباذنجان",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_25",
+      "categoryId": "cat_3",
+      "nameAr": "فخارة كبدة الدجاج",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_26",
+      "categoryId": "cat_3",
+      "nameAr": "فخارة الدجاج بالزعتر و الليمون",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_27",
+      "categoryId": "cat_4",
+      "nameAr": "مطبق زعتر بالبصل",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_28",
+      "categoryId": "cat_4",
+      "nameAr": "مطبق زعتر بالجبنة و البصل",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_29",
+      "categoryId": "cat_4",
+      "nameAr": "مناقيش زعتر",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_30",
+      "categoryId": "cat_4",
+      "nameAr": "مناقيش زعتر و جبنة",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_31",
+      "categoryId": "cat_4",
+      "nameAr": "حلفا جبنة",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_32",
+      "categoryId": "cat_4",
+      "nameAr": "جبنة بيضا بالبقدونس",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_33",
+      "categoryId": "cat_4",
+      "nameAr": "حلفا بطاطا",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_34",
+      "categoryId": "cat_4",
+      "nameAr": "منقوشة بطاطا",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_35",
+      "categoryId": "cat_4",
+      "nameAr": "حلفا خضار",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_36",
+      "categoryId": "cat_4",
+      "nameAr": "سبانخ",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_37",
+      "categoryId": "cat_4",
+      "nameAr": "حلفا لحمة بالخضار",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_38",
+      "categoryId": "cat_4",
+      "nameAr": "مسخن رول",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_39",
+      "categoryId": "cat_4",
+      "nameAr": "عرايس",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_40",
+      "categoryId": "cat_4",
+      "nameAr": "صفيحة",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_41",
+      "categoryId": "cat_4",
+      "nameAr": "قراص بيض باللحمة",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_42",
+      "categoryId": "cat_5",
+      "nameAr": "زعتر و زيت",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_43",
+      "categoryId": "cat_5",
+      "nameAr": "بيض (مقلي، مع بطاطا، مع بصل ، مع لحمة)",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_44",
+      "categoryId": "cat_5",
+      "nameAr": "بيض مسلوق",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_45",
+      "categoryId": "cat_5",
+      "nameAr": "عجة",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_46",
+      "categoryId": "cat_5",
+      "nameAr": "دبس و طحينة",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_47",
+      "categoryId": "cat_5",
+      "nameAr": "دقة غزاوية",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_48",
+      "categoryId": "cat_5",
+      "nameAr": "لبنة",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_49",
+      "categoryId": "cat_5",
+      "nameAr": "جبنة بيضا مغلية",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_50",
+      "categoryId": "cat_5",
+      "nameAr": "جبنة بيضا مقلية",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_51",
+      "categoryId": "cat_5",
+      "nameAr": "جبنة بيضا مشوية",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_52",
+      "categoryId": "cat_5",
+      "nameAr": "مربى (فراولة، كرز، تبن، توت)",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_53",
+      "categoryId": "cat_6",
+      "nameAr": "فتة باذنجان",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_54",
+      "categoryId": "cat_6",
+      "nameAr": "فتة مقدوس",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_55",
+      "categoryId": "cat_6",
+      "nameAr": "فتة دجاج",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_56",
+      "categoryId": "cat_6",
+      "nameAr": "فتة لبن",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_57",
+      "categoryId": "cat_7",
+      "nameAr": "شوربة خضار",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_58",
+      "categoryId": "cat_7",
+      "nameAr": "شوربة البطاطا",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_59",
+      "categoryId": "cat_7",
+      "nameAr": "شوربة عدس",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_60",
+      "categoryId": "cat_7",
+      "nameAr": "شوربة فريكة",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_61",
+      "categoryId": "cat_7",
+      "nameAr": "شوربة الكوسا",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_62",
+      "categoryId": "cat_8",
+      "nameAr": "شاي عادي",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_63",
+      "categoryId": "cat_8",
+      "nameAr": "شاي تركي",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_64",
+      "categoryId": "cat_8",
+      "nameAr": "قهوة سادة",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_65",
+      "categoryId": "cat_8",
+      "nameAr": "قهوة تركي",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_66",
+      "categoryId": "cat_9",
+      "nameAr": "مشروبات غازية",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_67",
+      "categoryId": "cat_9",
+      "nameAr": "عصير برتقال",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_68",
+      "categoryId": "cat_10",
+      "nameAr": "فتوش",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_69",
+      "categoryId": "cat_10",
+      "nameAr": "فتوش متشتش",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_70",
+      "categoryId": "cat_10",
+      "nameAr": "سلطة عربية",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_71",
+      "categoryId": "cat_10",
+      "nameAr": "سلطة طحينة",
+      "nameEn": ""
+    },
+    {
+      "id": "sub_72",
+      "categoryId": "cat_10",
+      "nameAr": "لبن رايب",
+      "nameEn": ""
+    }
+  ],
+  "items": [
+    {
+      "id": "item_1",
+      "categoryId": "cat_1",
+      "subCategoryId": "sub_1",
+      "nameAr": "قدرة لحمة بلدي",
+      "nameEn": ""
+    },
+    {
+      "id": "item_2",
+      "categoryId": "cat_1",
+      "subCategoryId": "sub_2",
+      "nameAr": "قدرة لحمة بلدي مع الثوم و الحمص",
+      "nameEn": ""
+    },
+    {
+      "id": "item_3",
+      "categoryId": "cat_1",
+      "subCategoryId": "sub_3",
+      "nameAr": "مقلوبة باذنجان باللحمة البلدية",
+      "nameEn": ""
+    },
+    {
+      "id": "item_4",
+      "categoryId": "cat_1",
+      "subCategoryId": "sub_4",
+      "nameAr": "خاروف محشي",
+      "nameEn": ""
+    },
+    {
+      "id": "item_5",
+      "categoryId": "cat_1",
+      "subCategoryId": "sub_5",
+      "nameAr": "ضلعات خاروف بالفرن",
+      "nameEn": ""
+    },
+    {
+      "id": "item_6",
+      "categoryId": "cat_1",
+      "subCategoryId": "sub_6",
+      "nameAr": "فخارة دجاج",
+      "nameEn": ""
+    },
+    {
+      "id": "item_7",
+      "categoryId": "cat_1",
+      "subCategoryId": "sub_7",
+      "nameAr": "مقلوبة زهرة بالدجاج",
+      "nameEn": ""
+    },
+    {
+      "id": "item_8",
+      "categoryId": "cat_1",
+      "subCategoryId": "sub_8",
+      "nameAr": "مفتول",
+      "nameEn": ""
+    },
+    {
+      "id": "item_9",
+      "categoryId": "cat_2",
+      "subCategoryId": "sub_9",
+      "nameAr": "قدرة لحمة بلدي",
+      "nameEn": ""
+    },
+    {
+      "id": "item_10",
+      "categoryId": "cat_2",
+      "subCategoryId": "sub_10",
+      "nameAr": "مقلوبة باذنجان باللحمة البلدية",
+      "nameEn": ""
+    },
+    {
+      "id": "item_11",
+      "categoryId": "cat_2",
+      "subCategoryId": "sub_11",
+      "nameAr": "فخارة دجاج",
+      "nameEn": ""
+    },
+    {
+      "id": "item_12",
+      "categoryId": "cat_2",
+      "subCategoryId": "sub_12",
+      "nameAr": "مقلوبة زهرة بالدجاج",
+      "nameEn": ""
+    },
+    {
+      "id": "item_13",
+      "categoryId": "cat_3",
+      "subCategoryId": "sub_13",
+      "nameAr": "فخارة كفتة بالبندورة",
+      "nameEn": ""
+    },
+    {
+      "id": "item_14",
+      "categoryId": "cat_3",
+      "subCategoryId": "sub_14",
+      "nameAr": "فخارة كفتة بالطحينة",
+      "nameEn": ""
+    },
+    {
+      "id": "item_15",
+      "categoryId": "cat_3",
+      "subCategoryId": "sub_15",
+      "nameAr": "فخارة كفتة بالباذنجان",
+      "nameEn": ""
+    },
+    {
+      "id": "item_16",
+      "categoryId": "cat_3",
+      "subCategoryId": "sub_16",
+      "nameAr": "فخارة حوسة باللحم و البصل و اللية",
+      "nameEn": ""
+    },
+    {
+      "id": "item_17",
+      "categoryId": "cat_3",
+      "subCategoryId": "sub_17",
+      "nameAr": "فخارة البندورة",
+      "nameEn": ""
+    },
+    {
+      "id": "item_18",
+      "categoryId": "cat_3",
+      "subCategoryId": "sub_18",
+      "nameAr": "فخارة البندورة باللحمة",
+      "nameEn": ""
+    },
+    {
+      "id": "item_19",
+      "categoryId": "cat_3",
+      "subCategoryId": "sub_19",
+      "nameAr": "فخارة الريش",
+      "nameEn": ""
+    },
+    {
+      "id": "item_20",
+      "categoryId": "cat_3",
+      "subCategoryId": "sub_20",
+      "nameAr": "فخارة اللحمة و الخضار",
+      "nameEn": ""
+    },
+    {
+      "id": "item_21",
+      "categoryId": "cat_3",
+      "subCategoryId": "sub_21",
+      "nameAr": "فخارة معلاق",
+      "nameEn": ""
+    },
+    {
+      "id": "item_22",
+      "categoryId": "cat_3",
+      "subCategoryId": "sub_22",
+      "nameAr": "فخارة كبدة خاروف",
+      "nameEn": ""
+    },
+    {
+      "id": "item_23",
+      "categoryId": "cat_3",
+      "subCategoryId": "sub_23",
+      "nameAr": "فخارة البامية بلحمة راس العصفور",
+      "nameEn": ""
+    },
+    {
+      "id": "item_24",
+      "categoryId": "cat_3",
+      "subCategoryId": "sub_24",
+      "nameAr": "فخارة المنزلة باللحمة و الباذنجان",
+      "nameEn": ""
+    },
+    {
+      "id": "item_25",
+      "categoryId": "cat_3",
+      "subCategoryId": "sub_25",
+      "nameAr": "فخارة كبدة الدجاج",
+      "nameEn": ""
+    },
+    {
+      "id": "item_26",
+      "categoryId": "cat_3",
+      "subCategoryId": "sub_26",
+      "nameAr": "فخارة الدجاج بالزعتر و الليمون",
+      "nameEn": ""
+    },
+    {
+      "id": "item_27",
+      "categoryId": "cat_4",
+      "subCategoryId": "sub_27",
+      "nameAr": "مطبق زعتر بالبصل",
+      "nameEn": ""
+    },
+    {
+      "id": "item_28",
+      "categoryId": "cat_4",
+      "subCategoryId": "sub_28",
+      "nameAr": "مطبق زعتر بالجبنة و البصل",
+      "nameEn": ""
+    },
+    {
+      "id": "item_29",
+      "categoryId": "cat_4",
+      "subCategoryId": "sub_29",
+      "nameAr": "مناقيش زعتر",
+      "nameEn": ""
+    },
+    {
+      "id": "item_30",
+      "categoryId": "cat_4",
+      "subCategoryId": "sub_30",
+      "nameAr": "مناقيش زعتر و جبنة",
+      "nameEn": ""
+    },
+    {
+      "id": "item_31",
+      "categoryId": "cat_4",
+      "subCategoryId": "sub_31",
+      "nameAr": "حلفا جبنة",
+      "nameEn": ""
+    },
+    {
+      "id": "item_32",
+      "categoryId": "cat_4",
+      "subCategoryId": "sub_32",
+      "nameAr": "جبنة بيضا بالبقدونس",
+      "nameEn": ""
+    },
+    {
+      "id": "item_33",
+      "categoryId": "cat_4",
+      "subCategoryId": "sub_33",
+      "nameAr": "حلفا بطاطا",
+      "nameEn": ""
+    },
+    {
+      "id": "item_34",
+      "categoryId": "cat_4",
+      "subCategoryId": "sub_34",
+      "nameAr": "منقوشة بطاطا",
+      "nameEn": ""
+    },
+    {
+      "id": "item_35",
+      "categoryId": "cat_4",
+      "subCategoryId": "sub_35",
+      "nameAr": "حلفا خضار",
+      "nameEn": ""
+    },
+    {
+      "id": "item_36",
+      "categoryId": "cat_4",
+      "subCategoryId": "sub_36",
+      "nameAr": "سبانخ",
+      "nameEn": ""
+    },
+    {
+      "id": "item_37",
+      "categoryId": "cat_4",
+      "subCategoryId": "sub_37",
+      "nameAr": "حلفا لحمة بالخضار",
+      "nameEn": ""
+    },
+    {
+      "id": "item_38",
+      "categoryId": "cat_4",
+      "subCategoryId": "sub_38",
+      "nameAr": "مسخن رول",
+      "nameEn": ""
+    },
+    {
+      "id": "item_39",
+      "categoryId": "cat_4",
+      "subCategoryId": "sub_39",
+      "nameAr": "عرايس",
+      "nameEn": ""
+    },
+    {
+      "id": "item_40",
+      "categoryId": "cat_4",
+      "subCategoryId": "sub_40",
+      "nameAr": "صفيحة",
+      "nameEn": ""
+    },
+    {
+      "id": "item_41",
+      "categoryId": "cat_4",
+      "subCategoryId": "sub_41",
+      "nameAr": "قراص بيض باللحمة",
+      "nameEn": ""
+    },
+    {
+      "id": "item_42",
+      "categoryId": "cat_5",
+      "subCategoryId": "sub_42",
+      "nameAr": "زعتر و زيت",
+      "nameEn": ""
+    },
+    {
+      "id": "item_43",
+      "categoryId": "cat_5",
+      "subCategoryId": "sub_43",
+      "nameAr": "بيض (مقلي، مع بطاطا، مع بصل ، مع لحمة)",
+      "nameEn": ""
+    },
+    {
+      "id": "item_44",
+      "categoryId": "cat_5",
+      "subCategoryId": "sub_44",
+      "nameAr": "بيض مسلوق",
+      "nameEn": ""
+    },
+    {
+      "id": "item_45",
+      "categoryId": "cat_5",
+      "subCategoryId": "sub_45",
+      "nameAr": "عجة",
+      "nameEn": ""
+    },
+    {
+      "id": "item_46",
+      "categoryId": "cat_5",
+      "subCategoryId": "sub_46",
+      "nameAr": "دبس و طحينة",
+      "nameEn": ""
+    },
+    {
+      "id": "item_47",
+      "categoryId": "cat_5",
+      "subCategoryId": "sub_47",
+      "nameAr": "دقة غزاوية",
+      "nameEn": ""
+    },
+    {
+      "id": "item_48",
+      "categoryId": "cat_5",
+      "subCategoryId": "sub_48",
+      "nameAr": "لبنة",
+      "nameEn": ""
+    },
+    {
+      "id": "item_49",
+      "categoryId": "cat_5",
+      "subCategoryId": "sub_49",
+      "nameAr": "جبنة بيضا مغلية",
+      "nameEn": ""
+    },
+    {
+      "id": "item_50",
+      "categoryId": "cat_5",
+      "subCategoryId": "sub_50",
+      "nameAr": "جبنة بيضا مقلية",
+      "nameEn": ""
+    },
+    {
+      "id": "item_51",
+      "categoryId": "cat_5",
+      "subCategoryId": "sub_51",
+      "nameAr": "جبنة بيضا مشوية",
+      "nameEn": ""
+    },
+    {
+      "id": "item_52",
+      "categoryId": "cat_5",
+      "subCategoryId": "sub_52",
+      "nameAr": "مربى (فراولة، كرز، تبن، توت)",
+      "nameEn": ""
+    },
+    {
+      "id": "item_53",
+      "categoryId": "cat_6",
+      "subCategoryId": "sub_53",
+      "nameAr": "فتة باذنجان",
+      "nameEn": ""
+    },
+    {
+      "id": "item_54",
+      "categoryId": "cat_6",
+      "subCategoryId": "sub_54",
+      "nameAr": "فتة مقدوس",
+      "nameEn": ""
+    },
+    {
+      "id": "item_55",
+      "categoryId": "cat_6",
+      "subCategoryId": "sub_55",
+      "nameAr": "فتة دجاج",
+      "nameEn": ""
+    },
+    {
+      "id": "item_56",
+      "categoryId": "cat_6",
+      "subCategoryId": "sub_56",
+      "nameAr": "فتة لبن",
+      "nameEn": ""
+    },
+    {
+      "id": "item_57",
+      "categoryId": "cat_7",
+      "subCategoryId": "sub_57",
+      "nameAr": "شوربة خضار",
+      "nameEn": ""
+    },
+    {
+      "id": "item_58",
+      "categoryId": "cat_7",
+      "subCategoryId": "sub_58",
+      "nameAr": "شوربة البطاطا",
+      "nameEn": ""
+    },
+    {
+      "id": "item_59",
+      "categoryId": "cat_7",
+      "subCategoryId": "sub_59",
+      "nameAr": "شوربة عدس",
+      "nameEn": ""
+    },
+    {
+      "id": "item_60",
+      "categoryId": "cat_7",
+      "subCategoryId": "sub_60",
+      "nameAr": "شوربة فريكة",
+      "nameEn": ""
+    },
+    {
+      "id": "item_61",
+      "categoryId": "cat_7",
+      "subCategoryId": "sub_61",
+      "nameAr": "شوربة الكوسا",
+      "nameEn": ""
+    },
+    {
+      "id": "item_62",
+      "categoryId": "cat_8",
+      "subCategoryId": "sub_62",
+      "nameAr": "شاي عادي",
+      "nameEn": ""
+    },
+    {
+      "id": "item_63",
+      "categoryId": "cat_8",
+      "subCategoryId": "sub_63",
+      "nameAr": "شاي تركي",
+      "nameEn": ""
+    },
+    {
+      "id": "item_64",
+      "categoryId": "cat_8",
+      "subCategoryId": "sub_64",
+      "nameAr": "قهوة سادة",
+      "nameEn": ""
+    },
+    {
+      "id": "item_65",
+      "categoryId": "cat_8",
+      "subCategoryId": "sub_65",
+      "nameAr": "قهوة تركي",
+      "nameEn": ""
+    },
+    {
+      "id": "item_66",
+      "categoryId": "cat_9",
+      "subCategoryId": "sub_66",
+      "nameAr": "مشروبات غازية",
+      "nameEn": ""
+    },
+    {
+      "id": "item_67",
+      "categoryId": "cat_9",
+      "subCategoryId": "sub_67",
+      "nameAr": "عصير برتقال",
+      "nameEn": ""
+    },
+    {
+      "id": "item_68",
+      "categoryId": "cat_10",
+      "subCategoryId": "sub_68",
+      "nameAr": "فتوش",
+      "nameEn": ""
+    },
+    {
+      "id": "item_69",
+      "categoryId": "cat_10",
+      "subCategoryId": "sub_69",
+      "nameAr": "فتوش متشتش",
+      "nameEn": ""
+    },
+    {
+      "id": "item_70",
+      "categoryId": "cat_10",
+      "subCategoryId": "sub_70",
+      "nameAr": "سلطة عربية",
+      "nameEn": ""
+    },
+    {
+      "id": "item_71",
+      "categoryId": "cat_10",
+      "subCategoryId": "sub_71",
+      "nameAr": "سلطة طحينة",
+      "nameEn": ""
+    },
+    {
+      "id": "item_72",
+      "categoryId": "cat_10",
+      "subCategoryId": "sub_72",
+      "nameAr": "لبن رايب",
+      "nameEn": ""
+    }
+  ]
+}
