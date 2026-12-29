@@ -307,6 +307,42 @@ html[lang="ar"] .page-title { font-family: var(--font-ar); }
 
 @media (prefers-reduced-motion: reduce) { .ff-seg-btn:active, .pay-chip:active { transform: none; } }
 
+.btn-add-item {
+  display: inline-flex; align-items: center; gap: 8px; font-family: inherit; font-weight: 700; font-size: 13px;
+  padding: 9px 16px 9px 12px; border-radius: 999px; border: 1.5px dashed #C7D0C3; background: transparent;
+  color: var(--primary); cursor: pointer; transition: background .15s ease, border-color .15s ease, transform .12s ease;
+  margin-bottom: 16px;
+}
+.btn-add-item:hover { background: var(--primary-wash); border-color: var(--primary); }
+.btn-add-item:active { transform: scale(.97); }
+.btn-add-item-icon { display: flex; align-items: center; }
+
+.time-quick-chip {
+  font-family: inherit; font-weight: 700; font-size: 12px; padding: 7px 12px; border-radius: 999px;
+  border: 1px solid var(--line); background: #fff; color: var(--ink-soft); cursor: pointer;
+  transition: background .15s ease, color .15s ease, border-color .15s ease, transform .12s ease;
+}
+.time-quick-chip:hover { background: var(--primary-wash); border-color: var(--primary); color: var(--primary-dark); }
+.time-quick-chip:active { transform: scale(.94); }
+
+/* ---------- orders/expenses: friendly entry cards instead of a sheet ---------- */
+.entry-list { display: flex; flex-direction: column; gap: 10px; }
+.entry-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line-soft); background: #F6F7F3;
+  transition: background .15s ease, border-color .15s ease;
+}
+.entry-card:hover { background: #F0F3EC; border-color: var(--line); }
+.entry-card-main { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 7px; }
+.entry-card-title { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+.entry-card-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.entry-meta-chip {
+  display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: var(--ink-soft);
+  background: #fff; border: 1px solid var(--line-soft); padding: 4px 10px; border-radius: 999px;
+}
+.entry-card-side { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+.entry-card-amount { font-size: 14.5px; font-weight: 700; min-width: 70px; text-align: end; }
+
 @media (max-width: 760px) {
   .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; padding: 16px; }
   .sidebar-footer { margin-top: 0; border-top: none; flex-direction: row; align-items: center; }

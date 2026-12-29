@@ -106,22 +106,7 @@
             </div>
             <button class="btn btn-sm" id="add-sale-btn" style="background:var(--primary-wash); color:var(--primary);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n="day_add_sale">Add order</span></button>
           </div>
-          <div style="overflow-x:auto;">
-          <table style="min-width:920px;">
-            <thead><tr>
-              <th data-i18n="col_items">Items</th>
-              <th data-i18n="col_customer">Customer</th>
-              <th data-i18n="col_fulfillment">Fulfillment</th>
-              <th data-i18n="col_delivery_time">Delivery time</th>
-              <th data-i18n="col_packaging">Packaging</th>
-              <th data-i18n="col_paid_via">Paid via</th>
-              <th data-i18n="col_paid">Paid</th>
-              <th data-i18n="col_amount">Amount</th>
-              <th></th>
-            </tr></thead>
-            <tbody id="sales-rows"></tbody>
-          </table>
-          </div>
+          <div class="entry-list" id="sales-rows"></div>
         </div>
 
         <div class="card" style="padding:18px 20px;">
@@ -132,21 +117,7 @@
             </div>
             <button class="btn btn-sm" id="add-expense-btn" style="background:var(--accent-wash); color:var(--accent-ink);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n="day_add_expense">Add expense</span></button>
           </div>
-          <div style="overflow-x:auto;">
-          <table style="min-width:760px;">
-            <thead><tr>
-              <th data-i18n="col_category">Category</th>
-              <th data-i18n="col_subcategory">Sub-category</th>
-              <th data-i18n="col_supplier">Supplier</th>
-              <th data-i18n="col_qty">Qty</th>
-              <th data-i18n="col_amount">Amount</th>
-              <th data-i18n="col_invoiced">Invoiced</th>
-              <th data-i18n="col_paid">Paid</th>
-              <th></th>
-            </tr></thead>
-            <tbody id="expenses-rows"></tbody>
-          </table>
-          </div>
+          <div class="entry-list" id="expenses-rows"></div>
         </div>
 
       </div>
@@ -180,7 +151,10 @@
     <h3 data-i18n="day_add_sale">+ Add order</h3>
 
     <div id="order-lines"></div>
-    <button type="button" class="btn-link" id="add-order-line-btn" style="margin-bottom:16px;" data-i18n="order_add_line">+ Add item</button>
+    <button type="button" class="btn-add-item" id="add-order-line-btn">
+      <span class="btn-add-item-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+      <span data-i18n="order_add_line">+ Add item</span>
+    </button>
 
     <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-top:1px solid var(--line-soft); margin-bottom:14px;">
       <span style="font-size:13px; color:var(--ink-soft);" data-i18n="order_total">Order total</span>
@@ -207,18 +181,22 @@
           <span data-i18n="fulfillment_delivery">Delivery</span>
         </button>
       </div>
-      <div id="delivery-time-reveal" style="display:grid; grid-template-rows:0fr; transition:grid-template-rows .22s ease;">
-        <div style="overflow:hidden;">
-          <div style="padding-top:10px;">
-            <label class="field-label" data-i18n="order_delivery_time">Delivery time (optional)</label>
-            <input type="time" id="order-delivery-time">
-          </div>
-        </div>
+    </div>
+    <div class="field">
+      <label class="field-label" data-i18n="order_delivery_time">Ready at (optional)</label>
+      <p style="margin:-4px 0 8px; font-size:11.5px; color:var(--muted);" data-i18n="order_ready_time_hint">When the order should be ready — for pick-up or delivery alike</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+        <button type="button" class="time-quick-chip" data-mins="0" data-i18n="order_ready_now">Now</button>
+        <button type="button" class="time-quick-chip" data-mins="15">+15m</button>
+        <button type="button" class="time-quick-chip" data-mins="30">+30m</button>
+        <button type="button" class="time-quick-chip" data-mins="60">+1h</button>
+        <button type="button" class="time-quick-chip" data-mins="120">+2h</button>
       </div>
+      <input type="time" id="order-delivery-time">
     </div>
     <div class="field">
       <label class="field-label" data-i18n="order_packaging">Packaging method</label>
-      <select id="order-packaging"></select>
+      <div id="order-packaging-chips" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
     </div>
     <div class="field">
       <label class="field-label" data-i18n="col_paid_via">Paid via</label>
@@ -252,7 +230,7 @@
       <label class="field-label" data-i18n="col_amount">Amount</label>
       <input type="number" class="line-amount" step="0.001">
     </div>
-    <button type="button" class="btn-link btn-danger-link line-remove" style="margin-bottom:10px;" data-i18n="order_remove_line">Remove</button>
+    <button type="button" class="icon-btn danger line-remove" style="margin-bottom:10px; flex-shrink:0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
   </div>
 </template>
 
@@ -495,14 +473,12 @@
     document.getElementById("sum-net").textContent = (net >= 0 ? "+" : "") + money(net);
   }
 
-  function paymentChipClass(id) {
-    if (id === "cash") return "chip-cashier";
-    if (id === "cliq") return "chip-invited";
-    return "chip-cashier";
+  function paidPillHtml(paid) {
+    return `<span class="status-pill ${paid ? "ok" : "out"}">${paid ? t("col_paid") : t("common_unpaid")}</span>`;
   }
 
-  function checkMark(v) {
-    return v ? '<span style="color:var(--primary); font-weight:700;">✓</span>' : '<span style="color:var(--muted);">—</span>';
+  function metaChip(iconName, text) {
+    return `<span class="entry-meta-chip">${icon(iconName, { size: 12 })}<span>${text}</span></span>`;
   }
 
   let ordersCache = [], expensesCache = [];
@@ -517,40 +493,55 @@
   async function renderSales() {
     ordersCache = await listOrders(dayId);
     document.getElementById("sales-count").textContent = ordersCache.length;
-    const tbody = document.getElementById("sales-rows");
-    tbody.innerHTML = ordersCache.map((o) => {
+    const list = document.getElementById("sales-rows");
+    list.innerHTML = ordersCache.map((o) => {
       const itemsSummary = (o.items || []).map((l) => `${l.qty}× ${l.itemName}`).join(", ") || "—";
       const fulfillLabel = o.fulfillment === "delivery" ? t("fulfillment_delivery") : t("fulfillment_pickup");
+      const fulfillIcon = o.fulfillment === "delivery" ? "truck" : "bag";
+      const meta = [
+        metaChip(fulfillIcon, fulfillLabel + (o.deliveryTime ? ` · ${o.deliveryTime}` : "")),
+        metaChip(paymentIconFor(o.paymentMethodKind), o.paymentMethodName || "—")
+      ];
+      if (o.packagingMethodName) meta.push(metaChip("box", o.packagingMethodName));
+      if (o.customerName) meta.push(`<span class="entry-meta-chip">${o.customerName}</span>`);
       return `
-      <tr>
-        <td>${itemsSummary}</td>
-        <td>${o.customerName || "—"}</td>
-        <td>${fulfillLabel}</td>
-        <td class="mono">${o.deliveryTime || "—"}</td>
-        <td>${o.packagingMethodName || "—"}</td>
-        <td><span class="chip ${paymentChipClass(o.paymentMethodId)}">${o.paymentMethodName || "—"}</span></td>
-        <td>${checkMark(o.paid)}</td>
-        <td class="mono">${money(o.amount)}</td>
-        <td style="white-space:nowrap;">${rowActions("order", o.id)}</td>
-      </tr>`;
-    }).join("") || `<tr><td colspan="9"><div class="empty-state">${icon("inbox")}<span>${t("day_no_orders")}</span></div></td></tr>`;
+      <div class="entry-card">
+        <div class="entry-card-main">
+          <div class="entry-card-title">${itemsSummary}</div>
+          <div class="entry-card-meta">${meta.join("")}</div>
+        </div>
+        <div class="entry-card-side">
+          ${paidPillHtml(o.paid)}
+          <span class="mono entry-card-amount">${money(o.amount)}</span>
+          ${rowActions("order", o.id)}
+        </div>
+      </div>`;
+    }).join("") || `<div class="empty-state">${icon("inbox")}<span>${t("day_no_orders")}</span></div>`;
   }
 
   async function renderExpenses() {
     expensesCache = await listExpenses(dayId);
     document.getElementById("expenses-count").textContent = expensesCache.length;
-    const tbody = document.getElementById("expenses-rows");
-    tbody.innerHTML = expensesCache.map((ex) => `
-      <tr>
-        <td>${ex.categoryName}${ex.description ? ` — ${ex.description}` : ""}</td>
-        <td>${ex.subCategoryName || "—"}</td>
-        <td>${ex.supplierName || "—"}</td>
-        <td>${ex.quantity != null ? ex.quantity : "—"}</td>
-        <td class="mono">${money(ex.amount)}</td>
-        <td>${checkMark(ex.invoiced)}</td>
-        <td>${checkMark(ex.paid)}</td>
-        <td style="white-space:nowrap;">${rowActions("expense", ex.id)}</td>
-      </tr>`).join("") || `<tr><td colspan="8"><div class="empty-state">${icon("inbox")}<span>${t("day_no_expenses")}</span></div></td></tr>`;
+    const list = document.getElementById("expenses-rows");
+    list.innerHTML = expensesCache.map((ex) => {
+      const meta = [];
+      if (ex.subCategoryName) meta.push(`<span class="entry-meta-chip">${ex.subCategoryName}</span>`);
+      if (ex.supplierName) meta.push(`<span class="entry-meta-chip">${ex.supplierName}</span>`);
+      if (ex.quantity != null) meta.push(`<span class="entry-meta-chip">${t("col_qty")}: ${ex.quantity}</span>`);
+      if (ex.invoiced) meta.push(`<span class="entry-meta-chip">${t("col_invoiced")}</span>`);
+      return `
+      <div class="entry-card">
+        <div class="entry-card-main">
+          <div class="entry-card-title">${ex.categoryName}${ex.description ? ` — ${ex.description}` : ""}</div>
+          <div class="entry-card-meta">${meta.join("")}</div>
+        </div>
+        <div class="entry-card-side">
+          ${paidPillHtml(ex.paid)}
+          <span class="mono entry-card-amount">${money(ex.amount)}</span>
+          ${rowActions("expense", ex.id)}
+        </div>
+      </div>`;
+    }).join("") || `<div class="empty-state">${icon("inbox")}<span>${t("day_no_expenses")}</span></div>`;
   }
 
   async function refreshDay() {
@@ -607,9 +598,16 @@
   // Appends a blank line and immediately opens the picker for it — the "+ Add
   // item" flow. The row is removed again if the cashier backs out without
   // picking anything (see closeItemPicker).
+  function wireLineRemoveTitle(row) {
+    const btn = row.querySelector(".line-remove");
+    btn.title = t("order_remove_line");
+    btn.setAttribute("aria-label", t("order_remove_line"));
+  }
+
   function addOrderLine() {
     const tpl = document.getElementById("order-line-template");
     const row = tpl.content.firstElementChild.cloneNode(true);
+    wireLineRemoveTitle(row);
     document.getElementById("order-lines").appendChild(row);
     openItemPicker(row);
     return row;
@@ -628,6 +626,7 @@
     if (l.itemId) label.classList.remove("is-placeholder");
     row.querySelector(".line-qty").value = l.qty;
     row.querySelector(".line-amount").value = Number(l.amount || 0).toFixed(3);
+    wireLineRemoveTitle(row);
     document.getElementById("order-lines").appendChild(row);
     return row;
   }
@@ -653,19 +652,31 @@
     if (pickBtn) openItemPicker(pickBtn.closest(".order-line"));
   });
 
-  // ---------- fulfillment segment, payment chips, paid switch ----------
+  // ---------- fulfillment segment, ready-time quick-picks, payment & packaging chips, paid switch ----------
   let selectedFulfillment = "pickup";
   let selectedPaymentId = null;
+  let selectedPackagingId = "";
   let paidState = true;
 
   function setFulfillment(val) {
     selectedFulfillment = val;
     document.getElementById("ff-pickup-btn").classList.toggle("active", val === "pickup");
     document.getElementById("ff-delivery-btn").classList.toggle("active", val === "delivery");
-    document.getElementById("delivery-time-reveal").style.gridTemplateRows = val === "delivery" ? "1fr" : "0fr";
   }
   document.getElementById("ff-pickup-btn").addEventListener("click", () => setFulfillment("pickup"));
   document.getElementById("ff-delivery-btn").addEventListener("click", () => setFulfillment("delivery"));
+
+  // Ready-time quick-picks just fill the native time input relative to now —
+  // the field stays the source of truth, this is only a fast shortcut.
+  document.querySelectorAll(".time-quick-chip").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const mins = Number(btn.dataset.mins) || 0;
+      const d = new Date(Date.now() + mins * 60000);
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      document.getElementById("order-delivery-time").value = `${hh}:${mm}`;
+    });
+  });
 
   function paymentIconFor(kind) {
     if (kind === "cash") return "banknote";
@@ -697,6 +708,32 @@
     updatePaymentChipsUI();
   });
 
+  function updatePackagingChipsUI() {
+    document.querySelectorAll("#order-packaging-chips .pay-chip").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.packagingId === selectedPackagingId);
+    });
+  }
+
+  function renderPackagingChips(preferredId) {
+    const rows = packagingMethods.filter((m) => m.active !== false);
+    const noneChip = `<button type="button" class="pay-chip" data-packaging-id="">${icon("x", { size: 14 })}<span>${t("common_none")}</span></button>`;
+    const chips = rows.map((m) => `
+      <button type="button" class="pay-chip" data-packaging-id="${m.id}">
+        ${icon("box", { size: 14 })}
+        <span>${pickLocalized(m, "name")}</span>
+      </button>`).join("");
+    document.getElementById("order-packaging-chips").innerHTML = noneChip + chips;
+    selectedPackagingId = preferredId && rows.some((m) => m.id === preferredId) ? preferredId : "";
+    updatePackagingChipsUI();
+  }
+
+  document.getElementById("order-packaging-chips").addEventListener("click", (e) => {
+    const btn = e.target.closest(".pay-chip");
+    if (!btn) return;
+    selectedPackagingId = btn.dataset.packagingId;
+    updatePackagingChipsUI();
+  });
+
   function setPaid(val) {
     paidState = val;
     const btn = document.getElementById("order-paid-toggle");
@@ -715,8 +752,7 @@
       addOrderLine();
     }
     renderPaymentChips(order ? order.paymentMethodId : null);
-    fillSelect(document.getElementById("order-packaging"), packagingMethods, { withNone: true });
-    if (order && order.packagingMethodId) document.getElementById("order-packaging").value = order.packagingMethodId;
+    renderPackagingChips(order ? order.packagingMethodId : null);
     document.getElementById("order-customer").value = order ? (order.customerName || "") : "";
     document.getElementById("order-description").value = order ? (order.description || "") : "";
     setFulfillment(order ? (order.fulfillment || "pickup") : "pickup");
@@ -741,8 +777,7 @@
       lines.push({ itemId: row.dataset.itemId, itemName, qty, unitPrice: qty ? amount / qty : 0, amount });
     });
     if (!lines.length) { showToast(t("order_add_line"), "warning"); return; }
-    const pkgSelect = document.getElementById("order-packaging");
-    const pkgOpt = pkgSelect.options[pkgSelect.selectedIndex];
+    const pkgMethod = packagingMethods.find((m) => m.id === selectedPackagingId);
     const payMethod = paymentMethods.find((m) => m.id === selectedPaymentId);
     const payload = {
       items: lines,
@@ -750,8 +785,8 @@
       description: document.getElementById("order-description").value.trim(),
       fulfillment: selectedFulfillment,
       deliveryTime: document.getElementById("order-delivery-time").value || null,
-      packagingMethodId: pkgOpt && pkgOpt.value ? pkgOpt.value : null,
-      packagingMethodName: pkgOpt && pkgOpt.value ? pkgOpt.textContent : "",
+      packagingMethodId: pkgMethod ? pkgMethod.id : null,
+      packagingMethodName: pkgMethod ? pickLocalized(pkgMethod, "name") : "",
       paymentMethodId: payMethod ? payMethod.id : null,
       paymentMethodName: payMethod ? pickLocalized(payMethod, "name") : "",
       paymentMethodKind: payMethod ? (payMethod.kind || "other") : "other",
