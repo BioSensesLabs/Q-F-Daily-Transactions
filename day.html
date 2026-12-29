@@ -195,17 +195,25 @@
       <label class="field-label" data-i18n="order_description">Description (optional)</label>
       <input type="text" id="order-description">
     </div>
-    <div style="display:flex; gap:12px;">
-      <div class="field" style="flex:1;">
-        <label class="field-label" data-i18n="order_fulfillment">Delivery or pick-up</label>
-        <select id="order-fulfillment">
-          <option value="pickup" data-i18n="fulfillment_pickup">Pick-up</option>
-          <option value="delivery" data-i18n="fulfillment_delivery">Delivery</option>
-        </select>
+    <div class="field">
+      <label class="field-label" data-i18n="order_fulfillment">Delivery or pick-up</label>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="ff-seg-btn" id="ff-pickup-btn" data-ff="pickup">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span data-i18n="fulfillment_pickup">Pick-up</span>
+        </button>
+        <button type="button" class="ff-seg-btn" id="ff-delivery-btn" data-ff="delivery">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          <span data-i18n="fulfillment_delivery">Delivery</span>
+        </button>
       </div>
-      <div class="field" style="flex:1;">
-        <label class="field-label" data-i18n="order_delivery_time">Delivery time (optional)</label>
-        <input type="time" id="order-delivery-time">
+      <div id="delivery-time-reveal" style="display:grid; grid-template-rows:0fr; transition:grid-template-rows .22s ease;">
+        <div style="overflow:hidden;">
+          <div style="padding-top:10px;">
+            <label class="field-label" data-i18n="order_delivery_time">Delivery time (optional)</label>
+            <input type="time" id="order-delivery-time">
+          </div>
+        </div>
       </div>
     </div>
     <div class="field">
@@ -214,11 +222,12 @@
     </div>
     <div class="field">
       <label class="field-label" data-i18n="col_paid_via">Paid via</label>
-      <select id="order-payment"></select>
+      <div id="order-payment-chips" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
     </div>
-    <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink-soft); margin-bottom:6px;">
-      <input type="checkbox" id="order-paid" checked style="width:auto;"> <span data-i18n="order_paid">Paid already</span>
-    </label>
+    <div style="display:flex; align-items:center; justify-content:space-between; padding:4px 2px 14px;">
+      <span style="font-size:13px; font-weight:600; color:var(--ink-soft);" data-i18n="order_paid">Paid already</span>
+      <button type="button" id="order-paid-toggle" class="toggle on" data-paid="true"><span class="knob"></span></button>
+    </div>
     <div class="modal-actions">
       <button class="btn btn-outline" data-close-modal data-i18n="common_cancel">Cancel</button>
       <button class="btn btn-primary" id="save-sale-btn" data-i18n="common_save">Save</button>
@@ -644,6 +653,59 @@
     if (pickBtn) openItemPicker(pickBtn.closest(".order-line"));
   });
 
+  // ---------- fulfillment segment, payment chips, paid switch ----------
+  let selectedFulfillment = "pickup";
+  let selectedPaymentId = null;
+  let paidState = true;
+
+  function setFulfillment(val) {
+    selectedFulfillment = val;
+    document.getElementById("ff-pickup-btn").classList.toggle("active", val === "pickup");
+    document.getElementById("ff-delivery-btn").classList.toggle("active", val === "delivery");
+    document.getElementById("delivery-time-reveal").style.gridTemplateRows = val === "delivery" ? "1fr" : "0fr";
+  }
+  document.getElementById("ff-pickup-btn").addEventListener("click", () => setFulfillment("pickup"));
+  document.getElementById("ff-delivery-btn").addEventListener("click", () => setFulfillment("delivery"));
+
+  function paymentIconFor(kind) {
+    if (kind === "cash") return "banknote";
+    if (kind === "cliq") return "wallet";
+    return "exchange";
+  }
+
+  function updatePaymentChipsUI() {
+    document.querySelectorAll("#order-payment-chips .pay-chip").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.paymentId === selectedPaymentId);
+    });
+  }
+
+  function renderPaymentChips(preferredId) {
+    const rows = paymentMethods.filter((m) => m.active !== false);
+    document.getElementById("order-payment-chips").innerHTML = rows.map((m) => `
+      <button type="button" class="pay-chip" data-payment-id="${m.id}">
+        ${icon(paymentIconFor(m.kind), { size: 14 })}
+        <span>${pickLocalized(m, "name")}</span>
+      </button>`).join("") || `<span style="font-size:12.5px; color:var(--muted);">${t("common_none")}</span>`;
+    selectedPaymentId = preferredId && rows.some((m) => m.id === preferredId) ? preferredId : (rows[0] ? rows[0].id : null);
+    updatePaymentChipsUI();
+  }
+
+  document.getElementById("order-payment-chips").addEventListener("click", (e) => {
+    const btn = e.target.closest(".pay-chip");
+    if (!btn) return;
+    selectedPaymentId = btn.dataset.paymentId;
+    updatePaymentChipsUI();
+  });
+
+  function setPaid(val) {
+    paidState = val;
+    const btn = document.getElementById("order-paid-toggle");
+    btn.classList.toggle("on", val);
+    btn.classList.toggle("off", !val);
+    btn.dataset.paid = val ? "true" : "false";
+  }
+  document.getElementById("order-paid-toggle").addEventListener("click", () => setPaid(!paidState));
+
   function openOrderModal(order) {
     editingOrderId = order ? order.id : null;
     document.getElementById("order-lines").innerHTML = "";
@@ -652,15 +714,14 @@
     } else {
       addOrderLine();
     }
-    fillSelect(document.getElementById("order-payment"), paymentMethods, { withKind: true });
-    if (order && order.paymentMethodId) document.getElementById("order-payment").value = order.paymentMethodId;
+    renderPaymentChips(order ? order.paymentMethodId : null);
     fillSelect(document.getElementById("order-packaging"), packagingMethods, { withNone: true });
     if (order && order.packagingMethodId) document.getElementById("order-packaging").value = order.packagingMethodId;
     document.getElementById("order-customer").value = order ? (order.customerName || "") : "";
     document.getElementById("order-description").value = order ? (order.description || "") : "";
-    document.getElementById("order-fulfillment").value = order ? (order.fulfillment || "pickup") : "pickup";
+    setFulfillment(order ? (order.fulfillment || "pickup") : "pickup");
     document.getElementById("order-delivery-time").value = order ? (order.deliveryTime || "") : "";
-    document.getElementById("order-paid").checked = order ? order.paid !== false : true;
+    setPaid(order ? order.paid !== false : true);
     recalcOrderTotal();
     openModal("sale-modal");
   }
@@ -680,22 +741,21 @@
       lines.push({ itemId: row.dataset.itemId, itemName, qty, unitPrice: qty ? amount / qty : 0, amount });
     });
     if (!lines.length) { showToast(t("order_add_line"), "warning"); return; }
-    const paySelect = document.getElementById("order-payment");
-    const payOpt = paySelect.options[paySelect.selectedIndex];
     const pkgSelect = document.getElementById("order-packaging");
     const pkgOpt = pkgSelect.options[pkgSelect.selectedIndex];
+    const payMethod = paymentMethods.find((m) => m.id === selectedPaymentId);
     const payload = {
       items: lines,
       customerName: document.getElementById("order-customer").value.trim(),
       description: document.getElementById("order-description").value.trim(),
-      fulfillment: document.getElementById("order-fulfillment").value,
+      fulfillment: selectedFulfillment,
       deliveryTime: document.getElementById("order-delivery-time").value || null,
       packagingMethodId: pkgOpt && pkgOpt.value ? pkgOpt.value : null,
       packagingMethodName: pkgOpt && pkgOpt.value ? pkgOpt.textContent : "",
-      paymentMethodId: payOpt ? payOpt.value : null,
-      paymentMethodName: payOpt ? payOpt.textContent : "",
-      paymentMethodKind: payOpt ? (payOpt.dataset.kind || "other") : "other",
-      paid: document.getElementById("order-paid").checked,
+      paymentMethodId: payMethod ? payMethod.id : null,
+      paymentMethodName: payMethod ? pickLocalized(payMethod, "name") : "",
+      paymentMethodKind: payMethod ? (payMethod.kind || "other") : "other",
+      paid: paidState,
       createdBy: currentUser.uid
     };
     if (editingOrderId) await updateOrder(dayId, editingOrderId, payload);
