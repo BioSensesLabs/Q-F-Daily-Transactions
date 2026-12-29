@@ -300,8 +300,8 @@
   import { requireAuth } from "./js/auth-guard.js";
   import { auth } from "./js/firebase.js";
   import {
-    todayId, shiftDays, getGeneralConfig, getDay, openDay, Items, PaymentMethods, PackagingMethods, Categories,
-    SubCategories, Suppliers, ItemCategories, listOrders, listExpenses, addOrder, updateOrder, removeOrder,
+    todayId, shiftDays, getGeneralConfig, getDay, openDay, PaymentMethods, PackagingMethods, Categories,
+    SubCategories, Suppliers, ItemCategories, ItemSubCategories, listOrders, listExpenses, addOrder, updateOrder, removeOrder,
     addExpense, updateExpense, removeExpense
   } from "./js/db.js";
   import { formatMoney, showToast, confirmDialog } from "./js/ui.js";
@@ -328,7 +328,7 @@
   let isAdmin = false;
   let dayId = dateFromQuery();
   let dayDoc = null;
-  let items = [], paymentMethods = [], packagingMethods = [], categories = [], subCategories = [], suppliers = [], itemCategories = [];
+  let menuItems = [], paymentMethods = [], packagingMethods = [], categories = [], subCategories = [], suppliers = [], itemCategories = [];
   let editingOrderId = null;
   let editingExpenseId = null;
 
@@ -337,7 +337,7 @@
   async function loadConfig() {
     const general = await getGeneralConfig();
     document.querySelectorAll("[data-currency]").forEach((el) => { el.textContent = general.currencySymbol || "JD"; });
-    items = await Items.list(false);
+    menuItems = await ItemSubCategories.list(false);
     paymentMethods = await PaymentMethods.list(false);
     packagingMethods = await PackagingMethods.list(false);
     categories = await Categories.list(false);
@@ -347,13 +347,14 @@
     itemCategories.sort((a, b) => pickLocalized(a, "name").localeCompare(pickLocalized(b, "name")));
   }
 
-  // Groups items by menu category into <optgroup>s so the order line select
-  // reads like the actual menu, instead of one long flat alphabetical list.
+  // Groups menu sub-categories (each one a priced, sellable item) by their
+  // menu category into <optgroup>s, so the order line select reads like the
+  // actual menu: pick a category, then the priced dish within it.
   function fillItemSelect(select) {
     select.innerHTML = "";
     const byCat = new Map();
     const uncategorized = [];
-    items.forEach((it) => {
+    menuItems.forEach((it) => {
       if (!it.categoryId) { uncategorized.push(it); return; }
       if (!byCat.has(it.categoryId)) byCat.set(it.categoryId, []);
       byCat.get(it.categoryId).push(it);
@@ -606,6 +607,8 @@
       const qty = Number(row.querySelector(".line-qty").value) || 0;
       const amount = Number(row.querySelector(".line-amount").value) || 0;
       if (qty <= 0) return;
+      // itemId here is a menu sub-category id (the sub-category IS the sellable
+      // item); kept as "itemId" for compatibility with older saved orders.
       lines.push({ itemId: opt.value, itemName: opt.textContent, qty, unitPrice: qty ? amount / qty : 0, amount });
     });
     if (!lines.length) { showToast(t("order_add_line"), "warning"); return; }

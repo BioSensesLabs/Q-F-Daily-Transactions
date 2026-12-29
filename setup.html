@@ -55,7 +55,7 @@
 <script type="module">
   import { initI18n, t } from "./js/i18n.js";
   import { auth, createUserWithEmailAndPassword, signOut } from "./js/firebase.js";
-  import { createUserDoc, saveGeneralConfig, Items, Categories, PaymentMethods } from "./js/db.js";
+  import { createUserDoc, saveGeneralConfig, ItemCategories, ItemSubCategories, Categories, PaymentMethods } from "./js/db.js";
 
   initI18n();
 
@@ -89,17 +89,26 @@
       }
     }
 
-    if ((await Items.list()).length === 0) {
-      const items = [
-        ["Fakhara (clay pot)", "فخارة", 4.000],
-        ["Mansaf — full tray", "منسف صينية", 24.000],
-        ["Grilled chicken plate", "صحن دجاج مشوي", 7.500],
-        ["Fresh lemonade", "ليموناضة طازجة", 1.500],
-        ["Hummus plate", "صحن حمص", 2.500],
-        ["Soft drink", "مشروب غازي", 0.750]
+    if ((await ItemCategories.list()).length === 0) {
+      const menu = [
+        ["Clay pot dishes", "فخارات", [
+          ["Fakhara (clay pot)", "فخارة", 4.000],
+          ["Mansaf — full tray", "منسف صينية", 24.000]
+        ]],
+        ["Daily meals", "وجبات يومية", [
+          ["Grilled chicken plate", "صحن دجاج مشوي", 7.500],
+          ["Hummus plate", "صحن حمص", 2.500]
+        ]],
+        ["Drinks", "مشروبات", [
+          ["Fresh lemonade", "ليموناضة طازجة", 1.500],
+          ["Soft drink", "مشروب غازي", 0.750]
+        ]]
       ];
-      for (const [en, ar, price] of items) {
-        await Items.add({ nameEn: en, nameAr: ar, price });
+      for (const [catEn, catAr, subs] of menu) {
+        const catId = await ItemCategories.add({ nameEn: catEn, nameAr: catAr });
+        for (const [en, ar, price] of subs) {
+          await ItemSubCategories.add({ nameEn: en, nameAr: ar, categoryId: catId, price });
+        }
       }
     }
   }
