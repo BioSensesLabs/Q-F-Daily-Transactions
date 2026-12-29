@@ -6,6 +6,11 @@
 <title>Reports — Qidra wu Fakhara</title>
 <link rel="icon" href="assets/favicon.ico">
 <link rel="stylesheet" href="css/styles.css">
+<style>
+  .status-pill-inline { display:inline-flex; align-items:center; padding:4px 11px; border-radius:999px; font-size:11.5px; font-weight:600; }
+  .status-pill-inline.low { background: var(--accent-wash); color: var(--accent-ink); }
+  .status-pill-inline.out { background: var(--danger-wash); color: var(--danger); }
+</style>
 </head>
 <body>
 <div class="app-shell">
@@ -19,6 +24,7 @@
       <a href="calendar.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span data-i18n="nav_calendar">Calendar</span></a>
       <a href="day.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/></svg><span data-i18n="nav_today">Today</span></a>
       <a href="kitchen.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16"/><path d="M6 9v6a6 6 0 0 0 12 0V9"/><path d="M2 9h2"/><path d="M20 9h2"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg><span data-i18n="nav_kitchen">Kitchen</span></a>
+      <a href="inventory.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-5 9 5v12"/><path d="M3 21h18"/><path d="M9 21v-7h6v7"/></svg><span data-i18n="nav_inventory">Inventory</span></a>
       <a href="reports.html" class="active"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="20" x2="5" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="19" y1="20" x2="19" y2="14"/><line x1="3" y1="20" x2="21" y2="20"/></svg><span data-i18n="nav_reports">Reports</span></a>
       <div class="sidebar-divider" data-admin-only></div>
       <div class="sidebar-section-label" data-admin-only data-i18n="nav_admin">Admin</div>
@@ -41,6 +47,20 @@
   <div class="main">
     <div class="page-title" data-i18n="reports_title">Reports</div>
     <div class="page-subtitle" id="caption"></div>
+
+    <div class="card" id="inventory-alert-card" style="padding:16px 20px; margin-bottom:18px; display:none;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="section-icon accent"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+          <div>
+            <div style="font-weight:600; font-size:14.5px;" data-i18n="dash_low_stock_title">Low stock</div>
+            <div id="inventory-alert-summary" style="font-size:12px; color:var(--ink-soft);"></div>
+          </div>
+        </div>
+        <a href="inventory.html" class="btn-link" data-i18n="dash_view_inventory">View inventory</a>
+      </div>
+      <div id="inventory-alert-list" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;"></div>
+    </div>
 
     <div class="tabs" id="tabs">
       <button data-period="day" data-i18n="reports_tab_day">Day</button>
@@ -113,7 +133,8 @@
   import { requireAuth } from "./js/auth-guard.js";
   import {
     todayId, startOfWeekId, startOfMonthId, startOfYearId, shiftDays, daySpan,
-    getGeneralConfig, getDaysInRange, aggregateDays, Categories, PaymentMethods
+    getGeneralConfig, getDaysInRange, aggregateDays, Categories, PaymentMethods,
+    listInventoryItems, inventoryStatus
   } from "./js/db.js";
   import { formatMoney } from "./js/ui.js";
 
@@ -325,7 +346,35 @@
     render();
   });
 
-  document.addEventListener("localechange", () => render());
+  // ---------- inventory alert (always visible, independent of the period tabs) ----------
+  async function renderInventoryAlert() {
+    const items = await listInventoryItems(false);
+    const flagged = items.filter((it) => inventoryStatus(it) !== "ok");
+    const card = document.getElementById("inventory-alert-card");
+    if (!flagged.length) {
+      card.style.display = "none";
+      return;
+    }
+    card.style.display = "block";
+    const lowCount = flagged.filter((it) => inventoryStatus(it) === "low").length;
+    const outCount = flagged.filter((it) => inventoryStatus(it) === "out").length;
+    document.getElementById("inventory-alert-summary").textContent =
+      `${t("inventory_kpi_low")}: ${lowCount} · ${t("inventory_kpi_out")}: ${outCount}`;
+
+    const shown = flagged.slice(0, 8);
+    document.getElementById("inventory-alert-list").innerHTML = shown.map((it) => {
+      const status = inventoryStatus(it);
+      return `<span class="status-pill-inline ${status}">${pickLocalized(it, "name")}</span>`;
+    }).join("") + (flagged.length > shown.length
+      ? `<span style="font-size:12px; color:var(--muted); align-self:center;">${tf_more(flagged.length - shown.length)}</span>`
+      : "");
+  }
+
+  function tf_more(count) {
+    return t("dash_low_stock_more").replace("{count}", count);
+  }
+
+  document.addEventListener("localechange", () => { render(); renderInventoryAlert(); });
 
   requireAuth({ role: "any" }).then(async () => {
     const general = await getGeneralConfig();
@@ -334,6 +383,7 @@
     categories = await Categories.list(false);
     document.querySelector('#tabs button[data-period="month"]').classList.add("active");
     render();
+    renderInventoryAlert();
   });
 </script>
 </body>

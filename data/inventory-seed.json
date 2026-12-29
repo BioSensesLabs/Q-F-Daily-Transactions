@@ -1,0 +1,2329 @@
+{
+  "categories": [
+    {
+      "id": "cat_1",
+      "nameAr": "المنظفات",
+      "nameEn": "Cleaning supplies"
+    },
+    {
+      "id": "cat_2",
+      "nameAr": "المواد الغذائية",
+      "nameEn": "Pantry & dry goods"
+    },
+    {
+      "id": "cat_3",
+      "nameAr": "خضروات",
+      "nameEn": "Vegetables"
+    },
+    {
+      "id": "cat_4",
+      "nameAr": "البهارات",
+      "nameEn": "Spices"
+    },
+    {
+      "id": "cat_5",
+      "nameAr": "اللحوم و الدجاج",
+      "nameEn": "Meat & chicken"
+    },
+    {
+      "id": "cat_6",
+      "nameAr": "المشروبات",
+      "nameEn": "Beverages"
+    },
+    {
+      "id": "cat_7",
+      "nameAr": "ادوات الطبخ",
+      "nameEn": "Cooking tools"
+    },
+    {
+      "id": "cat_8",
+      "nameAr": "القدر",
+      "nameEn": "Pots"
+    },
+    {
+      "id": "cat_9",
+      "nameAr": "صواني",
+      "nameEn": "Trays"
+    },
+    {
+      "id": "cat_10",
+      "nameAr": "الفخار",
+      "nameEn": "Clay pottery"
+    },
+    {
+      "id": "cat_11",
+      "nameAr": "التغليف السفري",
+      "nameEn": "Takeaway packaging"
+    },
+    {
+      "id": "cat_12",
+      "nameAr": "مجمدات",
+      "nameEn": "Frozen items"
+    }
+  ],
+  "suppliers": [
+    {
+      "id": "sup_1",
+      "nameAr": "هايبكس",
+      "nameEn": ""
+    },
+    {
+      "id": "sup_2",
+      "nameAr": "كلوريكس",
+      "nameEn": ""
+    },
+    {
+      "id": "sup_3",
+      "nameAr": "لويال",
+      "nameEn": ""
+    },
+    {
+      "id": "sup_4",
+      "nameAr": "Smac",
+      "nameEn": ""
+    },
+    {
+      "id": "sup_5",
+      "nameAr": "فلاش سبارتن",
+      "nameEn": ""
+    },
+    {
+      "id": "sup_6",
+      "nameAr": "لويال الازرق",
+      "nameEn": ""
+    },
+    {
+      "id": "sup_7",
+      "nameAr": "Hi Geen",
+      "nameEn": ""
+    },
+    {
+      "id": "sup_8",
+      "nameAr": "الاميرات",
+      "nameEn": ""
+    },
+    {
+      "id": "sup_9",
+      "nameAr": "الشعب",
+      "nameEn": ""
+    },
+    {
+      "id": "sup_10",
+      "nameAr": "كرم",
+      "nameEn": ""
+    },
+    {
+      "id": "sup_11",
+      "nameAr": "الزهرة",
+      "nameEn": ""
+    },
+    {
+      "id": "sup_12",
+      "nameAr": "نادر",
+      "nameEn": ""
+    },
+    {
+      "id": "sup_13",
+      "nameAr": "القرية",
+      "nameEn": ""
+    },
+    {
+      "id": "sup_14",
+      "nameAr": "يمامة",
+      "nameEn": ""
+    },
+    {
+      "id": "sup_15",
+      "nameAr": "الدرة",
+      "nameEn": ""
+    },
+    {
+      "id": "sup_16",
+      "nameAr": "جنين",
+      "nameEn": ""
+    },
+    {
+      "id": "sup_17",
+      "nameAr": "توليدو",
+      "nameEn": ""
+    },
+    {
+      "id": "sup_18",
+      "nameAr": "La Casa",
+      "nameEn": ""
+    },
+    {
+      "id": "sup_19",
+      "nameAr": "French's",
+      "nameEn": ""
+    },
+    {
+      "id": "sup_20",
+      "nameAr": "السماق البلدي",
+      "nameEn": ""
+    },
+    {
+      "id": "sup_21",
+      "nameAr": "سماق الخليل",
+      "nameEn": ""
+    },
+    {
+      "id": "sup_22",
+      "nameAr": "العلالي",
+      "nameEn": ""
+    },
+    {
+      "id": "sup_23",
+      "nameAr": "Golden Cup",
+      "nameEn": ""
+    },
+    {
+      "id": "sup_24",
+      "nameAr": "kinza",
+      "nameEn": ""
+    },
+    {
+      "id": "sup_25",
+      "nameAr": "Matrix",
+      "nameEn": ""
+    },
+    {
+      "id": "sup_26",
+      "nameAr": "كارولينا",
+      "nameEn": ""
+    },
+    {
+      "id": "sup_27",
+      "nameAr": "الربيع",
+      "nameEn": ""
+    },
+    {
+      "id": "sup_28",
+      "nameAr": "العميد",
+      "nameEn": ""
+    }
+  ],
+  "items": [
+    {
+      "id": "item_1",
+      "categoryId": "cat_1",
+      "categoryNameAr": "المنظفات",
+      "nameAr": "هايبكس",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": [
+        "sup_1",
+        "sup_2"
+      ]
+    },
+    {
+      "id": "item_2",
+      "categoryId": "cat_1",
+      "categoryNameAr": "المنظفات",
+      "nameAr": "سائل جلي",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_3",
+      "categoryId": "cat_1",
+      "categoryNameAr": "المنظفات",
+      "nameAr": "منظف شحوم",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": [
+        "sup_3",
+        "sup_4"
+      ]
+    },
+    {
+      "id": "item_4",
+      "categoryId": "cat_1",
+      "categoryNameAr": "المنظفات",
+      "nameAr": "ديتول",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": [
+        "sup_3"
+      ]
+    },
+    {
+      "id": "item_5",
+      "categoryId": "cat_1",
+      "categoryNameAr": "المنظفات",
+      "nameAr": "فلاش",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": [
+        "sup_5"
+      ]
+    },
+    {
+      "id": "item_6",
+      "categoryId": "cat_1",
+      "categoryNameAr": "المنظفات",
+      "nameAr": "منظف زجاج",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": [
+        "sup_3"
+      ]
+    },
+    {
+      "id": "item_7",
+      "categoryId": "cat_1",
+      "categoryNameAr": "المنظفات",
+      "nameAr": "لفاف حمام",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_8",
+      "categoryId": "cat_1",
+      "categoryNameAr": "المنظفات",
+      "nameAr": "نشاف مطبخ",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_9",
+      "categoryId": "cat_1",
+      "categoryNameAr": "المنظفات",
+      "nameAr": "اسفنج جلي",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_10",
+      "categoryId": "cat_1",
+      "categoryNameAr": "المنظفات",
+      "nameAr": "سلكة جلي",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_11",
+      "categoryId": "cat_1",
+      "categoryNameAr": "المنظفات",
+      "nameAr": "فوط مطبخ",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_12",
+      "categoryId": "cat_1",
+      "categoryNameAr": "المنظفات",
+      "nameAr": "مماسح",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_13",
+      "categoryId": "cat_1",
+      "categoryNameAr": "المنظفات",
+      "nameAr": "قشاطة",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_14",
+      "categoryId": "cat_1",
+      "categoryNameAr": "المنظفات",
+      "nameAr": "مكنسة",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_15",
+      "categoryId": "cat_1",
+      "categoryNameAr": "المنظفات",
+      "nameAr": "مجرود",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_16",
+      "categoryId": "cat_1",
+      "categoryNameAr": "المنظفات",
+      "nameAr": "اكياس نفايات صغيرة",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_17",
+      "categoryId": "cat_1",
+      "categoryNameAr": "المنظفات",
+      "nameAr": "اكياس نفايات كبيرة",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_18",
+      "categoryId": "cat_1",
+      "categoryNameAr": "المنظفات",
+      "nameAr": "معطر جو",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": [
+        "sup_6"
+      ]
+    },
+    {
+      "id": "item_19",
+      "categoryId": "cat_1",
+      "categoryNameAr": "المنظفات",
+      "nameAr": "معقم اسطح",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": [
+        "sup_3"
+      ]
+    },
+    {
+      "id": "item_20",
+      "categoryId": "cat_1",
+      "categoryNameAr": "المنظفات",
+      "nameAr": "هايجين",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": [
+        "sup_7"
+      ]
+    },
+    {
+      "id": "item_21",
+      "categoryId": "cat_1",
+      "categoryNameAr": "المنظفات",
+      "nameAr": "صابون ايدي سائل",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_22",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "ارز امريكي / مصري",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 20.0,
+      "supplierIds": [
+        "sup_8"
+      ]
+    },
+    {
+      "id": "item_23",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "ارز بسمتي / حبة طويلة",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 20.0,
+      "supplierIds": [
+        "sup_9"
+      ]
+    },
+    {
+      "id": "item_24",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "زيت قلي ذرة",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_25",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "زيت قلي عباد الشمس",
+      "nameEn": "",
+      "unit": "Lt",
+      "minQty": 16.0,
+      "supplierIds": [
+        "sup_10"
+      ]
+    },
+    {
+      "id": "item_26",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "زيت زيتون",
+      "nameEn": "",
+      "unit": "Lt",
+      "minQty": 16.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_27",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "سمن بلدي",
+      "nameEn": "",
+      "unit": "Tank",
+      "minQty": 1.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_28",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "طحين",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 10.0,
+      "supplierIds": [
+        "sup_11"
+      ]
+    },
+    {
+      "id": "item_29",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "سكر",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 5.0,
+      "supplierIds": [
+        "sup_12"
+      ]
+    },
+    {
+      "id": "item_30",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "ملح",
+      "nameEn": "",
+      "unit": "Pack",
+      "minQty": 1.0,
+      "supplierIds": [
+        "sup_13"
+      ]
+    },
+    {
+      "id": "item_31",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "دبس رمان",
+      "nameEn": "",
+      "unit": "Lt",
+      "minQty": 2.0,
+      "supplierIds": [
+        "sup_14"
+      ]
+    },
+    {
+      "id": "item_32",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "معجون بندورة",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 3.0,
+      "supplierIds": [
+        "sup_15"
+      ]
+    },
+    {
+      "id": "item_33",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "طحينية",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 2.0,
+      "supplierIds": [
+        "sup_15"
+      ]
+    },
+    {
+      "id": "item_34",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "فريكة",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": [
+        "sup_16"
+      ]
+    },
+    {
+      "id": "item_35",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "عدس مجروش",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_36",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "حمص",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_37",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "برغل",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 1.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_38",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "ذرة",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 3.0,
+      "supplierIds": [
+        "sup_17"
+      ]
+    },
+    {
+      "id": "item_39",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "جبنة بيضاء",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 2.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_40",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "باربيكيو صوص",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 3.0,
+      "supplierIds": [
+        "sup_18"
+      ]
+    },
+    {
+      "id": "item_41",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "ماسترد / خردل",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 1.0,
+      "supplierIds": [
+        "sup_19"
+      ]
+    },
+    {
+      "id": "item_42",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "خميرة",
+      "nameEn": "",
+      "unit": "Pack",
+      "minQty": 1.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_43",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "كاتش اب",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 3.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_44",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "خل ابيض",
+      "nameEn": "",
+      "unit": "Gal",
+      "minQty": 2.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_45",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "جميد",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 3.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_46",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "شعيرية",
+      "nameEn": "",
+      "unit": "Pack",
+      "minQty": 5.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_47",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "لبن رايب",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_48",
+      "categoryId": "cat_3",
+      "categoryNameAr": "خضروات",
+      "nameAr": "زعتر اخضر",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 5.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_49",
+      "categoryId": "cat_3",
+      "categoryNameAr": "خضروات",
+      "nameAr": "سبانخ",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 5.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_50",
+      "categoryId": "cat_3",
+      "categoryNameAr": "خضروات",
+      "nameAr": "بندورة",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 10.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_51",
+      "categoryId": "cat_3",
+      "categoryNameAr": "خضروات",
+      "nameAr": "بصل",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 10.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_52",
+      "categoryId": "cat_3",
+      "categoryNameAr": "خضروات",
+      "nameAr": "بطاطا",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 10.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_53",
+      "categoryId": "cat_3",
+      "categoryNameAr": "خضروات",
+      "nameAr": "كوسا",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 3.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_54",
+      "categoryId": "cat_3",
+      "categoryNameAr": "خضروات",
+      "nameAr": "زهرة",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 6.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_55",
+      "categoryId": "cat_3",
+      "categoryNameAr": "خضروات",
+      "nameAr": "باذنجان",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 10.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_56",
+      "categoryId": "cat_3",
+      "categoryNameAr": "خضروات",
+      "nameAr": "فليفلة خضراء",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 5.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_57",
+      "categoryId": "cat_3",
+      "categoryNameAr": "خضروات",
+      "nameAr": "فليفلة ملونة",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 2.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_58",
+      "categoryId": "cat_3",
+      "categoryNameAr": "خضروات",
+      "nameAr": "جزر",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 2.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_59",
+      "categoryId": "cat_3",
+      "categoryNameAr": "خضروات",
+      "nameAr": "ثومة",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 3.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_60",
+      "categoryId": "cat_3",
+      "categoryNameAr": "خضروات",
+      "nameAr": "بصل اخضر",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 1.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_61",
+      "categoryId": "cat_3",
+      "categoryNameAr": "خضروات",
+      "nameAr": "نعنع",
+      "nameEn": "",
+      "unit": null,
+      "minQty": 3.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_62",
+      "categoryId": "cat_3",
+      "categoryNameAr": "خضروات",
+      "nameAr": "خيار",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 4.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_63",
+      "categoryId": "cat_3",
+      "categoryNameAr": "خضروات",
+      "nameAr": "ليمون",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 7.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_64",
+      "categoryId": "cat_3",
+      "categoryNameAr": "خضروات",
+      "nameAr": "بقدونس",
+      "nameEn": "",
+      "unit": null,
+      "minQty": 10.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_65",
+      "categoryId": "cat_3",
+      "categoryNameAr": "خضروات",
+      "nameAr": "جرجير",
+      "nameEn": "",
+      "unit": null,
+      "minQty": 5.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_66",
+      "categoryId": "cat_3",
+      "categoryNameAr": "خضروات",
+      "nameAr": "خس",
+      "nameEn": "",
+      "unit": null,
+      "minQty": 3.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_67",
+      "categoryId": "cat_3",
+      "categoryNameAr": "خضروات",
+      "nameAr": "بقلة",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_68",
+      "categoryId": "cat_3",
+      "categoryNameAr": "خضروات",
+      "nameAr": "ملفوف احمر",
+      "nameEn": "",
+      "unit": null,
+      "minQty": 1.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_69",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "فلفل اسود",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_70",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "بهارات مشكلة",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_71",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "بهارات كبسة",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_72",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "كركم",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_73",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "كمون",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_74",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "بابريكا",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_75",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "جوزة الطيب",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_76",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "قرفة",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_77",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "كزبرة",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_78",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "اورغانو",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_79",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "بصل مشرح",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_80",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "بصل مطحون",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_81",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "ثوم مطحون",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_82",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "ثوم مشرح",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_83",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "قرنفل",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_84",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "كاري",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_85",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "يانسون",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_86",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "شومر",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_87",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "نشا",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_88",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "ماجي",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_89",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "نعنع ناشف",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_90",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "بهارات ;كيجين",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_91",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "ورق غار",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_92",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "سماق",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": [
+        "sup_20",
+        "sup_21"
+      ]
+    },
+    {
+      "id": "item_93",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "هيل",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_94",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "شطة مجروشة",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_95",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "ملح ليمون",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_96",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "زعتر",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_97",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "دقة",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_98",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "حبة البركة",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_99",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "كربونة",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_100",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "فلفل ابيض",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_101",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "بهار قدرة",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_102",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "ماجي مكعبات",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": [
+        "sup_22"
+      ]
+    },
+    {
+      "id": "item_103",
+      "categoryId": "cat_5",
+      "categoryNameAr": "اللحوم و الدجاج",
+      "nameAr": "لحمة مفرومة خشنة",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 4.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_104",
+      "categoryId": "cat_5",
+      "categoryNameAr": "اللحوم و الدجاج",
+      "nameAr": "لحمة مفرومة ناعمة",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_105",
+      "categoryId": "cat_5",
+      "categoryNameAr": "اللحوم و الدجاج",
+      "nameAr": "راس عصفور خاروف",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 6.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_106",
+      "categoryId": "cat_5",
+      "categoryNameAr": "اللحوم و الدجاج",
+      "nameAr": "ريش خاروف",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 6.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_107",
+      "categoryId": "cat_5",
+      "categoryNameAr": "اللحوم و الدجاج",
+      "nameAr": "لحمة قطع خاروف",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 15.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_108",
+      "categoryId": "cat_5",
+      "categoryNameAr": "اللحوم و الدجاج",
+      "nameAr": "قص خاروف",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_109",
+      "categoryId": "cat_5",
+      "categoryNameAr": "اللحوم و الدجاج",
+      "nameAr": "كبدة خاروف",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 2.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_110",
+      "categoryId": "cat_5",
+      "categoryNameAr": "اللحوم و الدجاج",
+      "nameAr": "معلاق خاروف",
+      "nameEn": "",
+      "unit": null,
+      "minQty": 2.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_111",
+      "categoryId": "cat_5",
+      "categoryNameAr": "اللحوم و الدجاج",
+      "nameAr": "دجاج مقطع ٤ قطع",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 15.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_112",
+      "categoryId": "cat_5",
+      "categoryNameAr": "اللحوم و الدجاج",
+      "nameAr": "دجاج مسحب",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 10.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_113",
+      "categoryId": "cat_5",
+      "categoryNameAr": "اللحوم و الدجاج",
+      "nameAr": "كبدة دجاج",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_114",
+      "categoryId": "cat_6",
+      "categoryNameAr": "المشروبات",
+      "nameAr": "ماء شرب معلبة كاسات",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": [
+        "sup_23"
+      ]
+    },
+    {
+      "id": "item_115",
+      "categoryId": "cat_6",
+      "categoryNameAr": "المشروبات",
+      "nameAr": "ماء تعبئة للكولر",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_116",
+      "categoryId": "cat_6",
+      "categoryNameAr": "المشروبات",
+      "nameAr": "كينزا كولا",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": [
+        "sup_24",
+        "sup_25"
+      ]
+    },
+    {
+      "id": "item_117",
+      "categoryId": "cat_6",
+      "categoryNameAr": "المشروبات",
+      "nameAr": "عسير ريد ميكس",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": [
+        "sup_26"
+      ]
+    },
+    {
+      "id": "item_118",
+      "categoryId": "cat_6",
+      "categoryNameAr": "المشروبات",
+      "nameAr": "شاي",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": [
+        "sup_27"
+      ]
+    },
+    {
+      "id": "item_119",
+      "categoryId": "cat_6",
+      "categoryNameAr": "المشروبات",
+      "nameAr": "قهوة",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": [
+        "sup_9",
+        "sup_28"
+      ]
+    },
+    {
+      "id": "item_120",
+      "categoryId": "cat_7",
+      "categoryNameAr": "ادوات الطبخ",
+      "nameAr": "قصدير",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_121",
+      "categoryId": "cat_7",
+      "categoryNameAr": "ادوات الطبخ",
+      "nameAr": "تغليف نايلون",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_122",
+      "categoryId": "cat_7",
+      "categoryNameAr": "ادوات الطبخ",
+      "nameAr": "ورق زبدة",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_123",
+      "categoryId": "cat_7",
+      "categoryNameAr": "ادوات الطبخ",
+      "nameAr": "اكياس تفريز",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_124",
+      "categoryId": "cat_7",
+      "categoryNameAr": "ادوات الطبخ",
+      "nameAr": "غاز جرار",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_125",
+      "categoryId": "cat_7",
+      "categoryNameAr": "ادوات الطبخ",
+      "nameAr": "كفوف نايلون اسود",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_126",
+      "categoryId": "cat_7",
+      "categoryNameAr": "ادوات الطبخ",
+      "nameAr": "كفوف جلي",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_127",
+      "categoryId": "cat_7",
+      "categoryNameAr": "ادوات الطبخ",
+      "nameAr": "طواقي شعر",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_128",
+      "categoryId": "cat_7",
+      "categoryNameAr": "ادوات الطبخ",
+      "nameAr": "كمامات",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_129",
+      "categoryId": "cat_7",
+      "categoryNameAr": "ادوات الطبخ",
+      "nameAr": "مراييل",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_130",
+      "categoryId": "cat_7",
+      "categoryNameAr": "ادوات الطبخ",
+      "nameAr": "ماساكات ساخن",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_131",
+      "categoryId": "cat_7",
+      "categoryNameAr": "ادوات الطبخ",
+      "nameAr": "ملاعق صغار",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_132",
+      "categoryId": "cat_7",
+      "categoryNameAr": "ادوات الطبخ",
+      "nameAr": "ملاعق كبار",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_133",
+      "categoryId": "cat_7",
+      "categoryNameAr": "ادوات الطبخ",
+      "nameAr": "شوك صغار",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_134",
+      "categoryId": "cat_7",
+      "categoryNameAr": "ادوات الطبخ",
+      "nameAr": "شوك كبار",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_135",
+      "categoryId": "cat_7",
+      "categoryNameAr": "ادوات الطبخ",
+      "nameAr": "مغارف صغار",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_136",
+      "categoryId": "cat_7",
+      "categoryNameAr": "ادوات الطبخ",
+      "nameAr": "مغارف كبار",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_137",
+      "categoryId": "cat_7",
+      "categoryNameAr": "ادوات الطبخ",
+      "nameAr": "طناجر ضغط",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_138",
+      "categoryId": "cat_7",
+      "categoryNameAr": "ادوات الطبخ",
+      "nameAr": "طناجر عادية",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_139",
+      "categoryId": "cat_7",
+      "categoryNameAr": "ادوات الطبخ",
+      "nameAr": "مقالي",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_140",
+      "categoryId": "cat_7",
+      "categoryNameAr": "ادوات الطبخ",
+      "nameAr": "جاطات ستانليس",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_141",
+      "categoryId": "cat_7",
+      "categoryNameAr": "ادوات الطبخ",
+      "nameAr": "صفايات ستانليس",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_142",
+      "categoryId": "cat_7",
+      "categoryNameAr": "ادوات الطبخ",
+      "nameAr": "صفايات بلاستيك",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_143",
+      "categoryId": "cat_7",
+      "categoryNameAr": "ادوات الطبخ",
+      "nameAr": "سكاكين",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_144",
+      "categoryId": "cat_7",
+      "categoryNameAr": "ادوات الطبخ",
+      "nameAr": "كفاكير",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_145",
+      "categoryId": "cat_7",
+      "categoryNameAr": "ادوات الطبخ",
+      "nameAr": "قشارات خضار",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_146",
+      "categoryId": "cat_7",
+      "categoryNameAr": "ادوات الطبخ",
+      "nameAr": "الواح تقطيع",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_147",
+      "categoryId": "cat_7",
+      "categoryNameAr": "ادوات الطبخ",
+      "nameAr": "فرامة ورقيات",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_148",
+      "categoryId": "cat_7",
+      "categoryNameAr": "ادوات الطبخ",
+      "nameAr": "مبشرة",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_149",
+      "categoryId": "cat_8",
+      "categoryNameAr": "القدر",
+      "nameAr": "قدرة صغيرة",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_150",
+      "categoryId": "cat_8",
+      "categoryNameAr": "القدر",
+      "nameAr": "قدرة وسط",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_151",
+      "categoryId": "cat_8",
+      "categoryNameAr": "القدر",
+      "nameAr": "قدرة كبيرة",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_152",
+      "categoryId": "cat_9",
+      "categoryNameAr": "صواني",
+      "nameAr": "صواني كفتة صغير 23 CM",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_153",
+      "categoryId": "cat_9",
+      "categoryNameAr": "صواني",
+      "nameAr": "صواني كفتة وسط 30 CM",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_154",
+      "categoryId": "cat_9",
+      "categoryNameAr": "صواني",
+      "nameAr": "صواني كفتة كبير 35 CM",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_155",
+      "categoryId": "cat_9",
+      "categoryNameAr": "صواني",
+      "nameAr": "صواني معجنات",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_156",
+      "categoryId": "cat_9",
+      "categoryNameAr": "صواني",
+      "nameAr": "صواني خرفان",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_157",
+      "categoryId": "cat_10",
+      "categoryNameAr": "الفخار",
+      "nameAr": "فخار حجم صغير 11*4",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_158",
+      "categoryId": "cat_10",
+      "categoryNameAr": "الفخار",
+      "nameAr": "فخار حجم وسط 16*4",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_159",
+      "categoryId": "cat_10",
+      "categoryNameAr": "الفخار",
+      "nameAr": "فخار حجم كبير 20*5",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_160",
+      "categoryId": "cat_10",
+      "categoryNameAr": "الفخار",
+      "nameAr": "فخار وسط عميق 16*5",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_161",
+      "categoryId": "cat_10",
+      "categoryNameAr": "الفخار",
+      "nameAr": "فخار رز صغير",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_162",
+      "categoryId": "cat_10",
+      "categoryNameAr": "الفخار",
+      "nameAr": "فخار رز وسط",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_163",
+      "categoryId": "cat_10",
+      "categoryNameAr": "الفخار",
+      "nameAr": "فخار وسط كبير",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_164",
+      "categoryId": "cat_11",
+      "categoryNameAr": "التغليف السفري",
+      "nameAr": "فلين معجنات صغير T2",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_165",
+      "categoryId": "cat_11",
+      "categoryNameAr": "التغليف السفري",
+      "nameAr": "فلين معجنات وسط T3",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_166",
+      "categoryId": "cat_11",
+      "categoryNameAr": "التغليف السفري",
+      "nameAr": "فلين معجنات كبير T4",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_167",
+      "categoryId": "cat_11",
+      "categoryNameAr": "التغليف السفري",
+      "nameAr": "تغليف فلين معجنات صغير و وسط",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_168",
+      "categoryId": "cat_11",
+      "categoryNameAr": "التغليف السفري",
+      "nameAr": "تغليف فلين معجنات كبير",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_169",
+      "categoryId": "cat_11",
+      "categoryNameAr": "التغليف السفري",
+      "nameAr": "شوربة 500",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_170",
+      "categoryId": "cat_11",
+      "categoryNameAr": "التغليف السفري",
+      "nameAr": "رز صغير 1000",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_171",
+      "categoryId": "cat_11",
+      "categoryNameAr": "التغليف السفري",
+      "nameAr": "رز كبير 1500",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_172",
+      "categoryId": "cat_11",
+      "categoryNameAr": "التغليف السفري",
+      "nameAr": "رز وسط بلاستيك",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_173",
+      "categoryId": "cat_11",
+      "categoryNameAr": "التغليف السفري",
+      "nameAr": "رز كبيربلاستيك",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_174",
+      "categoryId": "cat_11",
+      "categoryNameAr": "التغليف السفري",
+      "nameAr": "سدر رز صغير",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_175",
+      "categoryId": "cat_11",
+      "categoryNameAr": "التغليف السفري",
+      "nameAr": "سدر رز وسط",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_176",
+      "categoryId": "cat_11",
+      "categoryNameAr": "التغليف السفري",
+      "nameAr": "سدر رز كبير",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_177",
+      "categoryId": "cat_11",
+      "categoryNameAr": "التغليف السفري",
+      "nameAr": "سلطة صغير",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_178",
+      "categoryId": "cat_11",
+      "categoryNameAr": "التغليف السفري",
+      "nameAr": "سلطة كبير",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_179",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "فريكة خشنة",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 1.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_180",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "فريكة ناعمة",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 1.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_181",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "عدس شوربة",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 1.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_182",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "عدس كشري",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 1.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_183",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "حمص حب",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 3.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_184",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "بهارات كيجين",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_185",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "هيل حب",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_186",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "صوص حار",
+      "nameEn": "",
+      "unit": null,
+      "minQty": null,
+      "supplierIds": []
+    },
+    {
+      "id": "item_187",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "حمص علب",
+      "nameEn": "",
+      "unit": null,
+      "minQty": 10.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_188",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "فول",
+      "nameEn": "",
+      "unit": null,
+      "minQty": 10.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_189",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "مربى",
+      "nameEn": "",
+      "unit": "Each",
+      "minQty": 1.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_190",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "عسل",
+      "nameEn": "",
+      "unit": null,
+      "minQty": 1.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_191",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "زيتون",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 5.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_192",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "مقدوس",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 3.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_193",
+      "categoryId": "cat_2",
+      "categoryNameAr": "المواد الغذائية",
+      "nameAr": "لبنة",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 2.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_194",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "لوز رباع",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 3.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_195",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "جوز",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 1.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_196",
+      "categoryId": "cat_4",
+      "categoryNameAr": "البهارات",
+      "nameAr": "كربونة طبيخ",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 0.5,
+      "supplierIds": []
+    },
+    {
+      "id": "item_197",
+      "categoryId": "cat_3",
+      "categoryNameAr": "خضروات",
+      "nameAr": "ملوخية",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 3.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_198",
+      "categoryId": "cat_5",
+      "categoryNameAr": "اللحوم و الدجاج",
+      "nameAr": "كفتة",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 6.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_199",
+      "categoryId": "cat_5",
+      "categoryNameAr": "اللحوم و الدجاج",
+      "nameAr": "راس عصفور عجل",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 6.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_200",
+      "categoryId": "cat_12",
+      "categoryNameAr": "مجمدات",
+      "nameAr": "بامية مجمدة",
+      "nameEn": "",
+      "unit": "Pack",
+      "minQty": 10.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_201",
+      "categoryId": "cat_12",
+      "categoryNameAr": "مجمدات",
+      "nameAr": "بازيلاء و جزر مجمدة",
+      "nameEn": "",
+      "unit": "Pack",
+      "minQty": 10.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_202",
+      "categoryId": "cat_12",
+      "categoryNameAr": "مجمدات",
+      "nameAr": "خضار مشكلة مجمدة",
+      "nameEn": "",
+      "unit": "Pack",
+      "minQty": 10.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_203",
+      "categoryId": "cat_12",
+      "categoryNameAr": "مجمدات",
+      "nameAr": "ملوخية مجمدة",
+      "nameEn": "",
+      "unit": "Pack",
+      "minQty": 10.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_204",
+      "categoryId": "cat_3",
+      "categoryNameAr": "خضروات",
+      "nameAr": "فلفل حار",
+      "nameEn": "",
+      "unit": "KG",
+      "minQty": 1.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_205",
+      "categoryId": "cat_3",
+      "categoryNameAr": "خضروات",
+      "nameAr": "فطر",
+      "nameEn": "",
+      "unit": null,
+      "minQty": 1.0,
+      "supplierIds": []
+    },
+    {
+      "id": "item_206",
+      "categoryId": "cat_3",
+      "categoryNameAr": "خضروات",
+      "nameAr": "ملفوف ابيض",
+      "nameEn": "",
+      "unit": null,
+      "minQty": 1.0,
+      "supplierIds": []
+    }
+  ]
+}

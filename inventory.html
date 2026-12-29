@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventory — Qidra wu Fakhara</title>
+<link rel="icon" href="assets/favicon.ico">
+<link rel="stylesheet" href="css/styles.css">
+<style>
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .kpi-tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+  .kpi-tile .label { font-size: 12px; color: var(--ink-soft); margin-bottom: 6px; display: flex; align-items: center; gap: 7px; }
+  .kpi-tile .value { font-family: var(--font-mono); font-weight: 700; font-size: 22px; }
+  .kpi-tile.warn .value { color: var(--accent-ink); }
+  .kpi-tile.danger .value { color: var(--danger); }
+  .filter-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+  .filter-row input[type="search"], .filter-row select { max-width: 220px; }
+  .status-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+  .status-pill.ok { background: var(--primary-wash); color: var(--primary); }
+  .status-pill.low { background: var(--accent-wash); color: var(--accent-ink); }
+  .status-pill.out { background: var(--danger-wash); color: var(--danger); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo"><img src="assets/logo.jpg" alt=""></div>
+      <div class="sidebar-brand-name" data-i18n="appName">Qidra wu Fakhara</div>
+    </div>
+    <nav>
+      <a href="calendar.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span data-i18n="nav_calendar">Calendar</span></a>
+      <a href="day.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/></svg><span data-i18n="nav_today">Today</span></a>
+      <a href="kitchen.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16"/><path d="M6 9v6a6 6 0 0 0 12 0V9"/><path d="M2 9h2"/><path d="M20 9h2"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg><span data-i18n="nav_kitchen">Kitchen</span></a>
+      <a href="inventory.html" class="active"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-5 9 5v12"/><path d="M3 21h18"/><path d="M9 21v-7h6v7"/></svg><span data-i18n="nav_inventory">Inventory</span></a>
+      <a href="reports.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="20" x2="5" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="19" y1="20" x2="19" y2="14"/><line x1="3" y1="20" x2="21" y2="20"/></svg><span data-i18n="nav_reports">Reports</span></a>
+      <div class="sidebar-divider" data-admin-only></div>
+      <div class="sidebar-section-label" data-admin-only data-i18n="nav_admin">Admin</div>
+      <a href="admin-users.html" data-admin-only><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i18n="nav_users">Users</span></a>
+      <a href="admin-settings.html" data-admin-only><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09c0 .68.39 1.29 1 1.51.6.22 1.3.1 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06c-.43.52-.55 1.22-.33 1.82.22.61.83 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.68 0-1.29.39-1.51 1Z"/></svg><span data-i18n="nav_settings">Settings</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <button type="button" class="lang-toggle" data-lang-toggle>AR</button>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div class="avatar" data-user-initials>··</div>
+        <div>
+          <div style="font-size:13px; font-weight:500;" data-user-name>…</div>
+          <div style="font-size:11px; color:rgba(242,244,239,0.5);" data-user-role data-i18n="role_cashier">Cashier</div>
+        </div>
+      </div>
+      <a href="#" data-signout style="font-size:12.5px; color:rgba(242,244,239,0.55);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span data-i18n="nav_signout">Sign out</span></a>
+    </div>
+  </div>
+
+  <div class="main">
+    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+      <div>
+        <div class="page-title" data-i18n="inventory_title">Inventory</div>
+        <div class="page-subtitle" data-i18n="inventory_subtitle">Stock levels, minimum thresholds and suppliers for every item you keep on hand.</div>
+      </div>
+      <div style="display:flex; gap:10px;" data-admin-only>
+        <button class="btn btn-outline btn-sm" id="import-seed-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg><span data-i18n="inventory_import_btn">Import starter catalog</span></button>
+        <button class="btn btn-primary" id="add-item-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n="inventory_add_item">Add item</span></button>
+      </div>
+    </div>
+    <div style="height:18px;"></div>
+
+    <div class="kpi-row">
+      <div class="kpi-tile">
+        <div class="label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg><span data-i18n="inventory_kpi_total">Total items</span></div>
+        <div class="value" id="kpi-total">0</div>
+      </div>
+      <div class="kpi-tile warn">
+        <div class="label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span data-i18n="inventory_kpi_low">Below minimum</span></div>
+        <div class="value" id="kpi-low">0</div>
+      </div>
+      <div class="kpi-tile danger">
+        <div class="label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="13"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span data-i18n="inventory_kpi_out">Out of stock</span></div>
+        <div class="value" id="kpi-out">0</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg><span data-i18n="inventory_kpi_categories">Categories</span></div>
+        <div class="value" id="kpi-categories">0</div>
+      </div>
+    </div>
+
+    <div class="card" style="padding:18px 20px;">
+      <div class="filter-row">
+        <input type="search" id="search-input" data-i18n-ph="inventory_search_placeholder" placeholder="Search items…">
+        <select id="category-filter"></select>
+        <select id="status-filter">
+          <option value="" data-i18n="inventory_status_all">All</option>
+          <option value="ok" data-i18n="inventory_status_ok">OK</option>
+          <option value="low" data-i18n="inventory_status_low">Low</option>
+          <option value="out" data-i18n="inventory_status_out">Out of stock</option>
+        </select>
+      </div>
+      <div style="overflow-x:auto;">
+      <table style="min-width:760px;">
+        <thead><tr>
+          <th data-i18n="inventory_col_item">Item</th>
+          <th data-i18n="inventory_col_category">Category</th>
+          <th data-i18n="inventory_col_available">Available</th>
+          <th data-i18n="inventory_col_min">Minimum</th>
+          <th data-i18n="inventory_col_status">Status</th>
+          <th data-i18n="inventory_col_suppliers">Suppliers</th>
+          <th></th>
+        </tr></thead>
+        <tbody id="items-rows"></tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add/edit item modal -->
+<div class="modal-overlay" id="item-modal" style="display:none;">
+  <div class="modal">
+    <h3 id="item-modal-title"></h3>
+    <div style="display:flex; gap:12px;">
+      <div class="field" style="flex:1;">
+        <label class="field-label" data-i18n="common_name_en">Name (English)</label>
+        <input type="text" id="item-name-en">
+      </div>
+      <div class="field" style="flex:1;">
+        <label class="field-label" data-i18n="common_name_ar">Name (Arabic)</label>
+        <input type="text" id="item-name-ar" dir="rtl" style="font-family:var(--font-ar); font-weight:600;">
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label" data-i18n="inventory_field_category">Category</label>
+      <select id="item-category"></select>
+    </div>
+    <div style="display:flex; gap:12px;">
+      <div class="field" style="flex:1;">
+        <label class="field-label" data-i18n="inventory_field_unit">Unit</label>
+        <input type="text" id="item-unit" placeholder="KG, Lt, Pack…">
+      </div>
+      <div class="field" style="flex:1;">
+        <label class="field-label" data-i18n="inventory_field_min_qty">Minimum quantity</label>
+        <input type="number" step="any" min="0" id="item-min-qty">
+      </div>
+      <div class="field" style="flex:1;">
+        <label class="field-label" data-i18n="inventory_field_available_qty">Available quantity</label>
+        <input type="number" step="any" min="0" id="item-available-qty">
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label" data-i18n="inventory_field_suppliers">Suppliers</label>
+      <div id="item-suppliers-list" style="display:flex; flex-wrap:wrap; gap:8px; max-height:160px; overflow-y:auto; padding:4px 0;"></div>
+    </div>
+    <div style="display:flex; gap:10px; margin-top:18px;">
+      <button class="btn btn-primary" id="save-item-btn" style="flex:1; justify-content:center;" data-i18n="common_save">Save</button>
+      <button class="btn btn-outline" id="cancel-item-btn" style="flex:1; justify-content:center;" data-i18n="common_cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Count modal -->
+<div class="modal-overlay" id="count-modal" style="display:none;">
+  <div class="modal">
+    <h3 data-i18n="inventory_count_title">Update stock count</h3>
+    <div id="count-item-name" style="font-weight:600; margin-bottom:14px;"></div>
+    <div class="field">
+      <label class="field-label" data-i18n="inventory_count_new_qty">New available quantity</label>
+      <input type="number" step="any" min="0" id="count-new-qty">
+    </div>
+    <div class="field">
+      <label class="field-label" data-i18n="inventory_count_note">Note (optional)</label>
+      <input type="text" id="count-note">
+    </div>
+    <div style="display:flex; gap:10px; margin:16px 0 18px;">
+      <button class="btn btn-primary" id="save-count-btn" style="flex:1; justify-content:center;" data-i18n="inventory_count_save">Save count</button>
+      <button class="btn btn-outline" id="cancel-count-btn" style="flex:1; justify-content:center;" data-i18n="common_cancel">Cancel</button>
+    </div>
+    <div style="border-top:1px solid var(--line-soft); padding-top:12px;">
+      <div style="font-size:12.5px; font-weight:600; color:var(--ink-soft); margin-bottom:8px;" data-i18n="inventory_count_history">Recent counts</div>
+      <div id="count-history" style="font-size:12.5px; color:var(--ink-soft);"></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initI18n, getLocale, pickLocalized, t, tf } from "./js/i18n.js";
+  import { requireAuth } from "./js/auth-guard.js";
+  import {
+    InventoryCategories, InventorySuppliers, listInventoryItems, addInventoryItem, updateInventoryItem,
+    removeInventoryItem, updateInventoryCount, listInventoryCountLog, inventoryStatus, importInventorySeed
+  } from "./js/db.js";
+  import { showToast } from "./js/ui.js";
+  import { icon } from "./js/icons.js";
+
+  initI18n();
+
+  let currentUser = null;
+  let isAdmin = false;
+  let categories = [];
+  let suppliers = [];
+  let items = [];
+  let editingId = null;
+  let countingId = null;
+
+  function fmtQty(n) {
+    if (n == null) return "—";
+    return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
+  }
+
+  function statusLabel(s) {
+    if (s === "low") return t("inventory_status_low");
+    if (s === "out") return t("inventory_status_out");
+    return t("inventory_status_ok");
+  }
+
+  async function loadConfig() {
+    categories = await InventoryCategories.list(false);
+    categories.sort((a, b) => pickLocalized(a, "name").localeCompare(pickLocalized(b, "name")));
+    suppliers = await InventorySuppliers.list(false);
+    suppliers.sort((a, b) => pickLocalized(a, "name").localeCompare(pickLocalized(b, "name")));
+
+    const catFilter = document.getElementById("category-filter");
+    catFilter.innerHTML = `<option value="">${t("inventory_filter_all_categories")}</option>` +
+      categories.map((c) => `<option value="${c.id}">${pickLocalized(c, "name")}</option>`).join("");
+
+    const catSelect = document.getElementById("item-category");
+    catSelect.innerHTML = categories.map((c) => `<option value="${c.id}">${pickLocalized(c, "name")}</option>`).join("");
+  }
+
+  function supplierNames(item) {
+    return (item.supplierIds || [])
+      .map((id) => suppliers.find((s) => s.id === id))
+      .filter(Boolean)
+      .map((s) => pickLocalized(s, "name"));
+  }
+
+  async function loadItems() {
+    items = await listInventoryItems(false);
+    items.sort((a, b) => pickLocalized(a, "name").localeCompare(pickLocalized(b, "name")));
+    renderKpis();
+    renderTable();
+  }
+
+  function renderKpis() {
+    const total = items.length;
+    const low = items.filter((it) => inventoryStatus(it) === "low").length;
+    const out = items.filter((it) => inventoryStatus(it) === "out").length;
+    document.getElementById("kpi-total").textContent = total;
+    document.getElementById("kpi-low").textContent = low;
+    document.getElementById("kpi-out").textContent = out;
+    document.getElementById("kpi-categories").textContent = categories.length;
+  }
+
+  function renderTable() {
+    const search = document.getElementById("search-input").value.trim().toLowerCase();
+    const catF = document.getElementById("category-filter").value;
+    const statusF = document.getElementById("status-filter").value;
+
+    const filtered = items.filter((it) => {
+      if (catF && it.categoryId !== catF) return false;
+      const status = inventoryStatus(it);
+      if (statusF && status !== statusF) return false;
+      if (search) {
+        const name = (pickLocalized(it, "name") || "").toLowerCase();
+        const nameAr = (it.nameAr || "").toLowerCase();
+        const nameEn = (it.nameEn || "").toLowerCase();
+        if (!name.includes(search) && !nameAr.includes(search) && !nameEn.includes(search)) return false;
+      }
+      return true;
+    });
+
+    const tbody = document.getElementById("items-rows");
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state">${icon("inbox")}<span>${t("inventory_empty")}</span></div></td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map((it) => {
+      const cat = categories.find((c) => c.id === it.categoryId);
+      const status = inventoryStatus(it);
+      const sups = supplierNames(it);
+      const removeBtn = isAdmin
+        ? `<button class="icon-btn danger" data-remove="${it.id}" title="${t("common_remove")}" aria-label="${t("common_remove")}">${icon("trash", { size: 16 })}</button>`
+        : "";
+      const editBtn = isAdmin
+        ? `<button class="icon-btn edit" data-edit="${it.id}" title="${t("common_edit")}" aria-label="${t("common_edit")}">${icon("edit", { size: 16 })}</button>`
+        : "";
+      return `
+      <tr>
+        <td style="font-weight:500;">${pickLocalized(it, "name")}</td>
+        <td>${cat ? pickLocalized(cat, "name") : "—"}</td>
+        <td class="mono">${fmtQty(it.availableQty)} ${it.unit || ""}</td>
+        <td class="mono">${it.minQty != null ? fmtQty(it.minQty) + " " + (it.unit || "") : "—"}</td>
+        <td><span class="status-pill ${status}">${statusLabel(status)}</span></td>
+        <td style="font-size:12px; color:var(--ink-soft);">${sups.length ? sups.join(", ") : t("inventory_no_suppliers")}</td>
+        <td style="text-align:end; white-space:nowrap;">
+          <span class="row-actions">
+            <button class="icon-btn edit" data-count="${it.id}" title="${t("inventory_count_action")}" aria-label="${t("inventory_count_action")}">${icon("clipboardCheck", { size: 16 })}</button>
+            ${editBtn}${removeBtn}
+          </span>
+        </td>
+      </tr>`;
+    }).join("");
+  }
+
+  // ---------- add/edit item modal ----------
+  function openItemModal(item = null) {
+    editingId = item ? item.id : null;
+    document.getElementById("item-modal-title").textContent = item ? t("inventory_modal_title_edit") : t("inventory_modal_title_add");
+    document.getElementById("item-name-en").value = item ? (item.nameEn || "") : "";
+    document.getElementById("item-name-ar").value = item ? (item.nameAr || "") : "";
+    document.getElementById("item-category").value = item ? (item.categoryId || "") : (categories[0] ? categories[0].id : "");
+    document.getElementById("item-unit").value = item ? (item.unit || "") : "";
+    document.getElementById("item-min-qty").value = item && item.minQty != null ? item.minQty : "";
+    document.getElementById("item-available-qty").value = item ? (item.availableQty || 0) : 0;
+
+    const selectedSupplierIds = new Set(item ? (item.supplierIds || []) : []);
+    document.getElementById("item-suppliers-list").innerHTML = suppliers.map((s) => `
+      <label style="display:flex; align-items:center; gap:6px; font-size:12.5px; background:#F6F7F3; padding:5px 10px; border-radius:999px;">
+        <input type="checkbox" class="item-supplier-check" value="${s.id}" ${selectedSupplierIds.has(s.id) ? "checked" : ""} style="width:auto;">
+        ${pickLocalized(s, "name")}
+      </label>`).join("") || `<span style="color:var(--muted); font-size:12.5px;">—</span>`;
+
+    document.getElementById("item-modal").style.display = "flex";
+  }
+
+  document.getElementById("add-item-btn").addEventListener("click", () => openItemModal());
+  document.getElementById("cancel-item-btn").addEventListener("click", () => { document.getElementById("item-modal").style.display = "none"; });
+
+  document.getElementById("save-item-btn").addEventListener("click", async () => {
+    const nameEn = document.getElementById("item-name-en").value.trim();
+    const nameAr = document.getElementById("item-name-ar").value.trim();
+    if (!nameEn && !nameAr) { showToast(t("common_name_required") || "Name is required"); return; }
+    const minRaw = document.getElementById("item-min-qty").value;
+    const data = {
+      nameEn, nameAr,
+      categoryId: document.getElementById("item-category").value || null,
+      unit: document.getElementById("item-unit").value.trim() || null,
+      minQty: minRaw === "" ? null : parseFloat(minRaw),
+      availableQty: parseFloat(document.getElementById("item-available-qty").value || "0"),
+      supplierIds: Array.from(document.querySelectorAll(".item-supplier-check:checked")).map((c) => c.value)
+    };
+    if (editingId) {
+      await updateInventoryItem(editingId, data);
+    } else {
+      await addInventoryItem({ ...data, createdBy: currentUser.uid });
+    }
+    document.getElementById("item-modal").style.display = "none";
+    showToast(t("common_saved") || "Saved");
+    await loadItems();
+  });
+
+  // ---------- count modal ----------
+  async function openCountModal(item) {
+    countingId = item.id;
+    document.getElementById("count-item-name").textContent = pickLocalized(item, "name");
+    document.getElementById("count-new-qty").value = item.availableQty || 0;
+    document.getElementById("count-note").value = "";
+    const history = await listInventoryCountLog(item.id, 5);
+    document.getElementById("count-history").innerHTML = history.length
+      ? history.map((h) => `<div style="padding:4px 0; border-bottom:1px solid var(--line-soft);">${fmtQty(h.previousQty)} → <strong>${fmtQty(h.newQty)}</strong>${h.note ? " — " + h.note : ""}</div>`).join("")
+      : `<div>${t("inventory_count_no_history")}</div>`;
+    document.getElementById("count-modal").style.display = "flex";
+  }
+  document.getElementById("cancel-count-btn").addEventListener("click", () => { document.getElementById("count-modal").style.display = "none"; });
+  document.getElementById("save-count-btn").addEventListener("click", async () => {
+    const newQty = parseFloat(document.getElementById("count-new-qty").value || "0");
+    const note = document.getElementById("count-note").value.trim();
+    await updateInventoryCount(countingId, newQty, { uid: currentUser.uid, note });
+    document.getElementById("count-modal").style.display = "none";
+    showToast(t("common_saved") || "Saved");
+    await loadItems();
+  });
+
+  // ---------- row actions ----------
+  document.getElementById("items-rows").addEventListener("click", async (e) => {
+    const editBtn = e.target.closest("[data-edit]");
+    const removeBtn = e.target.closest("[data-remove]");
+    const countBtn = e.target.closest("[data-count]");
+    if (editBtn) {
+      const item = items.find((it) => it.id === editBtn.dataset.edit);
+      if (item) openItemModal(item);
+    } else if (removeBtn) {
+      if (confirm(t("common_confirm_remove") || "Remove this item?")) {
+        await removeInventoryItem(removeBtn.dataset.remove);
+        await loadItems();
+      }
+    } else if (countBtn) {
+      const item = items.find((it) => it.id === countBtn.dataset.count);
+      if (item) await openCountModal(item);
+    }
+  });
+
+  // ---------- filters ----------
+  document.getElementById("search-input").addEventListener("input", renderTable);
+  document.getElementById("category-filter").addEventListener("change", renderTable);
+  document.getElementById("status-filter").addEventListener("change", renderTable);
+
+  // ---------- starter catalog import ----------
+  document.getElementById("import-seed-btn").addEventListener("click", async () => {
+    if (!confirm(t("inventory_import_confirm"))) return;
+    const res = await fetch("data/inventory-seed.json").then((r) => r.json());
+    const result = await importInventorySeed(res, currentUser.uid);
+    showToast(tf("inventory_import_done", { imported: result.imported, skipped: result.skipped }));
+    await loadConfig();
+    await loadItems();
+  });
+
+  document.addEventListener("localechange", async () => { await loadConfig(); await loadItems(); });
+
+  requireAuth({ role: "any" }).then(async ({ user, profile }) => {
+    currentUser = user;
+    isAdmin = profile.role === "admin";
+    await loadConfig();
+    await loadItems();
+  });
+</script>
+</body>
+</html>

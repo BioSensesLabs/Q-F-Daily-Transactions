@@ -72,6 +72,39 @@
           ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && (root.child('users').child(auth.uid).child('role').val() === 'admin' || (newData.exists() && root.child('days').child($dayId).child('status').val() === 'open'))"
         }
       }
+    },
+
+    "inventoryCategories": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+    },
+
+    "inventorySuppliers": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+    },
+
+    "inventoryItems": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
+      "$itemId": {
+        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+        "availableQty": {
+          ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false"
+        },
+        "updatedAt": {
+          ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false"
+        },
+        "updatedBy": {
+          ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false"
+        }
+      }
+    },
+
+    "inventoryCountLog": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      "$logId": {
+        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && !data.exists()"
+      }
     }
   }
 }

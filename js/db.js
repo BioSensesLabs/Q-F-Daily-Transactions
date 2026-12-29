@@ -26,6 +26,13 @@
 // Orders/expenses are kept OUT of days/{id} (separate top-level trees) so
 // that pulling a range of days for reports never has to download every line
 // item — only the small per-day totals object.
+//
+//   inventoryCategories/{id}       { nameEn, nameAr, active }
+//   inventorySuppliers/{id}        { nameEn, nameAr, phone, active }
+//   inventoryItems/{id}            { categoryId, nameEn, nameAr, unit, minQty,
+//                                    availableQty, supplierIds: [...], active }
+//   inventoryCountLog/{id}         append-only audit trail of stock-count
+//                                  adjustments (see updateInventoryCount)
 
 import {
   db, ref, get, set, update, remove, push,
@@ -145,6 +152,12 @@ export const SubCategories = collectionHelpers("expenseSubCategories"); // { cat
 export const Suppliers = collectionHelpers("suppliers");
 export const PaymentMethods = collectionHelpers("paymentMethods");
 export const PackagingMethods = collectionHelpers("packagingMethods");
+
+// ---------- inventory: categories / suppliers (stock sources, separate from
+// expense suppliers above — an inventory supplier maps to items, not to
+// expense categories) ----------
+export const InventoryCategories = collectionHelpers("inventoryCategories"); // { nameEn, nameAr, active }
+export const InventorySuppliers = collectionHelpers("inventorySuppliers");   // { nameEn, nameAr, phone, active }
 
 // ---------- users ----------
 
@@ -520,4 +533,129 @@ export function aggregateDays(days) {
     agg.byDay.push({ id: d.id, sales: t.salesTotal || 0, expenses: t.expensesTotal || 0 });
   });
   return agg;
+}
+
+// ---------- inventory: items ----------
+// inventoryItems/{id} { categoryId, categoryName, nameEn, nameAr, unit,
+//                       minQty, availableQty, supplierIds: [...], active,
+//                       updatedAt, updatedBy }
+// inventoryCountLog/{id} (append-only audit trail) { itemId, itemName,
+//                       previousQty, newQty, delta, countedBy, countedAt, note }
+
+export async function listInventoryItems(includeInactive = true) {
+  const snap = await get(ref(db, "inventoryItems"));
+  const rows = snapToArray(snap);
+  return includeInactive ? rows : rows.filter((r) => r.active !== false);
+}
+
+export async function addInventoryItem(data) {
+  const newRef = push(ref(db, "inventoryItems"));
+  await set(newRef, {
+    active: true,
+    availableQty: 0,
+    supplierIds: [],
+    ...data,
+    createdAt: serverTimestamp()
+  });
+  return newRef.key;
+}
+
+// Full edit (category, name, unit, min, suppliers, active) — admin-only by
+// rule. Kept separate from updateInventoryCount below so count updates can
+// be permitted for any active staff member without opening up the rest of
+// the record to non-admin writes.
+export async function updateInventoryItem(id, data) {
+  await update(ref(db, `inventoryItems/${id}`), data);
+}
+
+export async function removeInventoryItem(id) {
+  await remove(ref(db, `inventoryItems/${id}`));
+}
+
+// Quick stock count / availability update. Writes ONLY availableQty +
+// bookkeeping fields (never category/name/minQty/suppliers), so the
+// database rules can grant this to any active user while the rest of the
+// item stays admin-only — this is what lets kitchen staff do a physical
+// count without needing admin rights. Also appends an audit-log entry.
+export async function updateInventoryCount(id, newQty, { uid, note = "" } = {}) {
+  const snap = await get(ref(db, `inventoryItems/${id}`));
+  const item = snap.exists() ? snap.val() : null;
+  const previousQty = item ? (item.availableQty || 0) : 0;
+  await update(ref(db, `inventoryItems/${id}`), {
+    availableQty: newQty,
+    updatedAt: serverTimestamp(),
+    updatedBy: uid
+  });
+  const logRef = push(ref(db, "inventoryCountLog"));
+  await set(logRef, {
+    itemId: id,
+    itemName: item ? (item.nameAr || item.nameEn || "") : "",
+    previousQty,
+    newQty,
+    delta: newQty - previousQty,
+    countedBy: uid,
+    countedAt: serverTimestamp(),
+    note
+  });
+}
+
+export async function listInventoryCountLog(itemId = null, limitCount = 50) {
+  const snap = await get(ref(db, "inventoryCountLog"));
+  let rows = snapToArray(snap);
+  if (itemId) rows = rows.filter((r) => r.itemId === itemId);
+  rows.sort((a, b) => (b.countedAt || 0) - (a.countedAt || 0));
+  return rows.slice(0, limitCount);
+}
+
+// Status helper shared by the Inventory page and the reports dashboard.
+export function inventoryStatus(item) {
+  const available = item.availableQty || 0;
+  const min = item.minQty;
+  if (available <= 0) return "out";
+  if (min != null && available <= min) return "low";
+  return "ok";
+}
+
+// One-time import of the starter catalog bundled with the app
+// (data/inventory-seed.json) — run manually by an admin from the Inventory
+// page. Skips categories/suppliers/items that already exist by Arabic name
+// match, so it's safe to click more than once (e.g. after partially editing).
+export async function importInventorySeed(bundle, uid) {
+  const existingCats = await InventoryCategories.list(true);
+  const existingSups = await InventorySuppliers.list(true);
+  const existingItems = await listInventoryItems(true);
+
+  const catIdByBundleId = {};
+  for (const c of bundle.categories) {
+    const match = existingCats.find((e) => e.nameAr === c.nameAr);
+    if (match) { catIdByBundleId[c.id] = match.id; continue; }
+    const newId = await InventoryCategories.add({ nameEn: c.nameEn || "", nameAr: c.nameAr });
+    catIdByBundleId[c.id] = newId;
+  }
+
+  const supIdByBundleId = {};
+  for (const s of bundle.suppliers) {
+    const match = existingSups.find((e) => e.nameAr === s.nameAr);
+    if (match) { supIdByBundleId[s.id] = match.id; continue; }
+    const newId = await InventorySuppliers.add({ nameEn: s.nameEn || "", nameAr: s.nameAr, phone: "" });
+    supIdByBundleId[s.id] = newId;
+  }
+
+  let imported = 0, skipped = 0;
+  for (const it of bundle.items) {
+    const already = existingItems.find((e) => e.nameAr === it.nameAr && e.categoryId === catIdByBundleId[it.categoryId]);
+    if (already) { skipped++; continue; }
+    await addInventoryItem({
+      categoryId: catIdByBundleId[it.categoryId] || null,
+      nameEn: it.nameEn || "",
+      nameAr: it.nameAr,
+      unit: it.unit || null,
+      minQty: it.minQty,
+      availableQty: 0,
+      supplierIds: (it.supplierIds || []).map((bid) => supIdByBundleId[bid]).filter(Boolean),
+      createdBy: uid
+    });
+    imported++;
+  }
+  return { imported, skipped, categories: bundle.categories.length, suppliers: bundle.suppliers.length };
 }

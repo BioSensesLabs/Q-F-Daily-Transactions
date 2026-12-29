@@ -52,6 +52,58 @@ export const STRINGS = {
     kitchen_asap: "ASAP",
     kitchen_walkin: "Walk-in",
 
+    nav_inventory: "Inventory",
+    inventory_title: "Inventory",
+    inventory_subtitle: "Stock levels, minimum thresholds and suppliers for every item you keep on hand.",
+    inventory_kpi_total: "Total items",
+    inventory_kpi_low: "Below minimum",
+    inventory_kpi_out: "Out of stock",
+    inventory_kpi_categories: "Categories",
+    inventory_add_item: "Add item",
+    inventory_search_placeholder: "Search items…",
+    inventory_filter_all_categories: "All categories",
+    inventory_filter_status: "Status",
+    inventory_status_all: "All",
+    inventory_status_ok: "OK",
+    inventory_status_low: "Low",
+    inventory_status_out: "Out of stock",
+    inventory_col_item: "Item",
+    inventory_col_category: "Category",
+    inventory_col_available: "Available",
+    inventory_col_min: "Minimum",
+    inventory_col_status: "Status",
+    inventory_col_suppliers: "Suppliers",
+    inventory_count_action: "Count",
+    inventory_count_title: "Update stock count",
+    inventory_count_new_qty: "New available quantity",
+    inventory_count_note: "Note (optional)",
+    inventory_count_save: "Save count",
+    inventory_count_history: "Recent counts",
+    inventory_count_no_history: "No counts logged yet.",
+    inventory_modal_title_add: "Add inventory item",
+    inventory_modal_title_edit: "Edit inventory item",
+    inventory_field_category: "Category",
+    inventory_field_unit: "Unit",
+    inventory_field_min_qty: "Minimum quantity",
+    inventory_field_available_qty: "Available quantity",
+    inventory_field_suppliers: "Suppliers",
+    inventory_empty: "No inventory items yet.",
+    inventory_import_btn: "Import starter catalog",
+    inventory_import_confirm: "This adds the starter catalog (categories, suppliers and items) extracted from your sheets. Items already added by name are skipped, so this is safe to run again. Continue?",
+    inventory_import_done: "Imported {imported} items ({skipped} already existed).",
+    inventory_no_suppliers: "No suppliers mapped",
+    inventory_tab_items: "Items",
+    inventory_tab_categories: "Categories",
+    inventory_tab_suppliers: "Suppliers",
+    settings_add_inventory_category: "Add category",
+    settings_add_inventory_supplier: "Add supplier",
+    settings_tab_inventory_categories: "Inventory categories",
+    settings_tab_inventory_suppliers: "Inventory suppliers",
+    dash_low_stock_title: "Low stock",
+    dash_low_stock_none: "Everything is above its minimum.",
+    dash_low_stock_more: "+ {count} more",
+    dash_view_inventory: "View inventory",
+
     day_title: "Today's till",
     day_open_since: "Day open since",
     day_closed: "Day closed",
@@ -188,6 +240,7 @@ export const STRINGS = {
     settings_day_start: "Business day starts at",
 
     common_save: "Save",
+    common_saved: "Saved",
     common_cancel: "Cancel",
     common_delete: "Delete",
     common_remove: "Remove",
@@ -195,6 +248,8 @@ export const STRINGS = {
     common_add: "Add",
     common_active: "Active",
     common_inactive: "Hidden",
+    common_name_required: "Name is required",
+    common_confirm_remove: "Remove this item?",
     common_loading: "Loading…",
     common_name_en: "Name (English)",
     common_name_ar: "Name (Arabic)",
@@ -247,6 +302,58 @@ export const STRINGS = {
     kitchen_empty: "لا توجد طلبات مسجّلة لليوم بعد.",
     kitchen_asap: "فوراً",
     kitchen_walkin: "زبون حضور مباشر",
+
+    nav_inventory: "المخزون",
+    inventory_title: "المخزون",
+    inventory_subtitle: "مستويات المخزون والحدود الدنيا والموردين لكل صنف لديك.",
+    inventory_kpi_total: "إجمالي الأصناف",
+    inventory_kpi_low: "أقل من الحد الأدنى",
+    inventory_kpi_out: "نفدت الكمية",
+    inventory_kpi_categories: "الفئات",
+    inventory_add_item: "إضافة صنف",
+    inventory_search_placeholder: "البحث عن صنف…",
+    inventory_filter_all_categories: "كل الفئات",
+    inventory_filter_status: "الحالة",
+    inventory_status_all: "الكل",
+    inventory_status_ok: "جيد",
+    inventory_status_low: "منخفض",
+    inventory_status_out: "نفدت الكمية",
+    inventory_col_item: "الصنف",
+    inventory_col_category: "الفئة",
+    inventory_col_available: "المتوفر",
+    inventory_col_min: "الحد الأدنى",
+    inventory_col_status: "الحالة",
+    inventory_col_suppliers: "الموردون",
+    inventory_count_action: "جرد",
+    inventory_count_title: "تحديث الجرد",
+    inventory_count_new_qty: "الكمية المتوفرة الجديدة",
+    inventory_count_note: "ملاحظة (اختياري)",
+    inventory_count_save: "حفظ الجرد",
+    inventory_count_history: "آخر عمليات الجرد",
+    inventory_count_no_history: "لا توجد عمليات جرد مسجّلة بعد.",
+    inventory_modal_title_add: "إضافة صنف للمخزون",
+    inventory_modal_title_edit: "تعديل صنف المخزون",
+    inventory_field_category: "الفئة",
+    inventory_field_unit: "الوحدة",
+    inventory_field_min_qty: "الحد الأدنى للكمية",
+    inventory_field_available_qty: "الكمية المتوفرة",
+    inventory_field_suppliers: "الموردون",
+    inventory_empty: "لا توجد أصناف في المخزون بعد.",
+    inventory_import_btn: "استيراد الكتالوج الابتدائي",
+    inventory_import_confirm: "سيضيف هذا الكتالوج الابتدائي (الفئات والموردين والأصناف) المستخرج من ملفاتك. يتم تخطي الأصناف المضافة مسبقاً بنفس الاسم، لذا يمكن تشغيله أكثر من مرة بأمان. متابعة؟",
+    inventory_import_done: "تم استيراد {imported} صنفاً (تم تخطي {skipped} موجودة مسبقاً).",
+    inventory_no_suppliers: "لا يوجد موردون مرتبطون",
+    inventory_tab_items: "الأصناف",
+    inventory_tab_categories: "الفئات",
+    inventory_tab_suppliers: "الموردون",
+    settings_add_inventory_category: "إضافة فئة",
+    settings_add_inventory_supplier: "إضافة مورد",
+    settings_tab_inventory_categories: "فئات المخزون",
+    settings_tab_inventory_suppliers: "موردو المخزون",
+    dash_low_stock_title: "مخزون منخفض",
+    dash_low_stock_none: "كل الأصناف فوق الحد الأدنى.",
+    dash_low_stock_more: "+ {count} أصناف أخرى",
+    dash_view_inventory: "عرض المخزون",
 
     day_title: "صندوق اليوم",
     day_open_since: "اليوم مفتوح منذ",
@@ -384,12 +491,15 @@ export const STRINGS = {
     settings_day_start: "يبدأ يوم العمل الساعة",
 
     common_save: "حفظ",
+    common_saved: "تم الحفظ",
     common_cancel: "إلغاء",
     common_delete: "حذف",
     common_remove: "إزالة",
     common_edit: "تعديل",
     common_add: "إضافة",
     common_active: "نشط",
+    common_name_required: "الاسم مطلوب",
+    common_confirm_remove: "إزالة هذا الصنف؟",
     common_inactive: "مخفي",
     common_loading: "جارٍ التحميل…",
     common_name_en: "الاسم (إنجليزي)",
@@ -409,12 +519,23 @@ export function t(key) {
   return (STRINGS[locale] && STRINGS[locale][key]) || STRINGS.en[key] || key;
 }
 
+// Like t(), but fills {placeholder} tokens from params — e.g.
+// tf("dash_low_stock_more", { count: 3 }).
+export function tf(key, params = {}) {
+  return t(key).replace(/\{(\w+)\}/g, (match, name) => (name in params ? params[name] : match));
+}
+
 // Pick whichever bilingual field matches the current locale, e.g.
 // pickLocalized(item, "name") reads item.nameEn / item.nameAr.
 export function pickLocalized(obj, baseKey) {
+  if (!obj) return "";
   const locale = getLocale();
   const field = baseKey + (locale === "ar" ? "Ar" : "En");
-  return (obj && (obj[field] || obj[baseKey + "En"])) || "";
+  const otherField = baseKey + (locale === "ar" ? "En" : "Ar");
+  // Falls back to whichever language IS set when the current one is blank —
+  // important for bulk-imported records (e.g. inventory items from a supplier
+  // sheet) that may only have an Arabic name filled in.
+  return obj[field] || obj[otherField] || "";
 }
 
 export function applyLocale(locale) {
