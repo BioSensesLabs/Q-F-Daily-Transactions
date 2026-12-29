@@ -22,12 +22,12 @@
       ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
 
-    "expenseCategories": {
+    "categories": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
       ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
 
-    "expenseSubCategories": {
+    "subCategories": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
       ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
@@ -72,16 +72,6 @@
           ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && (root.child('users').child(auth.uid).child('role').val() === 'admin' || (newData.exists() && root.child('days').child($dayId).child('status').val() === 'open'))"
         }
       }
-    },
-
-    "inventoryCategories": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
-      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
-    },
-
-    "inventorySuppliers": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
-      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
 
     "inventoryItems": {

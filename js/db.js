@@ -4,9 +4,9 @@
 // Tree shape:
 //   config/general                 { nameEn, nameAr, currencySymbol, timezone, dayStartHour }
 //   items/{itemId}                 { nameEn, nameAr, price, active }
-//   expenseCategories/{catId}      { nameEn, nameAr, active }
-//   expenseSubCategories/{subId}   { categoryId, nameEn, nameAr, active }
-//   suppliers/{supplierId}         { nameEn, nameAr, active }
+//   categories/{catId}             { nameEn, nameAr, active } — shared by expenses AND inventory
+//   subCategories/{subId}          { categoryId, nameEn, nameAr, active } — shared by expenses AND inventory
+//   suppliers/{supplierId}         { nameEn, nameAr, phone, categoryIds: [...], active } — shared by expenses AND inventory
 //   paymentMethods/{methodId}      { nameEn, nameAr, active, affectsDrawer }
 //   users/{uid}                    { name, email, role: 'admin'|'cashier', active, createdAt }
 //   days/{YYYY-MM-DD}              { status, openedAt, openedBy, openingFloat,
@@ -27,10 +27,8 @@
 // that pulling a range of days for reports never has to download every line
 // item — only the small per-day totals object.
 //
-//   inventoryCategories/{id}       { nameEn, nameAr, active }
-//   inventorySuppliers/{id}        { nameEn, nameAr, phone, active }
-//   inventoryItems/{id}            { categoryId, nameEn, nameAr, unit, minQty,
-//                                    availableQty, supplierIds: [...], active }
+//   inventoryItems/{id}            { categoryId, subCategoryId, nameEn, nameAr, unit, minQty,
+//                                    availableQty, supplierIds: [...] (into suppliers/ above), active }
 //   inventoryCountLog/{id}         append-only audit trail of stock-count
 //                                  adjustments (see updateInventoryCount)
 
@@ -147,17 +145,15 @@ function collectionHelpers(name) {
 }
 
 export const Items = collectionHelpers("items");
-export const Categories = collectionHelpers("expenseCategories");
-export const SubCategories = collectionHelpers("expenseSubCategories"); // { categoryId, nameEn, nameAr, active }
-export const Suppliers = collectionHelpers("suppliers");
+// One shared category / sub-category tree, used by BOTH expense tracking and
+// inventory — a sack of rice is "Pantry & dry goods" whether you're logging
+// what you spent on it or how much is left on the shelf, so there is no
+// reason to keep two parallel lists in sync by hand.
+export const Categories = collectionHelpers("categories");
+export const SubCategories = collectionHelpers("subCategories"); // { categoryId, nameEn, nameAr, active }
+export const Suppliers = collectionHelpers("suppliers"); // used for BOTH expense billing and inventory sourcing
 export const PaymentMethods = collectionHelpers("paymentMethods");
 export const PackagingMethods = collectionHelpers("packagingMethods");
-
-// ---------- inventory: categories / suppliers (stock sources, separate from
-// expense suppliers above — an inventory supplier maps to items, not to
-// expense categories) ----------
-export const InventoryCategories = collectionHelpers("inventoryCategories"); // { nameEn, nameAr, active }
-export const InventorySuppliers = collectionHelpers("inventorySuppliers");   // { nameEn, nameAr, phone, active }
 
 // ---------- users ----------
 
@@ -536,8 +532,9 @@ export function aggregateDays(days) {
 }
 
 // ---------- inventory: items ----------
-// inventoryItems/{id} { categoryId, categoryName, nameEn, nameAr, unit,
-//                       minQty, availableQty, supplierIds: [...], active,
+// inventoryItems/{id} { categoryId, subCategoryId, nameEn, nameAr, unit,
+//                       minQty, availableQty, supplierIds: [...] (into the
+//                       shared suppliers/ collection), active,
 //                       updatedAt, updatedBy }
 // inventoryCountLog/{id} (append-only audit trail) { itemId, itemName,
 //                       previousQty, newQty, delta, countedBy, countedAt, note }
@@ -618,27 +615,32 @@ export function inventoryStatus(item) {
 
 // One-time import of the starter catalog bundled with the app
 // (data/inventory-seed.json) — run manually by an admin from the Inventory
-// page. Skips categories/suppliers/items that already exist by Arabic name
-// match, so it's safe to click more than once (e.g. after partially editing).
+// page. Writes into the SHARED categories/subCategories collections (also
+// used by expense tracking), never a separate inventory-only list. Skips
+// categories/sub-categories/items that already exist by Arabic name match,
+// so it's safe to run again. The bundle carries no real supplier/vendor
+// data (the source sheets never had it) — items import with an empty
+// supplierIds; map real suppliers afterwards from the existing Suppliers list.
 export async function importInventorySeed(bundle, uid) {
-  const existingCats = await InventoryCategories.list(true);
-  const existingSups = await InventorySuppliers.list(true);
+  const existingCats = await Categories.list(true);
+  const existingSubcats = await SubCategories.list(true);
   const existingItems = await listInventoryItems(true);
 
   const catIdByBundleId = {};
   for (const c of bundle.categories) {
     const match = existingCats.find((e) => e.nameAr === c.nameAr);
     if (match) { catIdByBundleId[c.id] = match.id; continue; }
-    const newId = await InventoryCategories.add({ nameEn: c.nameEn || "", nameAr: c.nameAr });
+    const newId = await Categories.add({ nameEn: c.nameEn || "", nameAr: c.nameAr });
     catIdByBundleId[c.id] = newId;
   }
 
-  const supIdByBundleId = {};
-  for (const s of bundle.suppliers) {
-    const match = existingSups.find((e) => e.nameAr === s.nameAr);
-    if (match) { supIdByBundleId[s.id] = match.id; continue; }
-    const newId = await InventorySuppliers.add({ nameEn: s.nameEn || "", nameAr: s.nameAr, phone: "" });
-    supIdByBundleId[s.id] = newId;
+  const subcatIdByBundleId = {};
+  for (const s of bundle.subCategories || []) {
+    const parentId = catIdByBundleId[s.categoryId] || null;
+    const match = existingSubcats.find((e) => e.nameAr === s.nameAr && e.categoryId === parentId);
+    if (match) { subcatIdByBundleId[s.id] = match.id; continue; }
+    const newId = await SubCategories.add({ nameEn: s.nameEn || "", nameAr: s.nameAr, categoryId: parentId });
+    subcatIdByBundleId[s.id] = newId;
   }
 
   let imported = 0, skipped = 0;
@@ -647,15 +649,32 @@ export async function importInventorySeed(bundle, uid) {
     if (already) { skipped++; continue; }
     await addInventoryItem({
       categoryId: catIdByBundleId[it.categoryId] || null,
+      subCategoryId: it.subCategoryId ? (subcatIdByBundleId[it.subCategoryId] || null) : null,
       nameEn: it.nameEn || "",
       nameAr: it.nameAr,
       unit: it.unit || null,
       minQty: it.minQty,
       availableQty: 0,
-      supplierIds: (it.supplierIds || []).map((bid) => supIdByBundleId[bid]).filter(Boolean),
+      supplierIds: [],
       createdBy: uid
     });
     imported++;
   }
-  return { imported, skipped, categories: bundle.categories.length, suppliers: bundle.suppliers.length };
+  return { imported, skipped, categories: bundle.categories.length, subCategories: (bundle.subCategories || []).length };
+}
+
+// Danger-zone admin action: wipes all current inventory items plus the
+// shared categories/sub-categories, then re-imports a clean copy from the
+// bundle. Use this to recover from a messy state (e.g. a duplicated import
+// caused by double-clicking before the Import button disabled itself) —
+// never called automatically. Existing Suppliers are left untouched, since
+// those are shared with expense tracking and may carry real data already.
+export async function resetAndReimportInventory(bundle, uid) {
+  const [cats, subcats, invItems] = await Promise.all([
+    Categories.list(true), SubCategories.list(true), listInventoryItems(true)
+  ]);
+  await Promise.all(invItems.map((it) => removeInventoryItem(it.id)));
+  await Promise.all(subcats.map((s) => SubCategories.remove(s.id)));
+  await Promise.all(cats.map((c) => Categories.remove(c.id)));
+  return importInventorySeed(bundle, uid);
 }

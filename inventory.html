@@ -60,6 +60,7 @@
         <div class="page-subtitle" data-i18n="inventory_subtitle">Stock levels, minimum thresholds and suppliers for every item you keep on hand.</div>
       </div>
       <div style="display:flex; gap:10px;" data-admin-only>
+        <button class="btn btn-outline btn-sm" id="reset-seed-btn" style="color:var(--danger); border-color:var(--danger-wash);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg><span data-i18n="inventory_reset_btn">Reset &amp; re-import</span></button>
         <button class="btn btn-outline btn-sm" id="import-seed-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg><span data-i18n="inventory_import_btn">Import starter catalog</span></button>
         <button class="btn btn-primary" id="add-item-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n="inventory_add_item">Add item</span></button>
       </div>
@@ -101,6 +102,7 @@
         <thead><tr>
           <th data-i18n="inventory_col_item">Item</th>
           <th data-i18n="inventory_col_category">Category</th>
+          <th data-i18n="inventory_col_subcategory">Sub-category</th>
           <th data-i18n="inventory_col_available">Available</th>
           <th data-i18n="inventory_col_min">Minimum</th>
           <th data-i18n="inventory_col_status">Status</th>
@@ -128,9 +130,15 @@
         <input type="text" id="item-name-ar" dir="rtl" style="font-family:var(--font-ar); font-weight:600;">
       </div>
     </div>
-    <div class="field">
-      <label class="field-label" data-i18n="inventory_field_category">Category</label>
-      <select id="item-category"></select>
+    <div style="display:flex; gap:12px;">
+      <div class="field" style="flex:1;">
+        <label class="field-label" data-i18n="inventory_field_category">Category</label>
+        <select id="item-category"></select>
+      </div>
+      <div class="field" style="flex:1;">
+        <label class="field-label" data-i18n="inventory_field_subcategory">Sub-category</label>
+        <select id="item-subcategory"></select>
+      </div>
     </div>
     <div style="display:flex; gap:12px;">
       <div class="field" style="flex:1;">
@@ -185,8 +193,9 @@
   import { initI18n, getLocale, pickLocalized, t, tf } from "./js/i18n.js";
   import { requireAuth } from "./js/auth-guard.js";
   import {
-    InventoryCategories, InventorySuppliers, listInventoryItems, addInventoryItem, updateInventoryItem,
-    removeInventoryItem, updateInventoryCount, listInventoryCountLog, inventoryStatus, importInventorySeed
+    Categories, SubCategories, Suppliers, listInventoryItems, addInventoryItem, updateInventoryItem,
+    removeInventoryItem, updateInventoryCount, listInventoryCountLog, inventoryStatus, importInventorySeed,
+    resetAndReimportInventory
   } from "./js/db.js";
   import { showToast } from "./js/ui.js";
   import { icon } from "./js/icons.js";
@@ -195,8 +204,9 @@
 
   let currentUser = null;
   let isAdmin = false;
-  let categories = [];
-  let suppliers = [];
+  let categories = [];   // shared with expense tracking
+  let subCategories = []; // shared with expense tracking
+  let suppliers = [];    // shared with expense tracking
   let items = [];
   let editingId = null;
   let countingId = null;
@@ -213,9 +223,11 @@
   }
 
   async function loadConfig() {
-    categories = await InventoryCategories.list(false);
+    categories = await Categories.list(false);
     categories.sort((a, b) => pickLocalized(a, "name").localeCompare(pickLocalized(b, "name")));
-    suppliers = await InventorySuppliers.list(false);
+    subCategories = await SubCategories.list(false);
+    subCategories.sort((a, b) => pickLocalized(a, "name").localeCompare(pickLocalized(b, "name")));
+    suppliers = await Suppliers.list(false);
     suppliers.sort((a, b) => pickLocalized(a, "name").localeCompare(pickLocalized(b, "name")));
 
     const catFilter = document.getElementById("category-filter");
@@ -224,6 +236,16 @@
 
     const catSelect = document.getElementById("item-category");
     catSelect.innerHTML = categories.map((c) => `<option value="${c.id}">${pickLocalized(c, "name")}</option>`).join("");
+    catSelect.addEventListener("change", () => populateSubcategorySelect());
+  }
+
+  function populateSubcategorySelect(selectedId = "") {
+    const catId = document.getElementById("item-category").value;
+    const subSelect = document.getElementById("item-subcategory");
+    const matching = subCategories.filter((s) => s.categoryId === catId);
+    subSelect.innerHTML = `<option value="">—</option>` +
+      matching.map((s) => `<option value="${s.id}">${pickLocalized(s, "name")}</option>`).join("");
+    subSelect.value = selectedId && matching.some((s) => s.id === selectedId) ? selectedId : "";
   }
 
   function supplierNames(item) {
@@ -270,12 +292,13 @@
 
     const tbody = document.getElementById("items-rows");
     if (!filtered.length) {
-      tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state">${icon("inbox")}<span>${t("inventory_empty")}</span></div></td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state">${icon("inbox")}<span>${t("inventory_empty")}</span></div></td></tr>`;
       return;
     }
 
     tbody.innerHTML = filtered.map((it) => {
       const cat = categories.find((c) => c.id === it.categoryId);
+      const subcat = subCategories.find((s) => s.id === it.subCategoryId);
       const status = inventoryStatus(it);
       const sups = supplierNames(it);
       const removeBtn = isAdmin
@@ -288,6 +311,7 @@
       <tr>
         <td style="font-weight:500;">${pickLocalized(it, "name")}</td>
         <td>${cat ? pickLocalized(cat, "name") : "—"}</td>
+        <td style="font-size:12.5px; color:var(--ink-soft);">${subcat ? pickLocalized(subcat, "name") : "—"}</td>
         <td class="mono">${fmtQty(it.availableQty)} ${it.unit || ""}</td>
         <td class="mono">${it.minQty != null ? fmtQty(it.minQty) + " " + (it.unit || "") : "—"}</td>
         <td><span class="status-pill ${status}">${statusLabel(status)}</span></td>
@@ -309,6 +333,7 @@
     document.getElementById("item-name-en").value = item ? (item.nameEn || "") : "";
     document.getElementById("item-name-ar").value = item ? (item.nameAr || "") : "";
     document.getElementById("item-category").value = item ? (item.categoryId || "") : (categories[0] ? categories[0].id : "");
+    populateSubcategorySelect(item ? (item.subCategoryId || "") : "");
     document.getElementById("item-unit").value = item ? (item.unit || "") : "";
     document.getElementById("item-min-qty").value = item && item.minQty != null ? item.minQty : "";
     document.getElementById("item-available-qty").value = item ? (item.availableQty || 0) : 0;
@@ -334,6 +359,7 @@
     const data = {
       nameEn, nameAr,
       categoryId: document.getElementById("item-category").value || null,
+      subCategoryId: document.getElementById("item-subcategory").value || null,
       unit: document.getElementById("item-unit").value.trim() || null,
       minQty: minRaw === "" ? null : parseFloat(minRaw),
       availableQty: parseFloat(document.getElementById("item-available-qty").value || "0"),
@@ -398,11 +424,52 @@
   // ---------- starter catalog import ----------
   document.getElementById("import-seed-btn").addEventListener("click", async () => {
     if (!confirm(t("inventory_import_confirm"))) return;
-    const res = await fetch("data/inventory-seed.json").then((r) => r.json());
-    const result = await importInventorySeed(res, currentUser.uid);
-    showToast(tf("inventory_import_done", { imported: result.imported, skipped: result.skipped }));
-    await loadConfig();
-    await loadItems();
+    const btn = document.getElementById("import-seed-btn");
+    btn.disabled = true;
+    try {
+      const response = await fetch("data/inventory-seed.json");
+      if (!response.ok) {
+        throw new Error(`Could not load data/inventory-seed.json (HTTP ${response.status}). Make sure that file was deployed alongside the app.`);
+      }
+      const bundle = await response.json();
+      const result = await importInventorySeed(bundle, currentUser.uid);
+      showToast(tf("inventory_import_done", { imported: result.imported, skipped: result.skipped }));
+      await loadConfig();
+      await loadItems();
+    } catch (err) {
+      console.error("Import starter catalog failed:", err);
+      alert(
+        "Import failed: " + (err && err.message ? err.message : err) +
+        "\n\nCommon causes: database.rules.json hasn't been republished in the Firebase console yet, " +
+        "or data/inventory-seed.json wasn't uploaded with the rest of the site."
+      );
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // ---------- danger zone: reset & re-import ----------
+  document.getElementById("reset-seed-btn").addEventListener("click", async () => {
+    if (!confirm(t("inventory_reset_confirm"))) return;
+    if (!confirm(t("inventory_reset_confirm2"))) return;
+    const btn = document.getElementById("reset-seed-btn");
+    btn.disabled = true;
+    try {
+      const response = await fetch("data/inventory-seed.json");
+      if (!response.ok) {
+        throw new Error(`Could not load data/inventory-seed.json (HTTP ${response.status}).`);
+      }
+      const bundle = await response.json();
+      const result = await resetAndReimportInventory(bundle, currentUser.uid);
+      showToast(tf("inventory_import_done", { imported: result.imported, skipped: result.skipped }));
+      await loadConfig();
+      await loadItems();
+    } catch (err) {
+      console.error("Reset & re-import failed:", err);
+      alert("Reset failed: " + (err && err.message ? err.message : err));
+    } finally {
+      btn.disabled = false;
+    }
   });
 
   document.addEventListener("localechange", async () => { await loadConfig(); await loadItems(); });
