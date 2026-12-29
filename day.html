@@ -231,7 +231,9 @@
   <div class="order-line" style="display:flex; gap:10px; align-items:flex-end; margin-bottom:10px;">
     <div class="field" style="flex:2; margin-bottom:0;">
       <label class="field-label" data-i18n="col_item">Item</label>
-      <select class="line-item"></select>
+      <button type="button" class="line-item-btn">
+        <span class="line-item-label is-placeholder" data-i18n="order_choose_item">Choose item…</span>
+      </button>
     </div>
     <div class="field" style="flex:1; margin-bottom:0;">
       <label class="field-label" data-i18n="col_qty">Qty</label>
@@ -244,6 +246,20 @@
     <button type="button" class="btn-link btn-danger-link line-remove" style="margin-bottom:10px;" data-i18n="order_remove_line">Remove</button>
   </div>
 </template>
+
+<!-- Item picker: pick a menu category, then a priced sub-category within it -->
+<div class="modal-overlay" id="item-picker-modal" style="display:none; z-index:1001;">
+  <div class="modal" style="max-width:440px;">
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
+      <button type="button" id="item-picker-back" class="icon-btn" aria-label="Back" style="display:none; flex-shrink:0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <h3 id="item-picker-title" style="margin:0; flex:1;"></h3>
+    </div>
+    <div id="item-picker-grid" class="item-picker-grid"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="item-picker-cancel" data-i18n="common_cancel">Cancel</button>
+    </div>
+  </div>
+</div>
 
 <!-- Add expense modal -->
 <div class="modal-overlay" id="expense-modal" style="display:none;">
@@ -329,6 +345,7 @@
   let dayId = dateFromQuery();
   let dayDoc = null;
   let menuItems = [], paymentMethods = [], packagingMethods = [], categories = [], subCategories = [], suppliers = [], itemCategories = [];
+  let currencySymbol = "JD";
   let editingOrderId = null;
   let editingExpenseId = null;
 
@@ -336,7 +353,8 @@
 
   async function loadConfig() {
     const general = await getGeneralConfig();
-    document.querySelectorAll("[data-currency]").forEach((el) => { el.textContent = general.currencySymbol || "JD"; });
+    currencySymbol = general.currencySymbol || "JD";
+    document.querySelectorAll("[data-currency]").forEach((el) => { el.textContent = currencySymbol; });
     menuItems = await ItemSubCategories.list(false);
     paymentMethods = await PaymentMethods.list(false);
     packagingMethods = await PackagingMethods.list(false);
@@ -347,45 +365,84 @@
     itemCategories.sort((a, b) => pickLocalized(a, "name").localeCompare(pickLocalized(b, "name")));
   }
 
-  // Groups menu sub-categories (each one a priced, sellable item) by their
-  // menu category into <optgroup>s, so the order line select reads like the
-  // actual menu: pick a category, then the priced dish within it.
-  function fillItemSelect(select) {
-    select.innerHTML = "";
-    const byCat = new Map();
-    const uncategorized = [];
-    menuItems.forEach((it) => {
-      if (!it.categoryId) { uncategorized.push(it); return; }
-      if (!byCat.has(it.categoryId)) byCat.set(it.categoryId, []);
-      byCat.get(it.categoryId).push(it);
-    });
-    const addOptions = (container, rows) => {
-      rows
-        .slice()
-        .sort((a, b) => pickLocalized(a, "name").localeCompare(pickLocalized(b, "name")))
-        .forEach((r) => {
-          const opt = document.createElement("option");
-          opt.value = r.id;
-          opt.textContent = pickLocalized(r, "name");
-          opt.dataset.price = r.price || 0;
-          container.appendChild(opt);
-        });
-    };
-    itemCategories.forEach((cat) => {
-      const rows = byCat.get(cat.id);
-      if (!rows || !rows.length) return;
-      const group = document.createElement("optgroup");
-      group.label = pickLocalized(cat, "name");
-      addOptions(group, rows);
-      select.appendChild(group);
-    });
-    if (uncategorized.length) {
-      const group = document.createElement("optgroup");
-      group.label = t("settings_uncategorized");
-      addOptions(group, uncategorized);
-      select.appendChild(group);
-    }
+  // ---------- item picker: category tiles -> priced sub-category tiles ----------
+  // Lets the cashier build an order fast: tap "+ Add item", tap a category,
+  // tap the dish — no scrolling through one long list.
+  let pickerTargetRow = null; // the .order-line this picker fills in; null once closed
+
+  function itemsForCategory(catId) {
+    return menuItems
+      .filter((it) => it.categoryId === catId && it.active !== false)
+      .slice()
+      .sort((a, b) => pickLocalized(a, "name").localeCompare(pickLocalized(b, "name")));
   }
+
+  function showPickerCategories() {
+    document.getElementById("item-picker-back").style.display = "none";
+    document.getElementById("item-picker-title").textContent = t("order_pick_category");
+    const grid = document.getElementById("item-picker-grid");
+    const cats = itemCategories.filter((cat) => itemsForCategory(cat.id).length);
+    grid.innerHTML = cats.map((cat) => `
+      <button type="button" class="item-picker-tile" data-cat-id="${cat.id}">
+        <span class="item-picker-tile-name">${pickLocalized(cat, "name")}</span>
+        <span class="item-picker-tile-sub">${itemsForCategory(cat.id).length}</span>
+      </button>`).join("") || `<div class="empty-state" style="grid-column:1/-1;">${icon("inbox")}<span>${t("inventory_empty")}</span></div>`;
+  }
+
+  function showPickerItems(catId) {
+    const cat = itemCategories.find((c) => c.id === catId);
+    document.getElementById("item-picker-back").style.display = "inline-flex";
+    document.getElementById("item-picker-title").textContent = cat ? pickLocalized(cat, "name") : "";
+    const grid = document.getElementById("item-picker-grid");
+    const rows = itemsForCategory(catId);
+    grid.innerHTML = rows.map((it) => `
+      <button type="button" class="item-picker-tile" data-item-id="${it.id}">
+        <span class="item-picker-tile-name">${pickLocalized(it, "name")}</span>
+        <span class="item-picker-tile-price mono"><span data-currency></span> ${formatMoney(it.price || 0)}</span>
+      </button>`).join("");
+    grid.querySelectorAll("[data-currency]").forEach((el) => { el.textContent = currencySymbol; });
+  }
+
+  function setRowItem(row, it) {
+    row.dataset.itemId = it.id;
+    row.dataset.price = it.price || 0;
+    const label = row.querySelector(".line-item-label");
+    label.textContent = pickLocalized(it, "name");
+    label.classList.remove("is-placeholder");
+    const qty = Number(row.querySelector(".line-qty").value) || 1;
+    row.querySelector(".line-amount").value = (Number(it.price || 0) * qty).toFixed(3);
+    recalcOrderTotal();
+  }
+
+  function openItemPicker(row) {
+    pickerTargetRow = row;
+    showPickerCategories();
+    document.getElementById("item-picker-modal").style.display = "flex";
+  }
+
+  function closeItemPicker() {
+    document.getElementById("item-picker-modal").style.display = "none";
+    // a brand-new, never-filled line the cashier backed out of shouldn't linger
+    if (pickerTargetRow && !pickerTargetRow.dataset.itemId) {
+      pickerTargetRow.remove();
+      recalcOrderTotal();
+    }
+    pickerTargetRow = null;
+  }
+
+  document.getElementById("item-picker-grid").addEventListener("click", (e) => {
+    const tile = e.target.closest(".item-picker-tile");
+    if (!tile) return;
+    if (tile.dataset.catId) { showPickerItems(tile.dataset.catId); return; }
+    if (tile.dataset.itemId) {
+      const it = menuItems.find((m) => m.id === tile.dataset.itemId);
+      if (it && pickerTargetRow) setRowItem(pickerTargetRow, it);
+      document.getElementById("item-picker-modal").style.display = "none";
+      pickerTargetRow = null;
+    }
+  });
+  document.getElementById("item-picker-back").addEventListener("click", showPickerCategories);
+  document.getElementById("item-picker-cancel").addEventListener("click", closeItemPicker);
 
   function fillSelect(select, rows, { withPrice = false, withNone = false, withKind = false } = {}) {
     select.innerHTML = "";
@@ -524,9 +581,7 @@
   // ---------- order lines (multi-item) ----------
 
   function lineRowAmount(row) {
-    const select = row.querySelector(".line-item");
-    const opt = select.options[select.selectedIndex];
-    const price = opt ? Number(opt.dataset.price || 0) : 0;
+    const price = Number(row.dataset.price || 0);
     const qty = Number(row.querySelector(".line-qty").value) || 0;
     return { price, qty, amount: price * qty };
   }
@@ -540,14 +595,32 @@
     return total;
   }
 
+  // Appends a blank line and immediately opens the picker for it — the "+ Add
+  // item" flow. The row is removed again if the cashier backs out without
+  // picking anything (see closeItemPicker).
   function addOrderLine() {
     const tpl = document.getElementById("order-line-template");
     const row = tpl.content.firstElementChild.cloneNode(true);
-    const select = row.querySelector(".line-item");
-    fillItemSelect(select);
-    const firstOpt = select.options[0];
-    row.querySelector(".line-amount").value = firstOpt ? Number(firstOpt.dataset.price || 0).toFixed(3) : "0.000";
     document.getElementById("order-lines").appendChild(row);
+    openItemPicker(row);
+    return row;
+  }
+
+  // Appends a line already filled in from a saved order — no picker needed,
+  // the item was chosen before. l.unitPrice is trusted over a live lookup so
+  // the line still shows correctly even if the item was later renamed/repriced.
+  function addOrderLineFilled(l) {
+    const tpl = document.getElementById("order-line-template");
+    const row = tpl.content.firstElementChild.cloneNode(true);
+    row.dataset.itemId = l.itemId || "";
+    row.dataset.price = l.unitPrice || 0;
+    const label = row.querySelector(".line-item-label");
+    label.textContent = l.itemName || t("order_choose_item");
+    if (l.itemId) label.classList.remove("is-placeholder");
+    row.querySelector(".line-qty").value = l.qty;
+    row.querySelector(".line-amount").value = Number(l.amount || 0).toFixed(3);
+    document.getElementById("order-lines").appendChild(row);
+    return row;
   }
 
   document.getElementById("add-order-line-btn").addEventListener("click", addOrderLine);
@@ -555,31 +628,27 @@
   document.getElementById("order-lines").addEventListener("input", (e) => {
     const row = e.target.closest(".order-line");
     if (!row) return;
-    if (e.target.classList.contains("line-item") || e.target.classList.contains("line-qty")) {
+    if (e.target.classList.contains("line-qty")) {
       const { amount } = lineRowAmount(row);
       row.querySelector(".line-amount").value = amount.toFixed(3);
     }
     recalcOrderTotal();
   });
   document.getElementById("order-lines").addEventListener("click", (e) => {
-    if (e.target.classList.contains("line-remove")) {
+    if (e.target.closest(".line-remove")) {
       e.target.closest(".order-line").remove();
       recalcOrderTotal();
+      return;
     }
+    const pickBtn = e.target.closest(".line-item-btn");
+    if (pickBtn) openItemPicker(pickBtn.closest(".order-line"));
   });
 
   function openOrderModal(order) {
     editingOrderId = order ? order.id : null;
     document.getElementById("order-lines").innerHTML = "";
     if (order && order.items && order.items.length) {
-      order.items.forEach((l) => {
-        addOrderLine();
-        const row = document.getElementById("order-lines").lastElementChild;
-        const select = row.querySelector(".line-item");
-        if (l.itemId) select.value = l.itemId;
-        row.querySelector(".line-qty").value = l.qty;
-        row.querySelector(".line-amount").value = l.amount.toFixed(3);
-      });
+      order.items.forEach((l) => addOrderLineFilled(l));
     } else {
       addOrderLine();
     }
@@ -601,15 +670,14 @@
   document.getElementById("save-sale-btn").addEventListener("click", async () => {
     const lines = [];
     document.querySelectorAll("#order-lines .order-line").forEach((row) => {
-      const select = row.querySelector(".line-item");
-      const opt = select.options[select.selectedIndex];
-      if (!opt) return;
+      if (!row.dataset.itemId) return;
       const qty = Number(row.querySelector(".line-qty").value) || 0;
       const amount = Number(row.querySelector(".line-amount").value) || 0;
       if (qty <= 0) return;
       // itemId here is a menu sub-category id (the sub-category IS the sellable
       // item); kept as "itemId" for compatibility with older saved orders.
-      lines.push({ itemId: opt.value, itemName: opt.textContent, qty, unitPrice: qty ? amount / qty : 0, amount });
+      const itemName = row.querySelector(".line-item-label").textContent;
+      lines.push({ itemId: row.dataset.itemId, itemName, qty, unitPrice: qty ? amount / qty : 0, amount });
     });
     if (!lines.length) { showToast(t("order_add_line"), "warning"); return; }
     const paySelect = document.getElementById("order-payment");

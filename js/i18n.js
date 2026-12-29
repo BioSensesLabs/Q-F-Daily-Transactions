@@ -143,6 +143,8 @@ export const STRINGS = {
 
     order_add_line: "+ Add item",
     order_remove_line: "Remove",
+    order_choose_item: "Choose item…",
+    order_pick_category: "Choose a category",
     order_total: "Order total",
     order_customer: "Customer name (optional)",
     order_description: "Description (optional)",
@@ -408,6 +410,8 @@ export const STRINGS = {
 
     order_add_line: "+ إضافة صنف",
     order_remove_line: "إزالة",
+    order_choose_item: "اختر صنفاً…",
+    order_pick_category: "اختر فئة",
     order_total: "إجمالي الطلب",
     order_customer: "اسم الزبون (اختياري)",
     order_description: "الوصف (اختياري)",
