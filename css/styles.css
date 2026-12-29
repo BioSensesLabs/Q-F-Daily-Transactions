@@ -221,11 +221,26 @@ html[lang="ar"] .page-title { font-family: var(--font-ar); }
   position: fixed; inset: 0; background: rgba(20,30,27,0.45); display: flex; align-items: center;
   justify-content: center; z-index: 50; padding: 20px;
 }
-.modal { background: #fff; border-radius: 12px; width: 100%; max-width: 440px; padding: 22px 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.25); }
-.modal h3 { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
+.modal {
+  background: #fff; border-radius: 12px; width: 100%; max-width: 440px; padding: 22px 24px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+  max-height: calc(100vh - 40px); overflow-y: auto; -webkit-overflow-scrolling: touch;
+}
+/* The title and the Save/Cancel bar stay pinned to the top/bottom of the
+   modal's own scroll area, so a long form (e.g. many order lines) never
+   pushes them out of reach — only the content between them scrolls. */
+.modal h3 {
+  margin: -22px -24px 4px; padding: 22px 24px 4px; font-size: 16px; font-weight: 600;
+  position: sticky; top: -22px; background: #fff; z-index: 2;
+}
 .modal .modal-sub { margin: 0 0 16px; font-size: 13px; color: var(--ink-soft); }
 .modal .field { margin-bottom: 14px; }
-.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.modal-actions {
+  display: flex; justify-content: flex-end; gap: 10px;
+  margin: 18px -24px -22px; padding: 14px 24px 22px;
+  position: sticky; bottom: -22px; background: #fff; z-index: 2;
+  border-top: 1px solid var(--line-soft);
+}
 
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, -8px) scale(.97); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
 .toast {
