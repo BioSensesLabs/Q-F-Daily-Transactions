@@ -182,7 +182,7 @@
   import { initI18n, t, pickLocalized } from "./js/i18n.js";
   import { requireAuth } from "./js/auth-guard.js";
   import { Items, Categories, SubCategories, Suppliers, PaymentMethods, PackagingMethods, getGeneralConfig, saveGeneralConfig } from "./js/db.js";
-  import { formatMoney, showToast } from "./js/ui.js";
+  import { formatMoney, showToast, confirmDialog, wireSmoothDetails } from "./js/ui.js";
   import { icon } from "./js/icons.js";
 
   initI18n();
@@ -279,6 +279,7 @@
 
     document.getElementById("subcategories-grid").innerHTML = groupsHtml + orphanedHtml + `
       <button class="btn" id="add-subcategory-btn" style="justify-content:center; border:1.5px dashed #C7D0C3; background:transparent; color:var(--primary); margin-top:4px;">${icon("plus", { size: 14 })}<span>${t("settings_add_subcategory")}</span></button>`;
+    wireSmoothDetails(document.getElementById("subcategories-grid"));
   }
 
   // ---------- suppliers (grouped by the categories each supplies, collapsible) ----------
@@ -331,6 +332,7 @@
 
     document.getElementById("suppliers-grid").innerHTML = groupsHtml + unmappedHtml + `
       <button class="btn" id="add-supplier-btn" style="justify-content:center; border:1.5px dashed #C7D0C3; background:transparent; color:var(--primary);">${icon("plus", { size: 14 })}<span>${t("settings_add_supplier")}</span></button>`;
+    wireSmoothDetails(document.getElementById("suppliers-grid"));
   }
 
   // ---------- payment methods ----------
@@ -393,7 +395,7 @@
     }
     if (removeBtn) {
       const col = removeBtn.dataset.remove, id = removeBtn.dataset.id;
-      if (confirm(t("common_remove") + "?")) {
+      if (await confirmDialog(t("common_remove") + "?", { danger: true, okLabel: t("common_remove") })) {
         await colFor[col].remove(id);
         await rendererFor[col]();
       }
@@ -480,7 +482,7 @@
       data.categoryIds = Array.from(document.querySelectorAll(".supplier-cat-check:checked")).map((c) => c.value);
     }
     if (col === "paymentMethods") data.kind = document.getElementById("item-kind").value;
-    if (!data.nameEn) { showToast("Enter at least an English name"); return; }
+    if (!data.nameEn) { showToast("Enter at least an English name", "warning"); return; }
 
     if (id) await colFor[col].update(id, data);
     else await colFor[col].add(data);

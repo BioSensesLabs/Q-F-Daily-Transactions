@@ -621,16 +621,28 @@ export function inventoryStatus(item) {
 // so it's safe to run again. The bundle carries no real supplier/vendor
 // data (the source sheets never had it) — items import with an empty
 // supplierIds; map real suppliers afterwards from the existing Suppliers list.
+// Builds and writes everything in ONE multi-path update() call instead of
+// hundreds of sequential add() round-trips (one per category/sub-category/
+// item). A bundle this size (a dozen categories, ~200 sub-categories, ~200
+// items) used to mean 400+ separate network requests awaited one at a time —
+// slow enough that a flaky connection or a closed tab could cut the import
+// off partway through, leaving only the first few categories populated.
+// A single batched update() is one request and applies atomically.
 export async function importInventorySeed(bundle, uid) {
   const existingCats = await Categories.list(true);
   const existingSubcats = await SubCategories.list(true);
   const existingItems = await listInventoryItems(true);
 
+  const updates = {};
+
   const catIdByBundleId = {};
   for (const c of bundle.categories) {
     const match = existingCats.find((e) => e.nameAr === c.nameAr);
     if (match) { catIdByBundleId[c.id] = match.id; continue; }
-    const newId = await Categories.add({ nameEn: c.nameEn || "", nameAr: c.nameAr });
+    const newId = push(ref(db, "categories")).key;
+    updates[`categories/${newId}`] = {
+      nameEn: c.nameEn || "", nameAr: c.nameAr, active: true, createdAt: serverTimestamp()
+    };
     catIdByBundleId[c.id] = newId;
   }
 
@@ -639,7 +651,10 @@ export async function importInventorySeed(bundle, uid) {
     const parentId = catIdByBundleId[s.categoryId] || null;
     const match = existingSubcats.find((e) => e.nameAr === s.nameAr && e.categoryId === parentId);
     if (match) { subcatIdByBundleId[s.id] = match.id; continue; }
-    const newId = await SubCategories.add({ nameEn: s.nameEn || "", nameAr: s.nameAr, categoryId: parentId });
+    const newId = push(ref(db, "subCategories")).key;
+    updates[`subCategories/${newId}`] = {
+      nameEn: s.nameEn || "", nameAr: s.nameAr, categoryId: parentId, active: true, createdAt: serverTimestamp()
+    };
     subcatIdByBundleId[s.id] = newId;
   }
 
@@ -647,7 +662,8 @@ export async function importInventorySeed(bundle, uid) {
   for (const it of bundle.items) {
     const already = existingItems.find((e) => e.nameAr === it.nameAr && e.categoryId === catIdByBundleId[it.categoryId]);
     if (already) { skipped++; continue; }
-    await addInventoryItem({
+    const newId = push(ref(db, "inventoryItems")).key;
+    updates[`inventoryItems/${newId}`] = {
       categoryId: catIdByBundleId[it.categoryId] || null,
       subCategoryId: it.subCategoryId ? (subcatIdByBundleId[it.subCategoryId] || null) : null,
       nameEn: it.nameEn || "",
@@ -656,9 +672,15 @@ export async function importInventorySeed(bundle, uid) {
       minQty: it.minQty,
       availableQty: 0,
       supplierIds: [],
-      createdBy: uid
-    });
+      active: true,
+      createdBy: uid,
+      createdAt: serverTimestamp()
+    };
     imported++;
+  }
+
+  if (Object.keys(updates).length) {
+    await update(ref(db), updates);
   }
   return { imported, skipped, categories: bundle.categories.length, subCategories: (bundle.subCategories || []).length };
 }
@@ -673,8 +695,12 @@ export async function resetAndReimportInventory(bundle, uid) {
   const [cats, subcats, invItems] = await Promise.all([
     Categories.list(true), SubCategories.list(true), listInventoryItems(true)
   ]);
-  await Promise.all(invItems.map((it) => removeInventoryItem(it.id)));
-  await Promise.all(subcats.map((s) => SubCategories.remove(s.id)));
-  await Promise.all(cats.map((c) => Categories.remove(c.id)));
+  const deletes = {};
+  invItems.forEach((it) => { deletes[`inventoryItems/${it.id}`] = null; });
+  subcats.forEach((s) => { deletes[`subCategories/${s.id}`] = null; });
+  cats.forEach((c) => { deletes[`categories/${c.id}`] = null; });
+  if (Object.keys(deletes).length) {
+    await update(ref(db), deletes);
+  }
   return importInventorySeed(bundle, uid);
 }

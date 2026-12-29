@@ -15,10 +15,6 @@
   .kpi-tile.danger .value { color: var(--danger); }
   .filter-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
   .filter-row input[type="search"], .filter-row select { max-width: 220px; }
-  .status-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
-  .status-pill.ok { background: var(--primary-wash); color: var(--primary); }
-  .status-pill.low { background: var(--accent-wash); color: var(--accent-ink); }
-  .status-pill.out { background: var(--danger-wash); color: var(--danger); }
 </style>
 </head>
 <body>
@@ -201,7 +197,7 @@
     removeInventoryItem, updateInventoryCount, listInventoryCountLog, inventoryStatus, importInventorySeed,
     resetAndReimportInventory
   } from "./js/db.js";
-  import { showToast } from "./js/ui.js";
+  import { showToast, confirmDialog, alertDialog, wireSmoothDetails } from "./js/ui.js";
   import { icon } from "./js/icons.js";
 
   initI18n();
@@ -421,6 +417,7 @@
     }
 
     container.innerHTML = groupItems(filtered).map(groupTableHtml).join("");
+    wireSmoothDetails(container);
   }
 
   // ---------- add/edit item modal ----------
@@ -451,7 +448,7 @@
   document.getElementById("save-item-btn").addEventListener("click", async () => {
     const nameEn = document.getElementById("item-name-en").value.trim();
     const nameAr = document.getElementById("item-name-ar").value.trim();
-    if (!nameEn && !nameAr) { showToast(t("common_name_required") || "Name is required"); return; }
+    if (!nameEn && !nameAr) { showToast(t("common_name_required") || "Name is required", "warning"); return; }
     const minRaw = document.getElementById("item-min-qty").value;
     const data = {
       nameEn, nameAr,
@@ -503,7 +500,7 @@
       const item = items.find((it) => it.id === editBtn.dataset.edit);
       if (item) openItemModal(item);
     } else if (removeBtn) {
-      if (confirm(t("common_confirm_remove") || "Remove this item?")) {
+      if (await confirmDialog(t("common_confirm_remove") || "Remove this item?", { danger: true, okLabel: t("common_remove") })) {
         await removeInventoryItem(removeBtn.dataset.remove);
         await loadItems();
       }
@@ -520,7 +517,7 @@
 
   // ---------- starter catalog import ----------
   document.getElementById("import-seed-btn").addEventListener("click", async () => {
-    if (!confirm(t("inventory_import_confirm"))) return;
+    if (!(await confirmDialog(t("inventory_import_confirm"), { okLabel: t("inventory_import_btn") }))) return;
     const btn = document.getElementById("import-seed-btn");
     btn.disabled = true;
     try {
@@ -535,10 +532,11 @@
       await loadItems();
     } catch (err) {
       console.error("Import starter catalog failed:", err);
-      alert(
+      await alertDialog(
         "Import failed: " + (err && err.message ? err.message : err) +
         "\n\nCommon causes: database.rules.json hasn't been republished in the Firebase console yet, " +
-        "or data/inventory-seed.json wasn't uploaded with the rest of the site."
+        "or data/inventory-seed.json wasn't uploaded with the rest of the site.",
+        { title: "Import failed" }
       );
     } finally {
       btn.disabled = false;
@@ -547,8 +545,8 @@
 
   // ---------- danger zone: reset & re-import ----------
   document.getElementById("reset-seed-btn").addEventListener("click", async () => {
-    if (!confirm(t("inventory_reset_confirm"))) return;
-    if (!confirm(t("inventory_reset_confirm2"))) return;
+    if (!(await confirmDialog(t("inventory_reset_confirm"), { danger: true, okLabel: t("inventory_reset_btn") }))) return;
+    if (!(await confirmDialog(t("inventory_reset_confirm2"), { danger: true, okLabel: t("inventory_reset_btn") }))) return;
     const btn = document.getElementById("reset-seed-btn");
     btn.disabled = true;
     try {
@@ -563,7 +561,7 @@
       await loadItems();
     } catch (err) {
       console.error("Reset & re-import failed:", err);
-      alert("Reset failed: " + (err && err.message ? err.message : err));
+      await alertDialog("Reset failed: " + (err && err.message ? err.message : err), { title: "Reset failed" });
     } finally {
       btn.disabled = false;
     }

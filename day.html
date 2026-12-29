@@ -304,7 +304,7 @@
     SubCategories, Suppliers, listOrders, listExpenses, addOrder, updateOrder, removeOrder,
     addExpense, updateExpense, removeExpense
   } from "./js/db.js";
-  import { formatMoney, showToast } from "./js/ui.js";
+  import { formatMoney, showToast, confirmDialog } from "./js/ui.js";
 
   initI18n();
 
@@ -566,7 +566,7 @@
       if (qty <= 0) return;
       lines.push({ itemId: opt.value, itemName: opt.textContent, qty, unitPrice: qty ? amount / qty : 0, amount });
     });
-    if (!lines.length) { showToast(t("order_add_line")); return; }
+    if (!lines.length) { showToast(t("order_add_line"), "warning"); return; }
     const paySelect = document.getElementById("order-payment");
     const payOpt = paySelect.options[paySelect.selectedIndex];
     const pkgSelect = document.getElementById("order-packaging");
@@ -600,7 +600,7 @@
       if (order) openOrderModal(order);
     }
     if (removeBtn) {
-      if (confirm(t("common_remove") + "?")) {
+      if (await confirmDialog(t("common_remove") + "?", { danger: true, okLabel: t("common_remove") })) {
         await removeOrder(dayId, removeBtn.dataset.removeOrder);
         await refreshDay();
       }
@@ -691,7 +691,7 @@
       if (ex) openExpenseModal(ex);
     }
     if (removeBtn) {
-      if (confirm(t("common_remove") + "?")) {
+      if (await confirmDialog(t("common_remove") + "?", { danger: true, okLabel: t("common_remove") })) {
         await removeExpense(dayId, removeBtn.dataset.removeExpense);
         await refreshDay();
       }
