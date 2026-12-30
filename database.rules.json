@@ -84,6 +84,34 @@
       }
     },
 
+    "customers": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
+      "$key": {
+        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && (newData.exists() || root.child('users').child(auth.uid).child('role').val() === 'admin')"
+      }
+    },
+
+    "customerOrders": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
+      "$key": {
+        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false"
+      }
+    },
+
+    "futureOrders": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
+      "$dayId": {
+        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false"
+      }
+    },
+
+    "debits": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
+      "$id": {
+        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && (newData.exists() || root.child('users').child(auth.uid).child('role').val() === 'admin')"
+      }
+    },
+
     "inventoryItems": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
       "$itemId": {

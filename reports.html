@@ -18,8 +18,11 @@
     <nav>
       <a href="calendar.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span data-i18n="nav_calendar">Calendar</span></a>
       <a href="day.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/></svg><span data-i18n="nav_today">Today</span></a>
+      <a href="bookings.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 15l2.5 2.5L16 13"/></svg><span data-i18n="nav_bookings">Future orders</span></a>
       <a href="kitchen.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16"/><path d="M6 9v6a6 6 0 0 0 12 0V9"/><path d="M2 9h2"/><path d="M20 9h2"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg><span data-i18n="nav_kitchen">Kitchen</span></a>
       <a href="inventory.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-5 9 5v12"/><path d="M3 21h18"/><path d="M9 21v-7h6v7"/></svg><span data-i18n="nav_inventory">Inventory</span></a>
+      <a href="customers.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i18n="nav_customers">Customers</span></a>
+      <a href="debits.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><line x1="9" y1="7" x2="16" y2="7"/><line x1="9" y1="11" x2="14" y2="11"/></svg><span data-i18n="nav_debits">Debits</span></a>
       <a href="reports.html" class="active"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="20" x2="5" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="19" y1="20" x2="19" y2="14"/><line x1="3" y1="20" x2="21" y2="20"/></svg><span data-i18n="nav_reports">Reports</span></a>
       <div class="sidebar-divider" data-admin-only></div>
       <div class="sidebar-section-label" data-admin-only data-i18n="nav_admin">Admin</div>
@@ -119,6 +122,16 @@
         <div style="display:flex; flex-direction:column; gap:11px;" id="expense-breakdown"></div>
       </div>
 
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin:30px 0 14px;">
+        <div>
+          <div class="page-title" style="font-size:20px; margin-bottom:2px;" data-i18n="deep_title">Deeper insights</div>
+          <div class="page-subtitle" style="margin-bottom:0;" data-i18n="deep_subtitle">Built from the individual orders, customers and debits in this period.</div>
+        </div>
+        <button class="btn btn-outline" id="deep-load-btn" style="display:none;" data-i18n="deep_load">Load detailed insights</button>
+      </div>
+      <div id="deep-loading" class="spinner-row" style="display:none;" data-i18n="common_loading">Loading…</div>
+      <div id="deep" style="display:flex; flex-direction:column; gap:20px;"></div>
+
     </div>
   </div>
 </div>
@@ -127,11 +140,12 @@
   import { initI18n, getLocale, t, pickLocalized } from "./js/i18n.js?v=20261230a";
   import { requireAuth } from "./js/auth-guard.js?v=20261230a";
   import {
-    todayId, startOfWeekId, startOfMonthId, startOfYearId, shiftDays, daySpan,
+    todayId, idToDate, startOfWeekId, startOfMonthId, startOfYearId, shiftDays, daySpan,
     getGeneralConfig, getDaysInRange, aggregateDays, Categories, PaymentMethods,
-    listInventoryItems, inventoryStatus
+    listInventoryItems, inventoryStatus, getOrdersInRange, ItemCategories, ItemSubCategories,
+    Suppliers, SubCategories, listDebits, customerKeyFor
   } from "./js/db.js?v=20261230a";
-  import { formatMoney } from "./js/ui.js?v=20261230a";
+  import { formatMoney, escapeHtml } from "./js/ui.js?v=20261230a";
 
   initI18n();
   let period = "month";
@@ -331,6 +345,200 @@
 
     document.getElementById("loading").style.display = "none";
     document.getElementById("report-content").style.display = "block";
+
+    // Detailed insights read every order in the range: automatic for day/week/month,
+    // on demand for a whole year (thousands of orders).
+    const deepBtn = document.getElementById("deep-load-btn");
+    document.getElementById("deep").innerHTML = "";
+    deepCtx = { start, end, agg, days };
+    if (period === "year") { deepBtn.style.display = "inline-flex"; }
+    else { deepBtn.style.display = "none"; renderDeep(); }
+  }
+
+  // ---------- deeper insights ----------
+  let deepCtx = null, deepToken = 0;
+  document.getElementById("deep-load-btn").addEventListener("click", () => {
+    document.getElementById("deep-load-btn").style.display = "none";
+    renderDeep();
+  });
+
+  const PALETTE = ["#2F5D42", "#2E6B7A", "#C2862C", "#8C6DA8", "#AE4B3C", "#6B8F71"];
+  function card(title, caption, body, extra = "") {
+    return `<div class="card" style="padding:20px 24px; ${extra}">
+      <div style="font-weight:600; font-size:14.5px; margin-bottom:2px;">${title}</div>
+      <div class="page-subtitle" style="margin-bottom:16px;">${caption || ""}</div>${body}</div>`;
+  }
+  function hbar(label, valueText, pct, color) {
+    return `<div><div style="display:flex; justify-content:space-between; gap:10px; font-size:13px; margin-bottom:4px;"><span style="min-width:0; overflow:hidden; text-overflow:ellipsis;">${label}</span><span class="mono" style="flex-shrink:0;">${valueText}</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.max(2, pct).toFixed(0)}%; background:${color};"></div></div></div>`;
+  }
+  function columns(values, labels, color, fmt) {
+    const max = Math.max(1, ...values);
+    return `<div style="display:flex; align-items:flex-end; gap:${values.length > 12 ? 4 : 10}px; height:150px;">${values.map((v, i) => `
+      <div style="flex:1; min-width:0; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:6px;" title="${labels[i]}: ${fmt(v)}">
+        <div style="width:100%; max-width:28px; border-radius:4px 4px 0 0; background:${v === max && v > 0 ? "var(--accent)" : color}; height:${(v / max) * 100}%; min-height:${v > 0 ? 3 : 0}px;"></div>
+        <div style="font-size:10px; color:var(--muted);">${labels[i]}</div>
+      </div>`).join("")}</div>`;
+  }
+  function stat(label, value, sub) {
+    return `<div style="flex:1 1 150px;"><div style="font-size:11.5px; color:var(--ink-soft); margin-bottom:5px;">${label}</div><div class="mono" style="font-size:18px; font-weight:600;">${value}</div>${sub ? `<div style="font-size:11.5px; color:var(--muted); margin-top:3px;">${sub}</div>` : ""}</div>`;
+  }
+  const cur = () => currencySymbol;
+  const hourFmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hour12: false, timeZone: "Asia/Amman" });
+
+  async function renderDeep() {
+    if (!deepCtx) return;
+    const token = ++deepToken;
+    const { start, end, agg, days } = deepCtx;
+    document.getElementById("deep-loading").style.display = "flex";
+    let orders = [], menu = [], menuCats = [], suppliers = [], subs = [], debits = [];
+    try {
+      [orders, menu, menuCats, suppliers, subs, debits] = await Promise.all([
+        getOrdersInRange(start, end), ItemSubCategories.list(true), ItemCategories.list(true),
+        Suppliers.list(true), SubCategories.list(true), listDebits().catch(() => [])
+      ]);
+    } catch (err) { console.error(err); }
+    if (token !== deepToken) return; // a newer period was picked meanwhile
+    const ar = getLocale() === "ar";
+    const out = [];
+    const orderTotal = (o) => (o.items || []).reduce((s, l) => s + (Number(l.amount) || 0), 0);
+    const totalSales = orders.reduce((s, o) => s + orderTotal(o), 0);
+
+    // ----- A. best sellers & sizes -----
+    const items = {};
+    const sizeUnits = { small: 0, medium: 0, large: 0, standard: 0 };
+    const catRev = {};
+    const catOf = Object.fromEntries(menu.map((m) => [m.id, m.categoryId]));
+    const catName = Object.fromEntries(menuCats.map((c) => [c.id, pickLocalized(c, "name")]));
+    orders.forEach((o) => (o.items || []).forEach((l) => {
+      const key = l.itemId || l.itemName;
+      const base = menu.find((m) => m.id === l.itemId);
+      const name = base ? pickLocalized(base, "name") : (l.itemName || "").split(" · ")[0];
+      const it = items[key] || (items[key] = { name, qty: 0, amount: 0 });
+      it.qty += Number(l.qty) || 0; it.amount += Number(l.amount) || 0;
+      sizeUnits[l.size || "standard"] = (sizeUnits[l.size || "standard"] || 0) + (Number(l.qty) || 0);
+      const cn = catName[catOf[l.itemId]] || (ar ? "أخرى" : "Other");
+      catRev[cn] = (catRev[cn] || 0) + (Number(l.amount) || 0);
+    }));
+    const top = Object.values(items).sort((a, b) => b.amount - a.amount).slice(0, 10);
+    const topMax = top.length ? top[0].amount : 1;
+    const sizeTotal = Object.values(sizeUnits).reduce((a, b) => a + b, 0);
+    const sizeKeys = ["small", "medium", "large", "standard"].filter((k) => sizeUnits[k] > 0);
+    const sizeBlock = sizeTotal ? `
+      <div style="display:flex; height:14px; border-radius:7px; overflow:hidden; margin-bottom:12px;">${sizeKeys.map((k, i) => `<div style="width:${(sizeUnits[k] / sizeTotal * 100).toFixed(1)}%; background:${PALETTE[i]};"></div>`).join("")}</div>
+      <div style="display:flex; flex-direction:column; gap:8px;">${sizeKeys.map((k, i) => `<div style="display:flex; justify-content:space-between; font-size:13px;"><span><span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:${PALETTE[i]}; margin-inline-end:7px;"></span>${k === "standard" ? t("deep_size_standard") : t("size_" + k)}</span><span class="mono">${sizeUnits[k]} · ${(sizeUnits[k] / sizeTotal * 100).toFixed(0)}%</span></div>`).join("")}</div>` : `<div style="color:var(--muted); font-size:13px;">—</div>`;
+    const cats = Object.entries(catRev).sort((a, b) => b[1] - a[1]);
+    out.push(`<div style="display:flex; flex-wrap:wrap; gap:20px;">
+      <div style="flex:1.4 1 420px;">${card(t("deep_best_sellers"), t("deep_best_sellers_hint"),
+        `<div style="display:flex; flex-direction:column; gap:12px;">${top.map((x, i) => hbar(`${i + 1}. ${escapeHtml(x.name)} <span style="color:var(--muted);">× ${x.qty}</span>`, `${cur()} ${money(x.amount)}`, x.amount / topMax * 100, "var(--primary)")).join("") || `<div style="color:var(--muted); font-size:13px;">—</div>`}</div>`, "height:100%;")}</div>
+      <div style="flex:1 1 300px; display:flex; flex-direction:column; gap:20px;">
+        ${card(t("deep_size_mix"), t("deep_size_mix_hint"), sizeBlock)}
+        ${card(t("deep_by_menu_cat"), "", `<div style="display:flex; flex-direction:column; gap:11px;">${cats.slice(0, 6).map(([n, v], i) => hbar(escapeHtml(n), `${cur()} ${money(v)}`, v / cats[0][1] * 100, PALETTE[i % PALETTE.length])).join("") || "—"}</div>`)}
+      </div></div>`);
+
+    // ----- B. time patterns -----
+    const byHour = Array(24).fill(0), byHourCount = Array(24).fill(0), byDow = Array(7).fill(0), dowDays = Array(7).fill(0);
+    orders.forEach((o) => {
+      const amt = orderTotal(o);
+      if (o.createdAt) { const h = parseInt(hourFmt.format(new Date(o.createdAt)), 10) % 24; byHour[h] += amt; byHourCount[h] += 1; }
+    });
+    const seenDays = new Set();
+    days.forEach((d) => {
+      const dow = idToDate(d.id).getUTCDay();
+      byDow[dow] += (d.totals && d.totals.salesTotal) || 0;
+      if (!seenDays.has(d.id)) { seenDays.add(d.id); dowDays[dow] += 1; }
+    });
+    const dowAvg = byDow.map((v, i) => (dowDays[i] ? v / dowDays[i] : 0));
+    const locale = ar ? "ar-JO" : "en-US";
+    const dowLabels = Array.from({ length: 7 }, (_, i) => new Date(Date.UTC(2023, 0, 1 + i)).toLocaleDateString(locale, { weekday: "short", timeZone: "UTC" }));
+    const hrs = byHour.map((v, i) => i).filter((i) => byHour[i] > 0);
+    const h0 = hrs.length ? Math.min(...hrs) : 8, h1 = hrs.length ? Math.max(...hrs) : 22;
+    const hourRange = Array.from({ length: h1 - h0 + 1 }, (_, i) => h0 + i);
+    const peakH = hrs.length ? byHour.indexOf(Math.max(...byHour)) : null;
+    const peakD = dowAvg.some((v) => v > 0) ? dowAvg.indexOf(Math.max(...dowAvg)) : null;
+    const hh = (h) => `${String(h).padStart(2, "0")}:00`;
+    out.push(`<div style="display:flex; flex-wrap:wrap; gap:20px;">
+      <div style="flex:1.4 1 420px;">${card(t("deep_by_hour"), peakH !== null ? t("deep_peak_hour").replace("{h}", `${hh(peakH)}–${hh((peakH + 1) % 24)}`) : "", columns(hourRange.map((h) => byHour[h]), hourRange.map((h) => String(h)), "var(--primary)", (v) => `${cur()} ${money(v)}`), "height:100%;")}</div>
+      <div style="flex:1 1 300px;">${card(t("deep_by_weekday"), peakD !== null ? t("deep_best_day").replace("{d}", new Date(Date.UTC(2023, 0, 1 + peakD)).toLocaleDateString(locale, { weekday: "long", timeZone: "UTC" })) : "", columns(dowAvg, dowLabels, "var(--primary)", (v) => `${cur()} ${money(v)} / ${t("deep_avg_day")}`), "height:100%;")}</div>
+    </div>`);
+
+    // ----- C. profit & expenses -----
+    const dayCount = Math.max(1, days.filter((d) => d.totals && (d.totals.salesTotal || d.totals.expensesTotal)).length);
+    const net = agg.salesTotal - agg.expensesTotal;
+    const withNet = agg.byDay.filter((d) => d.sales || d.expenses).map((d) => ({ ...d, net: d.sales - d.expenses }));
+    const bestD = withNet.length ? withNet.reduce((a, b) => (b.net > a.net ? b : a)) : null;
+    const worstD = withNet.length ? withNet.reduce((a, b) => (b.net < a.net ? b : a)) : null;
+    const supName = Object.fromEntries(suppliers.map((x) => [x.id, pickLocalized(x, "name")]));
+    const subName = Object.fromEntries(subs.map((x) => [x.id, pickLocalized(x, "name")]));
+    const bySup = Object.entries(agg.bySupplier).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const bySub = Object.entries(agg.bySubCategory).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const orderCount = orders.length;
+    const netMax = Math.max(1, ...withNet.map((d) => Math.abs(d.net)));
+    out.push(card(t("deep_profit"), t("deep_profit_hint"),
+      `<div style="display:flex; flex-wrap:wrap; gap:18px; margin-bottom:20px;">
+        ${stat(t("deep_avg_sales"), `${cur()} ${money(agg.salesTotal / dayCount)}`, t("deep_per_day"))}
+        ${stat(t("deep_avg_expenses"), `${cur()} ${money(agg.expensesTotal / dayCount)}`, t("deep_per_day"))}
+        ${stat(t("deep_avg_net"), `${net >= 0 ? "+" : ""}${money(net / dayCount)}`, t("deep_per_day"))}
+        ${stat(t("deep_expense_ratio"), agg.salesTotal ? `${(agg.expensesTotal / agg.salesTotal * 100).toFixed(0)}%` : "—", t("deep_of_sales"))}
+        ${stat(t("deep_avg_order"), `${cur()} ${money(orderCount ? totalSales / orderCount : 0)}`, `${orderCount} ${t("deep_orders")}`)}
+        ${bestD ? stat(t("deep_best_day_net"), `+${money(bestD.net)}`, bestD.id) : ""}
+        ${worstD && worstD.net < 0 ? stat(t("deep_worst_day"), money(worstD.net), worstD.id) : ""}
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:26px;">
+        <div style="flex:1 1 280px;"><div style="font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:10px;">${t("deep_by_supplier")}</div><div style="display:flex; flex-direction:column; gap:11px;">${bySup.map(([id, v]) => hbar(escapeHtml(supName[id] || id), `${cur()} ${money(v)}`, v / bySup[0][1] * 100, "var(--danger)")).join("") || "—"}</div></div>
+        <div style="flex:1 1 280px;"><div style="font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:10px;">${t("deep_by_subcat")}</div><div style="display:flex; flex-direction:column; gap:11px;">${bySub.map(([id, v]) => hbar(escapeHtml(subName[id] || id), `${cur()} ${money(v)}`, v / bySub[0][1] * 100, "var(--accent)")).join("") || "—"}</div></div>
+        <div style="flex:1 1 280px;"><div style="font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:10px;">${t("deep_net_by_day")}</div><div style="display:flex; flex-direction:column; gap:6px; max-height:230px; overflow:auto;">${withNet.slice().sort((a, b) => b.id.localeCompare(a.id)).slice(0, 14).map((d) => hbar(d.id.slice(5), `${d.net >= 0 ? "+" : ""}${money(d.net)}`, Math.abs(d.net) / netMax * 100, d.net >= 0 ? "var(--primary)" : "var(--danger)")).join("") || "—"}</div></div>
+      </div>`));
+
+    // ----- D. customers & debits -----
+    const ful = { delivery: { n: 0, v: 0 }, pickup: { n: 0, v: 0 } };
+    const cust = {};
+    orders.forEach((o) => {
+      const f = o.fulfillment === "delivery" ? "delivery" : "pickup", amt = orderTotal(o);
+      ful[f].n += 1; ful[f].v += amt;
+      const key = customerKeyFor(o);
+      if (key) {
+        const c = cust[key] || (cust[key] = { name: o.customerName || o.customerPhone || "—", phone: o.customerPhone || "", n: 0, v: 0 });
+        c.n += 1; c.v += amt; if (o.customerName) c.name = o.customerName;
+      }
+    });
+    const custList = Object.values(cust).sort((a, b) => b.v - a.v);
+    const repeat = custList.filter((c) => c.n >= 2).length;
+    const named = orders.filter((o) => customerKeyFor(o)).length;
+    const unpaidOrders = orders.filter((o) => o.paid === false);
+    const openDebits = debits.filter((d) => d.status !== "paid");
+    const rem = (d) => Math.max(0, (Number(d.amount) || 0) - (Number(d.paidAmount) || 0));
+    const weOwe = openDebits.filter((d) => d.direction === "owe"), owedUs = openDebits.filter((d) => d.direction === "owed");
+    const sumRem = (a) => a.reduce((s, d) => s + rem(d), 0);
+    const overdue = openDebits.filter((d) => d.dueDate && d.dueDate < todayId());
+    const byParty = {};
+    weOwe.forEach((d) => { byParty[d.party || "—"] = (byParty[d.party || "—"] || 0) + rem(d); });
+    const parties = Object.entries(byParty).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const delPct = orderCount ? ful.delivery.n / orderCount * 100 : 0;
+    out.push(`<div style="display:flex; flex-wrap:wrap; gap:20px;">
+      <div style="flex:1 1 380px;">${card(t("deep_customers"), t("deep_customers_hint"),
+        `<div style="display:flex; flex-wrap:wrap; gap:18px; margin-bottom:18px;">
+          ${stat(t("deep_unique_customers"), custList.length, `${named}/${orderCount} ${t("deep_orders_with_contact")}`)}
+          ${stat(t("deep_repeat"), custList.length ? `${(repeat / custList.length * 100).toFixed(0)}%` : "—", `${repeat} ${t("deep_returning")}`)}
+          ${stat(t("deep_unpaid_orders"), unpaidOrders.length, `${cur()} ${money(unpaidOrders.reduce((s, o) => s + orderTotal(o), 0))}`)}
+        </div>
+        <div style="font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:8px;">${t("deep_fulfillment")}</div>
+        <div style="display:flex; height:14px; border-radius:7px; overflow:hidden; margin-bottom:8px; background:#E3E8E0;"><div style="width:${delPct.toFixed(1)}%; background:var(--cliq);"></div><div style="flex:1; background:var(--primary);"></div></div>
+        <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:18px;"><span>${t("fulfillment_delivery")}: <span class="mono">${ful.delivery.n}</span> · ${cur()} ${money(ful.delivery.v)}</span><span>${t("fulfillment_pickup")}: <span class="mono">${ful.pickup.n}</span> · ${cur()} ${money(ful.pickup.v)}</span></div>
+        <div style="font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:10px;">${t("deep_top_customers")}</div>
+        <div style="display:flex; flex-direction:column; gap:11px;">${custList.slice(0, 6).map((c) => hbar(`${escapeHtml(c.name)} <span style="color:var(--muted);">× ${c.n}</span>`, `${cur()} ${money(c.v)}`, c.v / custList[0].v * 100, "var(--cliq)")).join("") || `<div style="color:var(--muted); font-size:13px;">${t("deep_no_customer_data")}</div>`}</div>`, "height:100%;")}</div>
+      <div style="flex:1 1 300px;">${card(t("deep_debits"), t("deep_debits_hint"),
+        `<div style="display:flex; flex-wrap:wrap; gap:18px; margin-bottom:18px;">
+          ${stat(t("debits_kpi_we_owe"), `${cur()} ${money(sumRem(weOwe))}`, `${weOwe.length} ${t("debits_items")}`)}
+          ${stat(t("debits_kpi_owed"), `${cur()} ${money(sumRem(owedUs))}`, `${owedUs.length} ${t("debits_items")}`)}
+          ${stat(t("debits_kpi_overdue"), overdue.length, overdue.length ? `${cur()} ${money(sumRem(overdue))}` : "")}
+        </div>
+        <div style="font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:10px;">${t("deep_top_owed_parties")}</div>
+        <div style="display:flex; flex-direction:column; gap:11px;">${parties.map(([n, v]) => hbar(escapeHtml(n), `${cur()} ${money(v)}`, v / parties[0][1] * 100, "var(--danger)")).join("") || `<div style="color:var(--muted); font-size:13px;">—</div>`}</div>
+        <a href="debits.html" class="btn-link" style="display:inline-block; margin-top:14px;">${t("deep_open_debits")}</a>`, "height:100%;")}</div>
+    </div>`);
+
+    document.getElementById("deep").innerHTML = out.join("");
+    document.getElementById("deep-loading").style.display = "none";
   }
 
   document.getElementById("tabs").addEventListener("click", (e) => {

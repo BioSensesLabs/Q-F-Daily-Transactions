@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debits — Qidra wu Fakhara</title>
+<link rel="icon" href="assets/favicon.ico">
+<link rel="stylesheet" href="css/styles.css?v=20261230a">
+</head>
+<body>
+<div class="app-shell">
+
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo"><img src="assets/logo.jpg" alt=""></div>
+      <div class="sidebar-brand-name" data-i18n="appName">Qidra wu Fakhara</div>
+    </div>
+    <nav>
+      <a href="calendar.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span data-i18n="nav_calendar">Calendar</span></a>
+      <a href="day.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/></svg><span data-i18n="nav_today">Today</span></a>
+      <a href="bookings.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 15l2.5 2.5L16 13"/></svg><span data-i18n="nav_bookings">Future orders</span></a>
+      <a href="kitchen.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16"/><path d="M6 9v6a6 6 0 0 0 12 0V9"/><path d="M2 9h2"/><path d="M20 9h2"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg><span data-i18n="nav_kitchen">Kitchen</span></a>
+      <a href="inventory.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-5 9 5v12"/><path d="M3 21h18"/><path d="M9 21v-7h6v7"/></svg><span data-i18n="nav_inventory">Inventory</span></a>
+      <a href="customers.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i18n="nav_customers">Customers</span></a>
+      <a href="debits.html" class="active"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><line x1="9" y1="7" x2="16" y2="7"/><line x1="9" y1="11" x2="14" y2="11"/></svg><span data-i18n="nav_debits">Debits</span></a>
+      <a href="reports.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="20" x2="5" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="19" y1="20" x2="19" y2="14"/><line x1="3" y1="20" x2="21" y2="20"/></svg><span data-i18n="nav_reports">Reports</span></a>
+      <div class="sidebar-divider" data-admin-only></div>
+      <div class="sidebar-section-label" data-admin-only data-i18n="nav_admin">Admin</div>
+      <a href="admin-users.html" data-admin-only><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i18n="nav_users">Users</span></a>
+      <a href="admin-settings.html" data-admin-only><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09c0 .68.39 1.29 1 1.51.6.22 1.3.1 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06c-.43.52-.55 1.22-.33 1.82.22.61.83 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.68 0-1.29.39-1.51 1Z"/></svg><span data-i18n="nav_settings">Settings</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <button type="button" class="lang-toggle" data-lang-toggle>AR</button>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div class="avatar" data-user-initials>··</div>
+        <div>
+          <div style="font-size:13px; font-weight:500;" data-user-name>…</div>
+          <div style="font-size:11px; color:rgba(242,244,239,0.5);" data-user-role data-i18n="role_cashier">Cashier</div>
+        </div>
+      </div>
+      <a href="#" data-signout style="font-size:12.5px; color:rgba(242,244,239,0.55);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span data-i18n="nav_signout">Sign out</span></a>
+    </div>
+  </div>
+
+  <div class="main">
+    <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:flex-end; justify-content:space-between; margin-bottom:22px;">
+      <div>
+        <div class="page-title" style="margin-bottom:2px;" data-i18n="debits_title">Debits</div>
+        <div class="page-subtitle" style="margin-bottom:0;" data-i18n="debits_subtitle">Money we owe and money owed to us, with payments tracked until settled.</div>
+      </div>
+      <button class="btn btn-primary" id="add-debit-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n="debits_add">Add debit</span></button>
+    </div>
+
+    <div id="debit-kpis" style="display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:14px; margin-bottom:18px;"></div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:16px;">
+      <div class="tabs" id="dir-tabs" style="margin-bottom:0;">
+        <button data-dir="all" class="active" data-i18n="debits_all">All</button>
+        <button data-dir="owe" data-i18n="debits_we_owe">We owe</button>
+        <button data-dir="owed" data-i18n="debits_owed_to_us">Owed to us</button>
+      </div>
+      <div class="tabs" id="status-tabs" style="margin-bottom:0;">
+        <button data-st="open" class="active" data-i18n="debits_open">Open</button>
+        <button data-st="pending" data-i18n="debits_pending">Pending</button>
+        <button data-st="partial" data-i18n="debits_partial">Partial</button>
+        <button data-st="paid" data-i18n="debits_paid">Paid</button>
+        <button data-st="all" data-i18n="debits_all">All</button>
+      </div>
+      <input type="search" id="debit-search" data-i18n-ph="debits_search" placeholder="Search party or notes…" style="flex:1; min-width:200px; max-width:320px;">
+    </div>
+
+    <div id="loading" class="spinner-row" data-i18n="common_loading">Loading…</div>
+    <div id="debit-list" class="entry-list" style="display:none;"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="debit-modal" style="display:none;">
+  <div class="modal" style="max-width:520px;">
+    <h3 id="debit-modal-title" data-i18n="debits_add">Add debit</h3>
+    <div class="field">
+      <label class="field-label" data-i18n="debits_direction">Type</label>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="ff-seg-btn" id="dir-owe-btn" data-dir="owe"><span data-i18n="debits_we_owe">We owe</span></button>
+        <button type="button" class="ff-seg-btn" id="dir-owed-btn" data-dir="owed"><span data-i18n="debits_owed_to_us">Owed to us</span></button>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <div class="field" style="flex:1.3;"><label class="field-label" data-i18n="debits_party">Who (name)</label><input type="text" id="d-party" list="party-list" autocomplete="off"><datalist id="party-list"></datalist></div>
+      <div class="field" style="flex:1;"><label class="field-label" data-i18n="order_phone">Mobile number</label><input type="tel" id="d-phone" placeholder="07XXXXXXXX"></div>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <div class="field" style="flex:1;"><label class="field-label" data-i18n="col_category">Category</label><select id="d-category"></select></div>
+      <div class="field" style="flex:1;"><label class="field-label" data-i18n="col_subcategory">Sub-category</label><select id="d-subcategory"></select></div>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <div class="field" style="flex:1;"><label class="field-label" data-i18n="col_qty">Qty</label><input type="number" step="0.001" min="0" id="d-qty"></div>
+      <div class="field" style="flex:1;"><label class="field-label" data-i18n="col_amount">Amount</label><input type="number" step="0.001" min="0" id="d-amount"></div>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <div class="field" style="flex:1;"><label class="field-label" data-i18n="debits_date">Date</label><input type="date" id="d-date"></div>
+      <div class="field" style="flex:1;"><label class="field-label" data-i18n="debits_due">Due date (optional)</label><input type="date" id="d-due"></div>
+    </div>
+    <div class="field" id="d-paid-field">
+      <label class="field-label" data-i18n="debits_paid_now">Already paid (optional)</label>
+      <input type="number" step="0.001" min="0" id="d-paid">
+    </div>
+    <div id="d-status-hint" style="margin:-4px 0 12px; font-size:12px; color:var(--muted);"></div>
+    <div class="field"><label class="field-label" data-i18n="order_description">Description (optional)</label><input type="text" id="d-desc"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" data-close-modal data-i18n="common_cancel">Cancel</button>
+      <button class="btn btn-primary" id="save-debit-btn" data-i18n="common_save">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="pay-modal" style="display:none;">
+  <div class="modal" style="max-width:400px;">
+    <h3 data-i18n="debits_record_payment">Record payment</h3>
+    <p class="modal-sub" id="pay-sub"></p>
+    <div class="field"><label class="field-label" data-i18n="col_amount">Amount</label><input type="number" step="0.001" min="0" id="p-amount"></div>
+    <div class="field"><label class="field-label" data-i18n="debits_date">Date</label><input type="date" id="p-date"></div>
+    <div class="field"><label class="field-label" data-i18n="debits_note">Note (optional)</label><input type="text" id="p-note"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" data-close-modal data-i18n="common_cancel">Cancel</button>
+      <button class="btn btn-primary" id="save-pay-btn" data-i18n="common_save">Save</button>
+    </div>
+  </div>
+</div>
+<script type="module">
+  import { initI18n, getLocale, t, pickLocalized } from "./js/i18n.js?v=20261230a";
+  import { requireAuth } from "./js/auth-guard.js?v=20261230a";
+  import {
+    todayId, getGeneralConfig, Categories, SubCategories, Suppliers, listCustomers, normalizePhone,
+    listDebits, addDebit, updateDebit, removeDebit, addDebitPayment, removeDebitPayment, debitStatus
+  } from "./js/db.js?v=20261230a";
+  import { formatMoney, showToast, confirmDialog, escapeHtml } from "./js/ui.js?v=20261230a";
+  import { icon } from "./js/icons.js?v=20261230a";
+
+  initI18n();
+  let currency = "JD", isAdmin = false, uid = null;
+  let debits = [], categories = [], subCategories = [];
+  let dirFilter = "all", stFilter = "open", editingId = null, formDir = "owe", payingId = null;
+  const expanded = new Set();
+
+  const money = (n) => formatMoney(n);
+  const remaining = (d) => Math.max(0, (Number(d.amount) || 0) - (Number(d.paidAmount) || 0));
+  const isOverdue = (d) => d.dueDate && d.status !== "paid" && d.dueDate < todayId();
+
+  function dateLabel(id) {
+    if (!id) return "—";
+    const [y, m, dd] = id.split("-").map(Number);
+    return new Date(y, m - 1, dd).toLocaleDateString(getLocale() === "ar" ? "ar-JO" : "en-US", { month: "short", day: "numeric", year: "numeric" });
+  }
+
+  function renderKpis() {
+    const open = debits.filter((d) => d.status !== "paid");
+    const sum = (dir) => open.filter((d) => d.direction === dir).reduce((s, d) => s + remaining(d), 0);
+    const overdue = open.filter(isOverdue);
+    const card = (label, value, sub, color) => `<div class="card" style="padding:16px 18px;"><div style="font-size:11.5px; color:var(--ink-soft); margin-bottom:6px;">${label}</div><div class="mono" style="font-size:20px; font-weight:600; ${color ? "color:" + color + ";" : ""}">${value}</div>${sub ? `<div style="font-size:11.5px; color:var(--muted); margin-top:4px;">${sub}</div>` : ""}</div>`;
+    document.getElementById("debit-kpis").innerHTML =
+      card(t("debits_kpi_we_owe"), `${currency} ${money(sum("owe"))}`, `${open.filter((d) => d.direction === "owe").length} ${t("debits_items")}`, "var(--danger)") +
+      card(t("debits_kpi_owed"), `${currency} ${money(sum("owed"))}`, `${open.filter((d) => d.direction === "owed").length} ${t("debits_items")}`, "var(--primary)") +
+      card(t("debits_kpi_net"), `${sum("owed") - sum("owe") >= 0 ? "+" : ""}${money(sum("owed") - sum("owe"))}`, t("debits_kpi_net_hint")) +
+      card(t("debits_kpi_overdue"), overdue.length, overdue.length ? `${currency} ${money(overdue.reduce((s, d) => s + remaining(d), 0))}` : "", overdue.length ? "var(--danger)" : "");
+  }
+
+  function stPill(d) {
+    const cls = d.status === "paid" ? "ok" : (d.status === "partial" ? "low" : "out");
+    return `<span class="status-pill ${cls}">${t("debits_" + d.status)}</span>`;
+  }
+
+  function render() {
+    renderKpis();
+    const q = document.getElementById("debit-search").value.trim().toLowerCase();
+    let rows = debits.filter((d) =>
+      (dirFilter === "all" || d.direction === dirFilter) &&
+      (stFilter === "all" || (stFilter === "open" ? d.status !== "paid" : d.status === stFilter)) &&
+      (!q || (d.party || "").toLowerCase().includes(q) || (d.description || "").toLowerCase().includes(q) || (d.categoryName || "").toLowerCase().includes(q)));
+    rows.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    document.getElementById("debit-list").innerHTML = rows.map((d) => {
+      const rem = remaining(d), pct = d.amount ? Math.min(100, (d.paidAmount / d.amount) * 100) : 0;
+      const payments = Object.entries(d.payments || {}).map(([id, p]) => ({ id, ...p })).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      const meta = [];
+      meta.push(`<span class="entry-meta-chip" style="${d.direction === "owe" ? "color:var(--danger);" : "color:var(--primary-dark);"}">${icon("exchange", { size: 12 })}<span>${t(d.direction === "owe" ? "debits_we_owe" : "debits_owed_to_us")}</span></span>`);
+      if (d.categoryName) meta.push(`<span class="entry-meta-chip">${icon("tag", { size: 12 })}<span>${escapeHtml(d.categoryName)}${d.subCategoryName ? " › " + escapeHtml(d.subCategoryName) : ""}</span></span>`);
+      if (d.quantity != null) meta.push(`<span class="entry-meta-chip">${t("col_qty")}: ${d.quantity}</span>`);
+      meta.push(`<span class="entry-meta-chip">${icon("calendar", { size: 12 })}<span>${dateLabel(d.date)}</span></span>`);
+      if (d.dueDate) meta.push(`<span class="entry-meta-chip" style="${isOverdue(d) ? "color:var(--danger); border-color:var(--danger);" : ""}">${icon("clock", { size: 12 })}<span>${t("debits_due_short")} ${dateLabel(d.dueDate)}</span></span>`);
+      if (d.partyPhone) meta.push(`<a class="entry-meta-chip" href="tel:${escapeHtml(d.partyPhone)}">${icon("phone", { size: 12 })}<span dir="ltr">${escapeHtml(d.partyPhone)}</span></a>`);
+      return `<div class="entry-card debit-card${expanded.has(d.id) ? " open" : ""}" data-id="${d.id}" style="display:block; padding:0;">
+        <div class="cust-head" data-toggle="${d.id}">
+          <div style="flex:1; min-width:220px;">
+            <div style="font-weight:600; font-size:14px;">${escapeHtml(d.party || "—")}${d.description ? ` <span style="font-weight:500; color:var(--muted);">— ${escapeHtml(d.description)}</span>` : ""}</div>
+            <div class="entry-card-meta" style="margin-top:7px;">${meta.join("")}</div>
+          </div>
+          <div style="min-width:170px;">
+            <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--ink-soft); margin-bottom:5px;"><span>${t("debits_paid")} <span class="mono">${money(d.paidAmount)}</span></span><span class="mono" style="font-weight:700; color:var(--ink);">${money(d.amount)}</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(0)}%; background:${d.status === "paid" ? "var(--primary)" : "var(--accent)"};"></div></div>
+            <div style="font-size:11.5px; color:var(--muted); margin-top:4px;">${t("debits_remaining")}: <span class="mono">${money(rem)}</span></div>
+          </div>
+          <div class="entry-card-side">
+            ${stPill(d)}
+            <span class="row-actions">
+              ${d.status !== "paid" ? `<button class="icon-btn edit" data-pay="${d.id}" title="${t("debits_record_payment")}" aria-label="${t("debits_record_payment")}">${icon("banknote", { size: 16 })}</button>` : ""}
+              <button class="icon-btn edit" data-edit="${d.id}" title="${t("common_edit")}" aria-label="${t("common_edit")}">${icon("edit", { size: 16 })}</button>
+              ${isAdmin ? `<button class="icon-btn danger" data-del="${d.id}" title="${t("common_remove")}" aria-label="${t("common_remove")}">${icon("trash", { size: 16 })}</button>` : ""}
+            </span>
+            <span class="cust-chevron">${icon("chevronDown", { size: 18 })}</span>
+          </div>
+        </div>
+        <div class="cust-body"><div class="cust-body-inner">
+          <div style="font-size:12px; font-weight:700; color:var(--ink-soft); margin-bottom:8px;">${t("debits_payments")}</div>
+          <div style="display:flex; flex-direction:column; gap:6px;">${payments.map((p) => `
+            <div class="cust-order" style="cursor:default;">
+              <div><span class="mono" style="font-weight:700;">${currency} ${money(p.amount)}</span> <span style="font-size:11.5px; color:var(--muted); margin-inline-start:8px;">${dateLabel(p.date)}${p.note ? " · " + escapeHtml(p.note) : ""}</span></div>
+              ${isAdmin ? `<button class="icon-btn danger" data-delpay="${d.id}|${p.id}|${p.amount}" aria-label="${t("common_remove")}">${icon("trash", { size: 14 })}</button>` : ""}
+            </div>`).join("") || `<div style="font-size:12.5px; color:var(--muted);">${t("debits_no_payments")}</div>`}</div>
+        </div></div>
+      </div>`;
+    }).join("") || `<div class="card" style="padding:34px 20px;"><div class="empty-state">${icon("ledger")}<span>${t("debits_empty")}</span></div></div>`;
+  }
+
+  // ---------- add / edit ----------
+  function setDir(val) {
+    formDir = val;
+    document.getElementById("dir-owe-btn").classList.toggle("active", val === "owe");
+    document.getElementById("dir-owed-btn").classList.toggle("active", val === "owed");
+  }
+  document.getElementById("dir-owe-btn").addEventListener("click", () => setDir("owe"));
+  document.getElementById("dir-owed-btn").addEventListener("click", () => setDir("owed"));
+
+  function fillSubs(catId, selected) {
+    const sel = document.getElementById("d-subcategory");
+    const rows = subCategories.filter((s) => s.categoryId === catId);
+    sel.innerHTML = `<option value="">${t("common_none")}</option>` + rows.map((s) => `<option value="${s.id}">${escapeHtml(pickLocalized(s, "name"))}</option>`).join("");
+    if (selected) sel.value = selected;
+  }
+  document.getElementById("d-category").addEventListener("change", (e) => fillSubs(e.target.value));
+
+  function updateHint() {
+    const amount = Number(document.getElementById("d-amount").value) || 0;
+    const paid = Number(document.getElementById("d-paid").value) || 0;
+    const st = debitStatus({ amount, paidAmount: paid });
+    document.getElementById("d-status-hint").textContent = editingId ? "" : `${t("debits_status")}: ${t("debits_" + st)}`;
+  }
+  ["d-amount", "d-paid"].forEach((id) => document.getElementById(id).addEventListener("input", updateHint));
+
+  function openDebitModal(d) {
+    editingId = d ? d.id : null;
+    document.getElementById("debit-modal-title").textContent = t(d ? "debits_edit" : "debits_add");
+    setDir(d ? d.direction : "owe");
+    document.getElementById("d-party").value = d ? d.party : "";
+    document.getElementById("d-phone").value = d ? (d.partyPhone || "") : "";
+    document.getElementById("d-category").innerHTML = `<option value="">${t("common_none")}</option>` + categories.map((c) => `<option value="${c.id}">${escapeHtml(pickLocalized(c, "name"))}</option>`).join("");
+    document.getElementById("d-category").value = d && d.categoryId ? d.categoryId : "";
+    fillSubs(d ? d.categoryId : "", d ? d.subCategoryId : "");
+    document.getElementById("d-qty").value = d && d.quantity != null ? d.quantity : "";
+    document.getElementById("d-amount").value = d ? d.amount : "";
+    document.getElementById("d-date").value = d ? d.date : todayId();
+    document.getElementById("d-due").value = d && d.dueDate ? d.dueDate : "";
+    document.getElementById("d-paid").value = "";
+    document.getElementById("d-paid-field").style.display = d ? "none" : "block";
+    document.getElementById("d-desc").value = d ? (d.description || "") : "";
+    updateHint();
+    document.getElementById("debit-modal").style.display = "flex";
+  }
+  document.getElementById("add-debit-btn").addEventListener("click", () => openDebitModal(null));
+
+  document.getElementById("save-debit-btn").addEventListener("click", async () => {
+    const party = document.getElementById("d-party").value.trim();
+    const amount = Number(document.getElementById("d-amount").value) || 0;
+    if (!party || amount <= 0) { showToast(t("debits_need_party_amount"), "warning"); return; }
+    const catSel = document.getElementById("d-category"), subSel = document.getElementById("d-subcategory");
+    const payload = {
+      direction: formDir, party, partyPhone: normalizePhone(document.getElementById("d-phone").value),
+      categoryId: catSel.value || null, categoryName: catSel.value ? catSel.options[catSel.selectedIndex].textContent : "",
+      subCategoryId: subSel.value || null, subCategoryName: subSel.value ? subSel.options[subSel.selectedIndex].textContent : "",
+      quantity: document.getElementById("d-qty").value, amount,
+      date: document.getElementById("d-date").value || todayId(), dueDate: document.getElementById("d-due").value || null,
+      description: document.getElementById("d-desc").value.trim(), createdBy: uid
+    };
+    try {
+      if (editingId) await updateDebit(editingId, payload);
+      else await addDebit({ ...payload, paidAmount: Math.min(amount, Number(document.getElementById("d-paid").value) || 0) });
+    } catch (err) { console.error(err); showToast(t("common_error"), "danger"); return; }
+    document.getElementById("debit-modal").style.display = "none";
+    showToast(t("common_save"));
+    await load();
+  });
+
+  // ---------- payments ----------
+  function openPayModal(d) {
+    payingId = d.id;
+    document.getElementById("pay-sub").textContent = `${d.party} · ${t("debits_remaining")} ${currency} ${money(remaining(d))}`;
+    document.getElementById("p-amount").value = remaining(d).toFixed(3);
+    document.getElementById("p-date").value = todayId();
+    document.getElementById("p-note").value = "";
+    document.getElementById("pay-modal").style.display = "flex";
+  }
+  document.getElementById("save-pay-btn").addEventListener("click", async () => {
+    const amount = Number(document.getElementById("p-amount").value) || 0;
+    if (amount <= 0) { showToast(t("debits_need_party_amount"), "warning"); return; }
+    try {
+      await addDebitPayment(payingId, { amount, date: document.getElementById("p-date").value, note: document.getElementById("p-note").value.trim(), by: uid });
+    } catch (err) { console.error(err); showToast(t("common_error"), "danger"); return; }
+    document.getElementById("pay-modal").style.display = "none";
+    showToast(t("common_save"));
+    await load();
+  });
+
+  document.querySelectorAll("[data-close-modal]").forEach((b) => b.addEventListener("click", (e) => { e.target.closest(".modal-overlay").style.display = "none"; }));
+
+  document.getElementById("debit-list").addEventListener("click", async (e) => {
+    const pay = e.target.closest("[data-pay]"), edit = e.target.closest("[data-edit]"), del = e.target.closest("[data-del]");
+    const delpay = e.target.closest("[data-delpay]"), tog = e.target.closest("[data-toggle]");
+    if (e.target.closest("a")) return;
+    if (pay) openPayModal(debits.find((d) => d.id === pay.dataset.pay));
+    else if (edit) openDebitModal(debits.find((d) => d.id === edit.dataset.edit));
+    else if (del) {
+      if (await confirmDialog(t("common_remove") + "?", { danger: true, okLabel: t("common_remove") })) { await removeDebit(del.dataset.del); await load(); }
+    } else if (delpay) {
+      const [id, pid, amt] = delpay.dataset.delpay.split("|");
+      if (await confirmDialog(t("common_remove") + "?", { danger: true, okLabel: t("common_remove") })) { await removeDebitPayment(id, pid, Number(amt)); await load(); }
+    } else if (tog) {
+      const k = tog.dataset.toggle;
+      expanded.has(k) ? expanded.delete(k) : expanded.add(k);
+      tog.closest(".debit-card").classList.toggle("open", expanded.has(k));
+    }
+  });
+
+  document.getElementById("dir-tabs").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-dir]"); if (!b) return;
+    dirFilter = b.dataset.dir;
+    document.querySelectorAll("#dir-tabs button").forEach((x) => x.classList.toggle("active", x === b));
+    render();
+  });
+  document.getElementById("status-tabs").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-st]"); if (!b) return;
+    stFilter = b.dataset.st;
+    document.querySelectorAll("#status-tabs button").forEach((x) => x.classList.toggle("active", x === b));
+    render();
+  });
+  document.getElementById("debit-search").addEventListener("input", render);
+  document.addEventListener("localechange", render);
+
+  async function load() {
+    debits = await listDebits();
+    document.getElementById("loading").style.display = "none";
+    document.getElementById("debit-list").style.display = "flex";
+    render();
+  }
+
+  requireAuth({ role: "any" }).then(async ({ user, profile }) => {
+    uid = user.uid;
+    isAdmin = profile.role === "admin";
+    const g = await getGeneralConfig();
+    currency = g.currencySymbol || "JD";
+    categories = await Categories.list(false);
+    subCategories = await SubCategories.list(false);
+    // names for the "who" suggestions: suppliers + customers
+    try {
+      const [sups, custs] = await Promise.all([Suppliers.list(false), listCustomers()]);
+      const names = new Set([...sups.map((s) => pickLocalized(s, "name")), ...custs.map((c) => c.name).filter(Boolean)]);
+      document.getElementById("party-list").innerHTML = [...names].map((n) => `<option value="${escapeHtml(n)}">`).join("");
+    } catch (_) { /* suggestions are optional */ }
+    await load();
+  });
+</script>
+</body>
+</html>

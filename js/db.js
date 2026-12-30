@@ -23,6 +23,12 @@
 //                                         supplierId, supplierName, quantity, description, amount,
 //                                         paymentMethodId, paymentMethodName, paid, invoiced, createdBy, createdAt }
 //
+//   customers/{key}                { name, phone, address, mapLink, notes, lastOrderDay }  key = "p"+local phone digits (or "n"+name when no phone)
+//   customerOrders/{key}/{dayId}_{orderId}   compact copy of each order a customer placed (for the expandable history)
+//   futureOrders/{targetDayId}/{id}          booked orders for a later day; NOT counted in totals until the cashier keeps them
+//   debits/{id}                    { direction:'owe'|'owed', categoryId/Name, subCategoryId/Name, party, partyPhone, quantity,
+//                                    amount, date, dueDate, paidAmount, description, payments:{pid:{amount,date,note}} }
+//
 // Orders/expenses are kept OUT of days/{id} (separate top-level trees) so
 // that pulling a range of days for reports never has to download every line
 // item — only the small per-day totals object.
@@ -238,8 +244,9 @@ function orderEffect(order) {
   const byItem = {};
   (order.items || []).forEach((l) => {
     const key = safeKey((l.itemId || l.itemName || "item") + (l.size ? "_" + l.size : ""));
-    const existing = byItem[key] || { name: l.itemName || "", amount: 0 };
+    const existing = byItem[key] || { name: l.itemName || "", amount: 0, qty: 0 };
     existing.amount += Number(l.amount) || 0;
+    existing.qty = (existing.qty || 0) + (Number(l.qty) || 0);
     existing.name = l.itemName || existing.name;
     byItem[key] = existing;
   });
@@ -291,6 +298,7 @@ function applyAmountMap(totals, mapKey, entries, sign) {
     if (typeof v === "object") {
       const existing = totals[mapKey][key] || { name: name || "", amount: 0 };
       existing.amount += sign * amount;
+      if (v.qty != null) existing.qty = (existing.qty || 0) + sign * v.qty;
       existing.name = name || existing.name;
       totals[mapKey][key] = existing;
     } else {
@@ -339,6 +347,9 @@ function normalizeOrder(order) {
     items,
     amount: items.reduce((sum, l) => sum + l.amount, 0),
     customerName: order.customerName || "",
+    customerPhone: normalizePhone(order.customerPhone),
+    deliveryAddress: order.deliveryAddress || "",
+    deliveryMapLink: order.deliveryMapLink || "",
     description: order.description || "",
     fulfillment: order.fulfillment || "pickup",
     deliveryTime: order.deliveryTime || null,
@@ -370,6 +381,7 @@ export async function addOrder(dayId, order) {
     return totals;
   });
 
+  await syncCustomerForOrder(dayId, orderRef.key, null, normalized);
   return orderRef.key;
 }
 
@@ -390,6 +402,7 @@ export async function updateOrder(dayId, orderId, patch) {
     applyOrderEffect(totals, newEffect, 1);
     return totals;
   });
+  await syncCustomerForOrder(dayId, orderId, old, updated);
 }
 
 export async function removeOrder(dayId, orderId) {
@@ -405,6 +418,220 @@ export async function removeOrder(dayId, orderId) {
     applyOrderEffect(totals, effect, -1);
     return totals;
   });
+  await syncCustomerForOrder(dayId, orderId, old, null);
+}
+
+// ---------- customers ----------
+// A customer is identified by phone number (so the same person is never
+// duplicated); orders with only a name fall back to a name-based key. The
+// customers/ record holds contact details; customerOrders/ holds a compact
+// copy of each of their orders so the Customers page can expand a customer
+// without scanning every day. All of this is best-effort: if it fails (e.g.
+// rules not yet published) the order itself still saves.
+
+// Canonical local Jordanian format: 07XXXXXXXX. Other numbers keep their digits.
+export function normalizePhone(raw) {
+  let d = String(raw || "").replace(/\D/g, "");
+  if (!d) return "";
+  if (d.startsWith("00")) d = d.slice(2);
+  if (d.startsWith("962")) d = "0" + d.slice(3);
+  else if (/^7\d{8}$/.test(d)) d = "0" + d;
+  return d;
+}
+
+export function customerKeyFor(order) {
+  const phone = normalizePhone(order.customerPhone);
+  if (phone) return "p" + phone;
+  const name = String(order.customerName || "").trim().toLowerCase();
+  return name ? "n" + safeKey(name) : null;
+}
+
+function orderIndexEntry(dayId, orderId, o) {
+  return {
+    dayId, orderId,
+    amount: (o.items || []).reduce((s, l) => s + (Number(l.amount) || 0), 0),
+    itemsText: (o.items || []).map((l) => `${l.qty}× ${l.itemName}`).join(", "),
+    fulfillment: o.fulfillment || "pickup",
+    deliveryAddress: o.deliveryAddress || "",
+    paid: o.paid !== false,
+    paymentMethodName: o.paymentMethodName || ""
+  };
+}
+
+// old/new are normalized-or-stored orders (null when absent).
+async function syncCustomerForOrder(dayId, orderId, oldOrder, newOrder) {
+  try {
+    const entryId = `${dayId}_${orderId}`;
+    const oldKey = oldOrder ? customerKeyFor(oldOrder) : null;
+    const newKey = newOrder ? customerKeyFor(newOrder) : null;
+    if (oldKey && oldKey !== newKey) await remove(ref(db, `customerOrders/${oldKey}/${entryId}`));
+    if (newKey) {
+      await set(ref(db, `customerOrders/${newKey}/${entryId}`), orderIndexEntry(dayId, orderId, newOrder));
+      const patch = { lastOrderDay: dayId, updatedAt: serverTimestamp() };
+      if (newOrder.customerName) patch.name = newOrder.customerName;
+      if (newOrder.customerPhone) patch.phone = normalizePhone(newOrder.customerPhone);
+      if (newOrder.deliveryAddress) patch.address = newOrder.deliveryAddress;
+      if (newOrder.deliveryMapLink) patch.mapLink = newOrder.deliveryMapLink;
+      const cRef = ref(db, `customers/${newKey}`);
+      const existing = await get(cRef);
+      if (!existing.exists()) patch.createdAt = serverTimestamp();
+      await update(cRef, patch);
+    }
+  } catch (err) {
+    console.warn("customer sync skipped:", err);
+  }
+}
+
+export async function listCustomers() {
+  const snap = await get(ref(db, "customers"));
+  return snapToArray(snap);
+}
+
+export async function updateCustomer(key, data) {
+  await update(ref(db, `customers/${key}`), { ...data, updatedAt: serverTimestamp() });
+}
+
+export async function removeCustomer(key) {
+  await remove(ref(db, `customers/${key}`));
+  await remove(ref(db, `customerOrders/${key}`));
+}
+
+// All customers' order indexes at once: { key: [entries] } (newest first).
+export async function listAllCustomerOrders() {
+  const snap = await get(ref(db, "customerOrders"));
+  const out = {};
+  snap.forEach((c) => {
+    const rows = [];
+    c.forEach((e) => { rows.push({ id: e.key, ...e.val() }); });
+    rows.sort((a, b) => (b.id || "").localeCompare(a.id || ""));
+    out[c.key] = rows;
+  });
+  return out;
+}
+
+// ---------- future orders (bookings) ----------
+// Booked for a later day. They live outside dayOrders/ and never touch the
+// day's totals; when that day is open the cashier keeps, edits or removes each
+// one, and "keep" turns it into a normal order via addOrder.
+
+export async function listFutureOrders(dayId) {
+  const snap = await get(ref(db, `futureOrders/${dayId}`));
+  return snapToArray(snap).sort((a, b) => (a.deliveryTime || "99:99").localeCompare(b.deliveryTime || "99:99"));
+}
+
+// Every booking from fromDayId onward: [{ dayId, ...order }]
+export async function listUpcomingBookings(fromDayId) {
+  const snap = await get(query(ref(db, "futureOrders"), orderByKey(), startAt(fromDayId)));
+  const rows = [];
+  snap.forEach((dayNode) => {
+    dayNode.forEach((o) => { rows.push({ id: o.key, dayId: dayNode.key, ...o.val() }); });
+  });
+  return rows;
+}
+
+export async function addFutureOrder(targetDayId, order) {
+  const normalized = normalizeOrder(order);
+  const bRef = push(ref(db, `futureOrders/${targetDayId}`));
+  await set(bRef, { ...normalized, createdBy: order.createdBy || null, createdAt: serverTimestamp() });
+  return bRef.key;
+}
+
+// Saves changes to a booking; moves it if the target day changed.
+export async function updateFutureOrder(oldDayId, id, newDayId, order) {
+  const normalized = normalizeOrder(order);
+  if (oldDayId === newDayId) {
+    await update(ref(db, `futureOrders/${oldDayId}/${id}`), { ...normalized, updatedAt: serverTimestamp() });
+    return id;
+  }
+  const snap = await get(ref(db, `futureOrders/${oldDayId}/${id}`));
+  const createdBy = snap.exists() ? snap.val().createdBy || null : null;
+  const nRef = push(ref(db, `futureOrders/${newDayId}`));
+  await set(nRef, { ...normalized, createdBy, createdAt: serverTimestamp() });
+  await remove(ref(db, `futureOrders/${oldDayId}/${id}`));
+  return nRef.key;
+}
+
+export async function removeFutureOrder(dayId, id) {
+  await remove(ref(db, `futureOrders/${dayId}/${id}`));
+}
+
+// Cashier "keep": becomes a real order on that (open) day, then the booking goes away.
+export async function confirmFutureOrder(dayId, id, orderOverride) {
+  let data = orderOverride;
+  if (!data) {
+    const snap = await get(ref(db, `futureOrders/${dayId}/${id}`));
+    if (!snap.exists()) return null;
+    data = snap.val();
+  }
+  const newId = await addOrder(dayId, data);
+  await remove(ref(db, `futureOrders/${dayId}/${id}`));
+  return newId;
+}
+
+// ---------- debits ----------
+// Money we owe ('owe') or money owed to us ('owed'). Status is derived from
+// how much has been paid so it can never disagree with the numbers.
+
+export function debitStatus(d) {
+  const amount = Number(d.amount) || 0;
+  const paid = Number(d.paidAmount) || 0;
+  if (paid <= 0) return "pending";
+  return paid >= amount ? "paid" : "partial";
+}
+
+function normalizeDebit(d) {
+  return {
+    direction: d.direction === "owed" ? "owed" : "owe",
+    categoryId: d.categoryId || null,
+    categoryName: d.categoryName || "",
+    subCategoryId: d.subCategoryId || null,
+    subCategoryName: d.subCategoryName || "",
+    party: d.party || "",
+    partyPhone: d.partyPhone || "",
+    quantity: d.quantity != null && d.quantity !== "" ? Number(d.quantity) : null,
+    amount: Number(d.amount) || 0,
+    date: d.date || todayId(),
+    dueDate: d.dueDate || null,
+    description: d.description || ""
+  };
+}
+
+export async function listDebits() {
+  const snap = await get(ref(db, "debits"));
+  return snapToArray(snap).map((d) => ({ ...d, paidAmount: Number(d.paidAmount) || 0, status: debitStatus(d) }));
+}
+
+export async function addDebit(d) {
+  const dRef = push(ref(db, "debits"));
+  const initialPaid = Number(d.paidAmount) || 0;
+  const record = { ...normalizeDebit(d), paidAmount: initialPaid, createdBy: d.createdBy || null, createdAt: serverTimestamp() };
+  if (initialPaid > 0) {
+    record.payments = { first: { amount: initialPaid, date: record.date, note: d.firstPaymentNote || "", by: d.createdBy || null } };
+  }
+  await set(dRef, record);
+  return dRef.key;
+}
+
+// Edits the details; payments are changed only through addDebitPayment / removeDebitPayment.
+export async function updateDebit(id, d) {
+  await update(ref(db, `debits/${id}`), { ...normalizeDebit(d), updatedAt: serverTimestamp() });
+}
+
+export async function removeDebit(id) {
+  await remove(ref(db, `debits/${id}`));
+}
+
+export async function addDebitPayment(id, { amount, date, note, by }) {
+  const amt = Number(amount) || 0;
+  if (amt <= 0) throw new Error("bad-amount");
+  const pRef = push(ref(db, `debits/${id}/payments`));
+  await set(pRef, { amount: amt, date: date || todayId(), note: note || "", by: by || null });
+  await runTransaction(ref(db, `debits/${id}/paidAmount`), (v) => (Number(v) || 0) + amt);
+}
+
+export async function removeDebitPayment(id, paymentId, amount) {
+  await remove(ref(db, `debits/${id}/payments/${paymentId}`));
+  await runTransaction(ref(db, `debits/${id}/paidAmount`), (v) => Math.max(0, (Number(v) || 0) - (Number(amount) || 0)));
 }
 
 // ---------- expenses ----------
@@ -500,6 +727,18 @@ export async function getDaysInRange(startId, endId) {
   return rows;
 }
 
+// Every order in a date range, flattened: [{ dayId, ...order }]. Used by the
+// report insights (hour/weekday patterns, customers, size mix) that the small
+// per-day totals can't answer.
+export async function getOrdersInRange(startId, endId) {
+  const snap = await get(query(ref(db, "dayOrders"), orderByKey(), startAt(startId), endAt(endId)));
+  const rows = [];
+  snap.forEach((dayNode) => {
+    dayNode.forEach((o) => { rows.push({ id: o.key, dayId: dayNode.key, ...o.val() }); });
+  });
+  return rows;
+}
+
 export function aggregateDays(days) {
   const agg = {
     salesTotal: 0, expensesTotal: 0, salesCash: 0, salesCliq: 0, salesUnpaid: 0, expensesUnpaid: 0,
@@ -523,8 +762,9 @@ export function aggregateDays(days) {
       agg.bySupplier[k] = (agg.bySupplier[k] || 0) + v;
     });
     Object.entries(t.byItem || {}).forEach(([k, v]) => {
-      const existing = agg.byItem[k] || { name: v.name, amount: 0 };
+      const existing = agg.byItem[k] || { name: v.name, amount: 0, qty: 0 };
       existing.amount += v.amount;
+      existing.qty += v.qty || 0;
       existing.name = v.name;
       agg.byItem[k] = existing;
     });
