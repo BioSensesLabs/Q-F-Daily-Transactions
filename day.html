@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Today — Qidra wu Fakhara</title>
 <link rel="icon" href="assets/favicon.ico">
-<link rel="stylesheet" href="css/styles.css?v=20261231b">
+<link rel="stylesheet" href="css/styles.css?v=20261231c">
 </head>
 <body>
 <div class="app-shell">
@@ -59,6 +59,15 @@
     </div>
 
     <!-- Day open -->
+    <div class="card" id="bookings-card" style="display:none; margin-bottom:20px; padding:18px 20px; border:1.5px solid var(--accent); background:var(--accent-wash);">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
+            <div style="font-weight:700; font-size:14.5px;"><span data-i18n="book_to_confirm">Booked orders to confirm</span> · <span id="bookings-count">0</span></div>
+          </div>
+          <div style="font-size:12.5px; color:var(--ink-soft); margin-bottom:12px;" data-i18n="book_to_confirm_hint">These were booked in advance. Keep each one to add it to today's orders, edit it first, or remove it.</div>
+          <div id="bookings-open-first" style="display:none; margin-bottom:12px; font-size:12.5px; font-weight:700; color:var(--accent-ink);"></div>
+          <div class="entry-list" id="bookings-rows"></div>
+        </div>
+
     <div id="day-content" style="display:none;">
 
       <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:flex-end; justify-content:space-between; margin-bottom:24px;">
@@ -104,13 +113,6 @@
 
       <div style="display:flex; flex-direction:column; gap:20px; margin-bottom:20px;">
 
-        <div class="card" id="bookings-card" style="display:none; padding:18px 20px; border:1.5px solid var(--accent); background:var(--accent-wash);">
-          <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
-            <div style="font-weight:700; font-size:14.5px;"><span data-i18n="book_to_confirm">Booked orders to confirm</span> · <span id="bookings-count">0</span></div>
-          </div>
-          <div style="font-size:12.5px; color:var(--ink-soft); margin-bottom:12px;" data-i18n="book_to_confirm_hint">These were booked in advance. Keep each one to add it to today's orders, edit it first, or remove it.</div>
-          <div class="entry-list" id="bookings-rows"></div>
-        </div>
 
         <div class="card" style="padding:18px 20px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -390,17 +392,17 @@
 </div>
 
 <script type="module">
-  import { initI18n, getLocale, pickLocalized, t } from "./js/i18n.js?v=20261231b";
-  import { icon } from "./js/icons.js?v=20261231b";
-  import { requireAuth } from "./js/auth-guard.js?v=20261231b";
-  import { auth } from "./js/firebase.js?v=20261231b";
+  import { initI18n, getLocale, pickLocalized, t } from "./js/i18n.js?v=20261231c";
+  import { icon } from "./js/icons.js?v=20261231c";
+  import { requireAuth } from "./js/auth-guard.js?v=20261231c";
+  import { auth } from "./js/firebase.js?v=20261231c";
   import {
     todayId, shiftDays, getGeneralConfig, getDay, openDay, PaymentMethods, PackagingMethods, Categories,
     SubCategories, Suppliers, ItemCategories, ItemSubCategories, listOrders, listExpenses, addOrder, updateOrder, removeOrder, voidOrder, refundOrder, orderKept, orderNet, refundedTotal, discountAmountFor,
     addExpense, updateExpense, removeExpense,
     listCustomers, normalizePhone, listFutureOrders, addFutureOrder, updateFutureOrder, removeFutureOrder, confirmFutureOrder
-  } from "./js/db.js?v=20261231b";
-  import { formatMoney, showToast, confirmDialog, escapeHtml, formatDateWithWeekday } from "./js/ui.js?v=20261231b";
+  } from "./js/db.js?v=20261231c";
+  import { formatMoney, showToast, confirmDialog, escapeHtml, formatDateWithWeekday } from "./js/ui.js?v=20261231c";
 
   initI18n();
 
@@ -713,6 +715,7 @@
     if (!dayDoc || dayDoc.status !== "open") {
       document.getElementById("day-content").style.display = "none";
       noDayBookingsNote();
+      renderBookings();
       document.getElementById("no-day-card").style.display = dayDoc && dayDoc.status === "closed" ? "none" : "block";
       if (dayDoc && dayDoc.status === "closed") {
         document.getElementById("no-day-card").innerHTML =
@@ -1335,6 +1338,11 @@
     const card = document.getElementById("bookings-card");
     card.style.display = bookingsCache.length ? "block" : "none";
     document.getElementById("bookings-count").textContent = bookingsCache.length;
+    const dayIsOpen = !!(dayDoc && dayDoc.status === "open");
+    const closedDay = !!(dayDoc && dayDoc.status === "closed");
+    const hint = document.getElementById("bookings-open-first");
+    hint.style.display = dayIsOpen ? "none" : "block";
+    hint.textContent = closedDay ? t("book_day_closed") : t("book_open_first");
     document.getElementById("bookings-rows").innerHTML = bookingsCache.map((o) => `
       <div class="entry-card" style="background:#fff;">
         <div class="entry-card-main">
@@ -1344,8 +1352,8 @@
         <div class="entry-card-side">
           <span class="mono entry-card-amount">${money(o.amount)}</span>
           <span class="row-actions">
-            <button class="btn btn-sm btn-primary" data-keep-booking="${o.id}">${icon("check", { size: 14 })}<span>${t("book_keep")}</span></button>
-            <button class="icon-btn edit" data-edit-booking="${o.id}" title="${t("common_edit")}" aria-label="${t("common_edit")}">${icon("edit", { size: 16 })}</button>
+            ${dayIsOpen ? `<button class="btn btn-sm btn-primary" data-keep-booking="${o.id}">${icon("check", { size: 14 })}<span>${t("book_keep")}</span></button>
+            <button class="icon-btn edit" data-edit-booking="${o.id}" title="${t("common_edit")}" aria-label="${t("common_edit")}">${icon("edit", { size: 16 })}</button>` : ""}
             <button class="icon-btn danger" data-remove-booking="${o.id}" title="${t("common_remove")}" aria-label="${t("common_remove")}">${icon("trash", { size: 16 })}</button>
           </span>
         </div>
@@ -1374,6 +1382,7 @@
     }
   });
 
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && dayDoc) renderBookings(); });
   document.addEventListener("localechange", () => { if (dayDoc) refreshDay(); });
 
   document.getElementById("prev-day-btn").addEventListener("click", () => {

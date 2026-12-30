@@ -46,7 +46,7 @@ import {
   db, ref, get, set, update, remove, push,
   query, orderByChild, orderByKey, startAt, endAt,
   serverTimestamp, runTransaction
-} from "./firebase.js?v=20261231b";
+} from "./firebase.js?v=20261231c";
 
 // ---------- dates ----------
 
