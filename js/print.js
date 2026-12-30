@@ -4,8 +4,8 @@
 // (Arabic text prints correctly because the page is rendered, not sent as raw ESC/POS).
 // Per-device options live in localStorage; the receipt header/footer is shared in config/receipt.
 
-import { getGeneralConfig, getReceiptConfig } from "./db.js?v=20261231f";
-import { formatDate, formatMoney } from "./ui.js?v=20261231f";
+import { getGeneralConfig, getReceiptConfig } from "./db.js?v=20261231g";
+import { formatDate, formatMoney } from "./ui.js?v=20261231g";
 
 const KEY = "qf_print_settings";
 const DEFAULTS = { width: 80, autoReceipt: false, autoKitchen: false, kitchenScreenAuto: false, copiesReceipt: 1, copiesKitchen: 1 };

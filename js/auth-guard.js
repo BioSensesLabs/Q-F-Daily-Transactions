@@ -1,9 +1,9 @@
 // Drop this import at the top of every protected page's script.
 // requireAuth() resolves once we know who's signed in (and their Firestore
 // profile/role), or redirects to the login page if nobody is.
-import { auth, onAuthStateChanged, signOut } from "./firebase.js?v=20261231f";
-import { getUser } from "./db.js?v=20261231f";
-import { t } from "./i18n.js?v=20261231f";
+import { auth, onAuthStateChanged, signOut } from "./firebase.js?v=20261231g";
+import { getUser } from "./db.js?v=20261231g";
+import { t } from "./i18n.js?v=20261231g";
 
 export function requireAuth({ role = "any" } = {}) {
   return new Promise((resolve) => {

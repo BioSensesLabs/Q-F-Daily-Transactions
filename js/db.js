@@ -46,7 +46,7 @@ import {
   db, ref, get, set, update, remove, push,
   query, orderByChild, orderByKey, startAt, endAt,
   serverTimestamp, runTransaction
-} from "./firebase.js?v=20261231f";
+} from "./firebase.js?v=20261231g";
 
 // ---------- dates ----------
 
@@ -516,10 +516,23 @@ function stockDelta(oldUsed, newUsed) {
 }
 
 // ---------- audit log of voids, refunds and discounts ----------
+// The number shown for an order: stored orderNo, or its position in the day for older orders.
+async function orderNoFor(dayId, orderId) {
+  const snap = await get(ref(db, `dayOrders/${dayId}`));
+  const rows = [];
+  snap.forEach((c) => { rows.push({ id: c.key, ...c.val() }); });
+  rows.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  let n = 0, found = null;
+  rows.forEach((o) => { if (!o.orderNo) o.orderNo = ++n; else n = Math.max(n, Number(o.orderNo) || n); if (o.id === orderId) found = o.orderNo; });
+  return found;
+}
+
 async function logOrderEvent(dayId, entry) {
   try {
+    let orderNo = entry.orderNo || null;
+    if (!orderNo && entry.orderId) { try { orderNo = await orderNoFor(dayId, entry.orderId); } catch (_) { /* optional */ } }
     const r = push(ref(db, `orderLog/${dayId}`));
-    await set(r, { ...entry, dayId, at: serverTimestamp() });
+    await set(r, { ...entry, ...(orderNo ? { orderNo } : {}), dayId, at: serverTimestamp() });
   } catch (err) {
     console.warn("order log skipped:", err);
   }
