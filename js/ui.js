@@ -3,6 +3,22 @@
 
 import { icon } from "./icons.js?v=20261231a";
 
+// All dates are shown as DD/MM/YYYY (Latin digits, no month names), in both
+// languages. Accepts a "YYYY-MM-DD" day id, a Date, or a timestamp.
+export function formatDate(v) {
+  if (!v) return "—";
+  if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v)) { const [y, m, d] = v.slice(0, 10).split("-"); return `${d}/${m}/${y}`; }
+  const dt = v && v.toDate ? v.toDate() : new Date(v);
+  if (isNaN(dt)) return "—";
+  return `${String(dt.getDate()).padStart(2, "0")}/${String(dt.getMonth() + 1).padStart(2, "0")}/${dt.getFullYear()}`;
+}
+// Weekday name (localized) followed by the DD/MM/YYYY date.
+export function formatDateWithWeekday(id, locale) {
+  const [y, m, d] = id.split("-").map(Number);
+  const wd = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(locale || "en-US", { weekday: "long", timeZone: "UTC" });
+  return `${wd} · ${formatDate(id)}`;
+}
+
 export function formatMoney(n) {
   const num = Number(n) || 0;
   return num.toLocaleString("en-US", { minimumFractionDigits: 3, maximumFractionDigits: 3 });

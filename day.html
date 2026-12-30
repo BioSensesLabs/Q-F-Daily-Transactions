@@ -359,7 +359,7 @@
     addExpense, updateExpense, removeExpense,
     listCustomers, normalizePhone, listFutureOrders, addFutureOrder, updateFutureOrder, removeFutureOrder, confirmFutureOrder
   } from "./js/db.js?v=20261231a";
-  import { formatMoney, showToast, confirmDialog, escapeHtml } from "./js/ui.js?v=20261231a";
+  import { formatMoney, showToast, confirmDialog, escapeHtml, formatDateWithWeekday } from "./js/ui.js?v=20261231a";
 
   initI18n();
 
@@ -374,9 +374,7 @@
   // which can shift a day when formatted in the browser's local timezone) so
   // the label always shows the actual selected day, not browser-"now".
   function formatDayId(id) {
-    const [y, m, d] = id.split("-").map(Number);
-    const local = new Date(y, m - 1, d);
-    return local.toLocaleDateString(getLocale() === "ar" ? "ar-JO" : "en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+    return formatDateWithWeekday(id, getLocale() === "ar" ? "ar-JO" : "en-US");
   }
 
   let currentUser = null;

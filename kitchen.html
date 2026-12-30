@@ -85,6 +85,7 @@
 <script type="module">
   import { initI18n, getLocale, t } from "./js/i18n.js?v=20261231a";
   import { requireAuth } from "./js/auth-guard.js?v=20261231a";
+  import { formatDateWithWeekday } from "./js/ui.js?v=20261231a";
   import { todayId, listOrders } from "./js/db.js?v=20261231a";
 
   initI18n();
@@ -92,9 +93,7 @@
   const dayId = todayId();
 
   function formatToday() {
-    const [y, m, d] = dayId.split("-").map(Number);
-    const local = new Date(y, m - 1, d);
-    return local.toLocaleDateString(getLocale() === "ar" ? "ar-JO" : "en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+    return formatDateWithWeekday(dayId, getLocale() === "ar" ? "ar-JO" : "en-US");
   }
 
   function tickClock() {

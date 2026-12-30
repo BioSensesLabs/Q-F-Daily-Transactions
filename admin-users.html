@@ -97,7 +97,7 @@
   import { requireAuth } from "./js/auth-guard.js?v=20261231a";
   import { auth, getSecondaryAuth, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail } from "./js/firebase.js?v=20261231a";
   import { listUsers, createUserDoc, updateUserDoc } from "./js/db.js?v=20261231a";
-  import { showToast } from "./js/ui.js?v=20261231a";
+  import { showToast, formatDate } from "./js/ui.js?v=20261231a";
   import { icon } from "./js/icons.js?v=20261231a";
 
   initI18n();
@@ -105,7 +105,7 @@
   function fmtDate(ts) {
     if (!ts) return "—";
     const d = ts.toDate ? ts.toDate() : new Date(ts);
-    return d.toLocaleDateString();
+    return formatDate(d);
   }
 
   function roleChip(role) {

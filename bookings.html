@@ -60,15 +60,14 @@
   import { initI18n, getLocale, t } from "./js/i18n.js?v=20261231a";
   import { requireAuth } from "./js/auth-guard.js?v=20261231a";
   import { todayId, shiftDays, getGeneralConfig, listUpcomingBookings, removeFutureOrder } from "./js/db.js?v=20261231a";
-  import { formatMoney, confirmDialog, escapeHtml } from "./js/ui.js?v=20261231a";
+  import { formatMoney, confirmDialog, escapeHtml, formatDateWithWeekday } from "./js/ui.js?v=20261231a";
   import { icon } from "./js/icons.js?v=20261231a";
 
   initI18n();
   let currency = "JD", rows = [];
 
   function dayLabel(id) {
-    const [y, m, d] = id.split("-").map(Number);
-    return new Date(y, m - 1, d).toLocaleDateString(getLocale() === "ar" ? "ar-JO" : "en-US", { weekday: "long", month: "long", day: "numeric" });
+    return formatDateWithWeekday(id, getLocale() === "ar" ? "ar-JO" : "en-US");
   }
   function chip(ic, text) { return `<span class="entry-meta-chip">${icon(ic, { size: 12 })}<span>${text}</span></span>`; }
   function itemsText(o) { return (o.items || []).map((l) => `${l.qty}× ${escapeHtml(l.itemName)}`).join(", ") || "—"; }

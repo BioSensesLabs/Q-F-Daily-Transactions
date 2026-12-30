@@ -133,7 +133,7 @@
     todayId, getGeneralConfig, Categories, SubCategories, Suppliers, listCustomers, normalizePhone,
     listDebits, addDebit, updateDebit, removeDebit, addDebitPayment, removeDebitPayment, debitStatus
   } from "./js/db.js?v=20261231a";
-  import { formatMoney, showToast, confirmDialog, escapeHtml } from "./js/ui.js?v=20261231a";
+  import { formatMoney, showToast, confirmDialog, escapeHtml, formatDate } from "./js/ui.js?v=20261231a";
   import { icon } from "./js/icons.js?v=20261231a";
 
   initI18n();
@@ -148,8 +148,7 @@
 
   function dateLabel(id) {
     if (!id) return "—";
-    const [y, m, dd] = id.split("-").map(Number);
-    return new Date(y, m - 1, dd).toLocaleDateString(getLocale() === "ar" ? "ar-JO" : "en-US", { month: "short", day: "numeric", year: "numeric" });
+    return formatDate(id);
   }
 
   function renderKpis() {

@@ -60,7 +60,7 @@
   import { initI18n, getLocale, t } from "./js/i18n.js?v=20261231a";
   import { requireAuth } from "./js/auth-guard.js?v=20261231a";
   import { todayId, getGeneralConfig, getDay, closeDay } from "./js/db.js?v=20261231a";
-  import { formatMoney, showToast } from "./js/ui.js?v=20261231a";
+  import { formatMoney, showToast, formatDateWithWeekday } from "./js/ui.js?v=20261231a";
 
   initI18n();
 
@@ -72,9 +72,7 @@
   // Builds a local Date from the YYYY-MM-DD id so the label always reflects
   // the day being closed, not the browser's actual current moment.
   function formatDayId(id) {
-    const [y, m, d] = id.split("-").map(Number);
-    const local = new Date(y, m - 1, d);
-    return local.toLocaleDateString(getLocale() === "ar" ? "ar-JO" : "en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+    return formatDateWithWeekday(id, getLocale() === "ar" ? "ar-JO" : "en-US");
   }
 
   const dayId = dateFromQuery();

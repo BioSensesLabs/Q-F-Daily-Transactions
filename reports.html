@@ -145,7 +145,7 @@
     listInventoryItems, inventoryStatus, getOrdersInRange, ItemCategories, ItemSubCategories,
     Suppliers, SubCategories, listDebits, customerKeyFor
   } from "./js/db.js?v=20261231a";
-  import { formatMoney, escapeHtml } from "./js/ui.js?v=20261231a";
+  import { formatMoney, escapeHtml, formatDate } from "./js/ui.js?v=20261231a";
 
   initI18n();
   let period = "month";
@@ -200,7 +200,7 @@
     const prevNet = prior.salesTotal - prior.expensesTotal;
     const prevMargin = prior.salesTotal > 0 ? (prevNet / prior.salesTotal) * 100 : 0;
 
-    const captionText = `${start === end ? start : start + " – " + end}`;
+    const captionText = `${start === end ? formatDate(start) : formatDate(start) + " – " + formatDate(end)}`;
     document.getElementById("caption").textContent = captionText;
     document.getElementById("mix-caption").textContent = captionText;
     document.getElementById("sellers-caption").textContent = captionText;
@@ -480,8 +480,8 @@
         ${stat(t("deep_avg_net"), `${net >= 0 ? "+" : ""}${money(net / dayCount)}`, t("deep_per_day"))}
         ${stat(t("deep_expense_ratio"), agg.salesTotal ? `${(agg.expensesTotal / agg.salesTotal * 100).toFixed(0)}%` : "—", t("deep_of_sales"))}
         ${stat(t("deep_avg_order"), `${cur()} ${money(orderCount ? totalSales / orderCount : 0)}`, `${orderCount} ${t("deep_orders")}`)}
-        ${bestD ? stat(t("deep_best_day_net"), `+${money(bestD.net)}`, bestD.id) : ""}
-        ${worstD && worstD.net < 0 ? stat(t("deep_worst_day"), money(worstD.net), worstD.id) : ""}
+        ${bestD ? stat(t("deep_best_day_net"), `+${money(bestD.net)}`, formatDate(bestD.id)) : ""}
+        ${worstD && worstD.net < 0 ? stat(t("deep_worst_day"), money(worstD.net), formatDate(worstD.id)) : ""}
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:26px;">
         <div style="flex:1 1 280px;"><div style="font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:10px;">${t("deep_by_supplier")}</div><div style="display:flex; flex-direction:column; gap:11px;">${bySup.map(([id, v]) => hbar(escapeHtml(supName[id] || id), `${cur()} ${money(v)}`, v / bySup[0][1] * 100, "var(--danger)")).join("") || "—"}</div></div>

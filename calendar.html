@@ -121,7 +121,7 @@
 
     const locale = getLocale() === "ar" ? "ar-JO" : "en-US";
     document.getElementById("month-label").textContent =
-      idToDate(monthStart).toLocaleDateString(locale, { month: "long", year: "numeric", timeZone: "UTC" });
+      monthStart.slice(5, 7) + "/" + monthStart.slice(0, 4);
 
     const days = await getDaysInRange(monthStart, monthEnd);
     const byId = {};
