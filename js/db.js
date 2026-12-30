@@ -16,7 +16,7 @@
 //                                              byCategory: {catId: amount}, bySubCategory: {subId: amount},
 //                                              bySupplier: {supId: amount}, byItem: {itemId: {name, amount}},
 //                                              byPaymentMethod: {pmId: {name, amount}} } }
-//   dayOrders/{YYYY-MM-DD}/{orderId}    { items: [{itemId,itemName,qty,unitPrice,amount}], amount,
+//   dayOrders/{YYYY-MM-DD}/{orderId}    { items: [{itemId,itemName,qty,unitPrice,amount,size?}], amount,
 //                                         customerName, description, fulfillment: 'delivery'|'pickup',
 //                                         paymentMethodId, paymentMethodName, paid, createdBy, createdAt }
 //   dayExpenses/{YYYY-MM-DD}/{expId}    { categoryId, categoryName, subCategoryId, subCategoryName,
@@ -237,7 +237,7 @@ function orderEffect(order) {
   const pmKey = safeKey(order.paymentMethodId || order.paymentMethodName || "other");
   const byItem = {};
   (order.items || []).forEach((l) => {
-    const key = safeKey(l.itemId || l.itemName || "item");
+    const key = safeKey((l.itemId || l.itemName || "item") + (l.size ? "_" + l.size : ""));
     const existing = byItem[key] || { name: l.itemName || "", amount: 0 };
     existing.amount += Number(l.amount) || 0;
     existing.name = l.itemName || existing.name;
@@ -332,7 +332,8 @@ function normalizeOrder(order) {
     itemName: l.itemName || "",
     qty: Number(l.qty) || 0,
     unitPrice: Number(l.unitPrice) || 0,
-    amount: Number(l.amount) || 0
+    amount: Number(l.amount) || 0,
+    ...(l.size ? { size: l.size } : {})
   }));
   return {
     items,

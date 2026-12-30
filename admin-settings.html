@@ -161,6 +161,20 @@
       <label class="field-label" data-i18n="settings_default_price">Price</label>
       <input type="number" step="0.001" id="item-price">
     </div>
+    <div id="item-sizes-field">
+      <div style="display:flex; align-items:center; justify-content:space-between; padding:2px 2px 12px;">
+        <span style="font-size:13px; font-weight:600; color:var(--ink-soft);" data-i18n="settings_sizes_toggle">Different prices per size</span>
+        <button type="button" id="item-sizes-toggle" class="toggle off"><span class="knob"></span></button>
+      </div>
+      <div id="item-sizes-inputs" style="display:none; margin-bottom:14px;">
+        <div style="display:flex; gap:10px;">
+          <div class="field" style="flex:1; margin-bottom:0;"><label class="field-label" data-i18n="size_small">Small</label><input type="number" step="0.001" min="0" id="item-size-small"></div>
+          <div class="field" style="flex:1; margin-bottom:0;"><label class="field-label" data-i18n="size_medium">Medium</label><input type="number" step="0.001" min="0" id="item-size-medium"></div>
+          <div class="field" style="flex:1; margin-bottom:0;"><label class="field-label" data-i18n="size_large">Large</label><input type="number" step="0.001" min="0" id="item-size-large"></div>
+        </div>
+        <p style="margin:8px 0 0; font-size:11.5px; color:var(--muted);" data-i18n="settings_sizes_hint">Leave a size empty if you don't sell it.</p>
+      </div>
+    </div>
     <div class="field" id="item-phone-field">
       <label class="field-label" data-i18n="settings_supplier_phone">Mobile number</label>
       <input type="tel" id="item-phone">
@@ -286,6 +300,22 @@
 
   // ---------- menu sub-categories (grouped by parent menu category, collapsible) ----------
   // Each one is the actual sellable item, priced here.
+  const SIZE_KEYS = ["small", "medium", "large"];
+  function sizePriceTag(s) {
+    const sz = s.sizes || {};
+    const parts = SIZE_KEYS.filter((k) => Number(sz[k]) > 0).map((k) => `${t("size_" + k + "_short")} ${formatMoney(sz[k])}`);
+    return parts.length > 1 ? parts.join(" · ") : `${currencySymbol} ${formatMoney(s.price || 0)}`;
+  }
+  let sizesOn = false;
+  function setSizesUI(on) {
+    sizesOn = on;
+    const btn = document.getElementById("item-sizes-toggle");
+    btn.classList.toggle("on", on); btn.classList.toggle("off", !on);
+    document.getElementById("item-sizes-inputs").style.display = on ? "block" : "none";
+    document.getElementById("item-price-field").style.display = on ? "none" : (modalTarget.col === "itemSubCategories" ? "block" : "none");
+  }
+  document.getElementById("item-sizes-toggle").addEventListener("click", () => setSizesUI(!sizesOn));
+
   function itemSubcatChip(s) {
     return `
       <div class="cat-chip" style="${s.active === false ? "opacity:0.5;" : ""} flex-direction:column; align-items:stretch; gap:4px;">
@@ -296,7 +326,7 @@
             <button class="icon-btn danger" data-remove="itemSubCategories" data-id="${s.id}" title="${t("common_remove")}" aria-label="${t("common_remove")}">${icon("trash", { size: 14 })}</button>
           </span>
         </div>
-        <div class="mono" style="font-size:12px; color:var(--muted);">${currencySymbol} ${formatMoney(s.price || 0)}</div>
+        <div class="mono" style="font-size:12px; color:var(--muted);">${sizePriceTag(s)}</div>
       </div>`;
   }
 
@@ -488,6 +518,10 @@
     document.getElementById("item-name-ar").value = row ? (row.nameAr || "") : "";
     document.getElementById("item-price-field").style.display = col === "itemSubCategories" ? "block" : "none";
     document.getElementById("item-price").value = row ? (row.price || 0) : 0;
+    document.getElementById("item-sizes-field").style.display = col === "itemSubCategories" ? "block" : "none";
+    const rowSizes = (row && row.sizes) || {};
+    SIZE_KEYS.forEach((k) => { document.getElementById("item-size-" + k).value = Number(rowSizes[k]) > 0 ? rowSizes[k] : ""; });
+    setSizesUI(col === "itemSubCategories" && SIZE_KEYS.filter((k) => Number(rowSizes[k]) > 0).length > 1);
 
     const isSubcatCol = col === "subcategories" || col === "itemSubCategories";
     document.getElementById("item-parent-field").style.display = isSubcatCol ? "block" : "none";
@@ -537,7 +571,18 @@
       nameEn: document.getElementById("item-name-en").value.trim(),
       nameAr: document.getElementById("item-name-ar").value.trim()
     };
-    if (col === "itemSubCategories") data.price = Number(document.getElementById("item-price").value) || 0;
+    if (col === "itemSubCategories") {
+      data.price = Number(document.getElementById("item-price").value) || 0;
+      const sizes = {};
+      if (sizesOn) SIZE_KEYS.forEach((k) => {
+        const v = Number(document.getElementById("item-size-" + k).value);
+        if (v > 0) sizes[k] = v;
+      });
+      const sized = Object.keys(sizes).length > 1;
+      // With 2+ sizes the item is "sized"; price mirrors the lowest size so older views still show something sensible.
+      data.sizes = sized ? sizes : null;
+      if (sized) data.price = Math.min(...Object.values(sizes));
+    }
     if (col === "subcategories" || col === "itemSubCategories") data.categoryId = document.getElementById("item-parent").value;
     if (col === "suppliers") {
       data.phone = document.getElementById("item-phone").value.trim();

@@ -364,7 +364,17 @@
       .sort((a, b) => pickLocalized(a, "name").localeCompare(pickLocalized(b, "name")));
   }
 
+  const SIZE_KEYS = ["small", "medium", "large"];
+  // An item is "sized" when 2+ sizes have a price; only those sizes are offered.
+  function sizeKeysFor(it) {
+    const sz = it.sizes || {};
+    const keys = SIZE_KEYS.filter((k) => Number(sz[k]) > 0);
+    return keys.length > 1 ? keys : [];
+  }
+  let pickerStep = "categories", pickerCatId = null;
+
   function showPickerCategories() {
+    pickerStep = "categories";
     document.getElementById("item-picker-back").style.display = "none";
     document.getElementById("item-picker-title").textContent = t("order_pick_category");
     const grid = document.getElementById("item-picker-grid");
@@ -377,6 +387,7 @@
   }
 
   function showPickerItems(catId) {
+    pickerStep = "items"; pickerCatId = catId;
     const cat = itemCategories.find((c) => c.id === catId);
     document.getElementById("item-picker-back").style.display = "inline-flex";
     document.getElementById("item-picker-title").textContent = cat ? pickLocalized(cat, "name") : "";
@@ -385,19 +396,37 @@
     grid.innerHTML = rows.map((it) => `
       <button type="button" class="item-picker-tile" data-item-id="${it.id}">
         <span class="item-picker-tile-name">${pickLocalized(it, "name")}</span>
-        <span class="item-picker-tile-price mono"><span data-currency></span> ${formatMoney(it.price || 0)}</span>
+        <span class="item-picker-tile-price mono">${sizeKeysFor(it).length
+          ? `${t("price_from")} <span data-currency></span> ${formatMoney(Math.min(...sizeKeysFor(it).map((k) => Number(it.sizes[k]))))}`
+          : `<span data-currency></span> ${formatMoney(it.price || 0)}`}</span>
       </button>`).join("");
     grid.querySelectorAll("[data-currency]").forEach((el) => { el.textContent = currencySymbol; });
   }
 
-  function setRowItem(row, it) {
+  // Third step, only for sized items: one tile per priced size.
+  function showPickerSizes(it) {
+    pickerStep = "sizes";
+    document.getElementById("item-picker-back").style.display = "inline-flex";
+    document.getElementById("item-picker-title").textContent = `${pickLocalized(it, "name")} — ${t("order_choose_size")}`;
+    const grid = document.getElementById("item-picker-grid");
+    grid.innerHTML = sizeKeysFor(it).map((k) => `
+      <button type="button" class="item-picker-tile" data-item-id="${it.id}" data-size="${k}">
+        <span class="item-picker-tile-name">${t("size_" + k)}</span>
+        <span class="item-picker-tile-price mono"><span data-currency></span> ${formatMoney(it.sizes[k])}</span>
+      </button>`).join("");
+    grid.querySelectorAll("[data-currency]").forEach((el) => { el.textContent = currencySymbol; });
+  }
+
+  function setRowItem(row, it, sizeKey) {
+    const price = sizeKey ? Number(it.sizes[sizeKey]) : Number(it.price || 0);
     row.dataset.itemId = it.id;
-    row.dataset.price = it.price || 0;
+    row.dataset.price = price;
+    row.dataset.size = sizeKey || "";
     const label = row.querySelector(".line-item-label");
-    label.textContent = pickLocalized(it, "name");
+    label.textContent = pickLocalized(it, "name") + (sizeKey ? ` · ${t("size_" + sizeKey)}` : "");
     label.classList.remove("is-placeholder");
     const qty = Number(row.querySelector(".line-qty").value) || 1;
-    row.querySelector(".line-amount").value = (Number(it.price || 0) * qty).toFixed(3);
+    row.querySelector(".line-amount").value = (price * qty).toFixed(3);
     recalcOrderTotal();
   }
 
@@ -423,12 +452,16 @@
     if (tile.dataset.catId) { showPickerItems(tile.dataset.catId); return; }
     if (tile.dataset.itemId) {
       const it = menuItems.find((m) => m.id === tile.dataset.itemId);
-      if (it && pickerTargetRow) setRowItem(pickerTargetRow, it);
+      if (it && !tile.dataset.size && sizeKeysFor(it).length) { showPickerSizes(it); return; }
+      if (it && pickerTargetRow) setRowItem(pickerTargetRow, it, tile.dataset.size || "");
       document.getElementById("item-picker-modal").style.display = "none";
       pickerTargetRow = null;
     }
   });
-  document.getElementById("item-picker-back").addEventListener("click", showPickerCategories);
+  document.getElementById("item-picker-back").addEventListener("click", () => {
+    if (pickerStep === "sizes" && pickerCatId) showPickerItems(pickerCatId);
+    else showPickerCategories();
+  });
   document.getElementById("item-picker-cancel").addEventListener("click", closeItemPicker);
 
   function fillSelect(select, rows, { withPrice = false, withNone = false, withKind = false } = {}) {
@@ -621,6 +654,7 @@
     const row = tpl.content.firstElementChild.cloneNode(true);
     row.dataset.itemId = l.itemId || "";
     row.dataset.price = l.unitPrice || 0;
+    row.dataset.size = l.size || "";
     const label = row.querySelector(".line-item-label");
     label.textContent = l.itemName || t("order_choose_item");
     if (l.itemId) label.classList.remove("is-placeholder");
@@ -774,7 +808,9 @@
       // itemId here is a menu sub-category id (the sub-category IS the sellable
       // item); kept as "itemId" for compatibility with older saved orders.
       const itemName = row.querySelector(".line-item-label").textContent;
-      lines.push({ itemId: row.dataset.itemId, itemName, qty, unitPrice: qty ? amount / qty : 0, amount });
+      const line = { itemId: row.dataset.itemId, itemName, qty, unitPrice: qty ? amount / qty : 0, amount };
+      if (row.dataset.size) line.size = row.dataset.size;
+      lines.push(line);
     });
     if (!lines.length) { showToast(t("order_add_line"), "warning"); return; }
     const pkgMethod = packagingMethods.find((m) => m.id === selectedPackagingId);
