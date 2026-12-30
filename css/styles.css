@@ -464,3 +464,5 @@ textarea { resize: vertical; min-height: 44px; }
 .line-note-btn { width: 34px; height: 34px; }
 
 .main .field { margin-bottom: 14px; }
+
+.order-no { display:inline-block; margin-inline-end:8px; padding:1px 8px; border-radius:7px; background:var(--primary-wash); color:var(--primary-dark); font-family:var(--font-mono, 'JetBrains Mono', monospace); font-weight:700; font-size:12.5px; vertical-align:1px; }

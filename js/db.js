@@ -46,7 +46,7 @@ import {
   db, ref, get, set, update, remove, push,
   query, orderByChild, orderByKey, startAt, endAt,
   serverTimestamp, runTransaction
-} from "./firebase.js?v=20261231e";
+} from "./firebase.js?v=20261231f";
 
 // ---------- dates ----------
 
@@ -392,7 +392,11 @@ export async function getOrder(dayId, orderId) {
 
 export async function listOrders(dayId) {
   const snap = await get(query(ref(db, `dayOrders/${dayId}`), orderByChild("createdAt")));
-  return snapToArray(snap).reverse(); // newest first
+  const rows = snapToArray(snap); // oldest first
+  // Orders saved before numbering existed get a number from their position in the day.
+  let n = 0;
+  rows.forEach((o) => { if (!o.orderNo) o.orderNo = ++n; else n = Math.max(n, Number(o.orderNo) || n); });
+  return rows.reverse(); // newest first
 }
 
 function normalizeOrder(order) {
@@ -542,7 +546,11 @@ export async function addOrder(dayId, order) {
   // Running order number for the day (1, 2, 3 …), printed on receipts and kitchen tickets.
   let orderNo = null;
   try {
-    const seq = await runTransaction(ref(db, `days/${dayId}/orderSeq`), (v) => (Number(v) || 0) + 1);
+    // Continue after orders that were saved before numbering existed.
+    const hasSeq = (await get(ref(db, `days/${dayId}/orderSeq`))).exists();
+    let base = 0;
+    if (!hasSeq) { const all = await get(ref(db, `dayOrders/${dayId}`)); all.forEach(() => { base++; }); }
+    const seq = await runTransaction(ref(db, `days/${dayId}/orderSeq`), (v) => (v == null ? base : Number(v) || 0) + 1);
     orderNo = seq && seq.snapshot ? Number(seq.snapshot.val()) || null : null;
   } catch (_) { /* numbering is optional */ }
   await set(orderRef, {
