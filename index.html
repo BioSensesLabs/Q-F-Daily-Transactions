@@ -2,10 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5B3DF5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Qidra">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <title>Sign in — Qidra wu Fakhara</title>
 <link rel="icon" href="assets/favicon.ico">
-<link rel="stylesheet" href="css/styles.css?v=20261231g">
+<link rel="stylesheet" href="css/styles.css?v=20261231h">
 <style>
   .login-wrap { min-height: 100vh; display: flex; flex-wrap: wrap; }
   .login-brand {
@@ -94,9 +101,9 @@
 </div>
 
 <script type="module">
-  import { initI18n } from "./js/i18n.js?v=20261231g";
-  import { auth, signInWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail } from "./js/firebase.js?v=20261231g";
-  import { showToast } from "./js/ui.js?v=20261231g";
+  import { initI18n } from "./js/i18n.js?v=20261231h";
+  import { auth, signInWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail } from "./js/firebase.js?v=20261231h";
+  import { showToast } from "./js/ui.js?v=20261231h";
 
   initI18n();
 

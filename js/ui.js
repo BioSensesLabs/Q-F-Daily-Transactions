@@ -1,7 +1,7 @@
 // Small shared UI helpers: toast, confirm dialog, smooth collapsible groups,
 // and money formatting. Kept dependency-light (only icons.js).
 
-import { icon } from "./icons.js?v=20261231g";
+import { icon } from "./icons.js?v=20261231h";
 
 // All dates are shown as DD/MM/YYYY (Latin digits, no month names), in both
 // languages. Accepts a "YYYY-MM-DD" day id, a Date, or a timestamp.
@@ -150,4 +150,24 @@ export function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[c]));
+}
+
+
+// ---------- app shell: offline cache + keep-awake ----------
+
+// Registers the service worker (fast start, opens offline). Skipped on 127.0.0.1 unless ?sw=1, to keep local testing predictable.
+if ("serviceWorker" in navigator && (location.hostname !== "127.0.0.1" || /[?&]sw=1/.test(location.search))) {
+  window.addEventListener("load", () => {
+    try { navigator.serviceWorker.register(new URL("../sw.js", import.meta.url)).catch(() => {}); } catch (_) { /* optional */ }
+  });
+}
+
+// Stops the iPad from dimming/locking while a screen that must stay live is open (iPadOS 16.4+).
+export function keepAwake() {
+  if (!("wakeLock" in navigator)) return;
+  let lock = null;
+  const grab = async () => { try { lock = await navigator.wakeLock.request("screen"); } catch (_) { /* needs a visible, secure page */ } };
+  grab();
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") grab(); });
+  document.addEventListener("pointerdown", () => { if (!lock || lock.released) grab(); }, { passive: true });
 }

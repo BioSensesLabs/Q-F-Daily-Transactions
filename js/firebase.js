@@ -1,17 +1,15 @@
 // Central Firebase initialization. Every page imports from here so there's
 // only ever one primary app instance (plus one secondary instance used only
 // for the "create a user without signing the admin out" trick in admin-users).
-import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
+  initializeApp, getApps,
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut,
-  createUserWithEmailAndPassword, updatePassword, sendPasswordResetEmail
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {
+  createUserWithEmailAndPassword, updatePassword, sendPasswordResetEmail,
   getDatabase, ref, get, set, update, remove, push,
   query, orderByChild, orderByKey, startAt, endAt,
   serverTimestamp, runTransaction
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-import { firebaseConfig } from "./firebase-config.js?v=20261231g";
+} from "./vendor/firebase.js?v=20261231h"; // Firebase 10.14.1, bundled locally (was loaded from gstatic)
+import { firebaseConfig } from "./firebase-config.js?v=20261231h";
 
 export const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 export const auth = getAuth(app);
