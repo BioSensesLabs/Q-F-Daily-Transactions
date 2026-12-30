@@ -2,7 +2,6 @@
   "rules": {
     ".read": false,
     ".write": false,
-
     "users": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'",
       ".write": false,
@@ -11,107 +10,106 @@
         ".write": "auth != null && ( (root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin') || (!root.child('users').exists() && auth.uid === $uid && newData.child('role').val() === 'admin' && newData.child('active').val() === true) )"
       }
     },
-
     "config": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
       ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
-
     "items": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
       ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
-
     "categories": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
       ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
-
     "subCategories": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
       ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
-
     "itemCategories": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
       ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
-
     "itemSubCategories": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
       ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
-
     "suppliers": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
       ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
-
     "paymentMethods": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
       ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
-
     "packagingMethods": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
       ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
-
     "days": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
       "$dayId": {
         ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && (root.child('users').child(auth.uid).child('role').val() === 'admin' || !(data.child('status').val() === 'closed' && newData.child('status').val() === 'open'))"
       }
     },
-
     "dayOrders": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
       "$dayId": {
-        ".indexOn": ["createdAt"],
+        ".indexOn": [
+          "createdAt"
+        ],
         "$orderId": {
           ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && (root.child('users').child(auth.uid).child('role').val() === 'admin' || (newData.exists() && root.child('days').child($dayId).child('status').val() === 'open'))"
         }
       }
     },
-
     "dayExpenses": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
       "$dayId": {
-        ".indexOn": ["createdAt"],
+        ".indexOn": [
+          "createdAt"
+        ],
         "$expId": {
           ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && (root.child('users').child(auth.uid).child('role').val() === 'admin' || (newData.exists() && root.child('days').child($dayId).child('status').val() === 'open'))"
         }
       }
     },
-
     "customers": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
       "$key": {
         ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && (newData.exists() || root.child('users').child(auth.uid).child('role').val() === 'admin')"
       }
     },
-
     "customerOrders": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
       "$key": {
         ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false"
       }
     },
-
     "futureOrders": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
       "$dayId": {
         ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false"
       }
     },
-
     "debits": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
       "$id": {
         ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && (newData.exists() || root.child('users').child(auth.uid).child('role').val() === 'admin')"
       }
     },
-
+    "recipes": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+    },
+    "orderLog": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      "$dayId": {
+        "$logId": {
+          ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && !data.exists()"
+        }
+      }
+    },
     "inventoryItems": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
       "$itemId": {
@@ -127,7 +125,6 @@
         }
       }
     },
-
     "inventoryCountLog": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'",
       "$logId": {

@@ -442,3 +442,23 @@ textarea { resize: vertical; min-height: 44px; }
   .pos-cart-body { overflow: visible; }
   .pos-cart-foot { position: sticky; bottom: 0; }
 }
+
+/* ---------- discounts, notes, voids and refunds ---------- */
+.pos-line { flex-wrap: wrap; }
+.pos-line .line-note { margin-top: 2px; min-height: 40px; font-size: 13px; }
+.line-note-btn { width: 36px; height: 36px; border: 1px solid #D5D8E6; flex-shrink: 0; }
+.disc-panel { flex-direction: column; gap: 8px; background: var(--bg); border-radius: 12px; padding: 10px; }
+.disc-panel input { background: #fff; }
+.pos-sum-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 13.5px; color: var(--ink-soft); font-weight: 600; }
+.entry-card.is-voided { opacity: 0.62; background: var(--bg); }
+.entry-card.is-voided .entry-card-title, .entry-card.is-voided .entry-card-amount { text-decoration: line-through; }
+.entry-meta-chip.chip-bad { background: var(--danger-wash); color: var(--danger); border-color: transparent; }
+.entry-meta-chip.chip-warn { background: var(--accent-wash); color: var(--accent-ink); border-color: transparent; }
+.entry-card-note { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12.5px; font-weight: 600; color: var(--accent-ink); }
+.ff-seg-btn.active { border-color: #BDB0F8; }
+
+.disc-wrap { margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px; }
+.disc-wrap .btn-link { border: 0; background: transparent; font-family: inherit; cursor: pointer; font-size: 13.5px; font-weight: 700; }
+.pos-line .line-amount { width: 84px; }
+.pos-stepper button { width: 32px; }
+.line-note-btn { width: 34px; height: 34px; }

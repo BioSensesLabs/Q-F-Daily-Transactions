@@ -11,7 +11,7 @@ import {
   query, orderByChild, orderByKey, startAt, endAt,
   serverTimestamp, runTransaction
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-import { firebaseConfig } from "./firebase-config.js?v=20261231a";
+import { firebaseConfig } from "./firebase-config.js?v=20261231b";
 
 export const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 export const auth = getAuth(app);

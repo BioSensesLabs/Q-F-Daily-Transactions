@@ -33,7 +33,11 @@
 // that pulling a range of days for reports never has to download every line
 // item — only the small per-day totals object.
 //
-//   inventoryItems/{id}            { categoryId, subCategoryId, nameEn, nameAr, unit, minQty,
+//   recipes/{menuItemId}/{base|small|medium|large}/{inventoryItemId}: qty   ingredients per ONE sold unit
+//   orderLog/{dayId}/{id}          audit trail: { type:'void'|'refund'|'discount', orderId, summary, amount, reason, byName, at }
+//   Orders also carry: discount {type,value,reason}, discountAmount, subtotal, status ('active'|'voided'),
+//                      refunds {id:{amount,reason,byName,at}}, per-line note/cost, stockUsed {invId:qty}, cost
+//   inventoryItems/{id}            { unitCost (optional), categoryId, subCategoryId, nameEn, nameAr, unit, minQty,
 //                                    availableQty, supplierIds: [...] (into suppliers/ above), active }
 //   inventoryCountLog/{id}         append-only audit trail of stock-count
 //                                  adjustments (see updateInventoryCount)
@@ -42,7 +46,7 @@ import {
   db, ref, get, set, update, remove, push,
   query, orderByChild, orderByKey, startAt, endAt,
   serverTimestamp, runTransaction
-} from "./firebase.js?v=20261231a";
+} from "./firebase.js?v=20261231b";
 
 // ---------- dates ----------
 
@@ -237,16 +241,45 @@ export async function reopenDay(dayId) {
 // editing or deleting an entry is just "subtract its old effect, add its new
 // one" inside a single transaction, instead of three separate code paths.
 
+const round3 = (n) => Math.round((Number(n) || 0) * 1000) / 1000;
+
+export function orderSubtotal(o) {
+  return round3((o.items || []).reduce((sum, l) => sum + (Number(l.amount) || 0), 0));
+}
+export function discountAmountFor(subtotal, discount) {
+  if (!discount || !(Number(discount.value) > 0)) return 0;
+  const raw = discount.type === "percent" ? subtotal * Number(discount.value) / 100 : Number(discount.value);
+  return round3(Math.min(Math.max(raw, 0), subtotal));
+}
+export function refundedTotal(o) {
+  return round3(Object.values(o.refunds || {}).reduce((sum, r) => sum + (Number(r.amount) || 0), 0));
+}
+// What the customer is charged after any discount (before refunds).
+export function orderNet(o) {
+  const sub = orderSubtotal(o);
+  return round3(sub - discountAmountFor(sub, o.discount));
+}
+// What the till actually keeps: net minus refunds; nothing for a voided order.
+export function orderKept(o) {
+  if (o.status === "voided") return 0;
+  return round3(Math.max(0, orderNet(o) - refundedTotal(o)));
+}
+
 function orderEffect(order) {
-  const amount = (order.items || []).reduce((sum, l) => sum + (Number(l.amount) || 0), 0);
+  const voided = order.status === "voided";
+  const subtotal = orderSubtotal(order);
+  const discountAmount = voided ? 0 : discountAmountFor(subtotal, order.discount);
+  const refunds = voided ? 0 : refundedTotal(order);
+  const amount = voided ? 0 : orderKept(order);
   const paid = order.paid !== false;
   const pmKey = safeKey(order.paymentMethodId || order.paymentMethodName || "other");
   const byItem = {};
-  (order.items || []).forEach((l) => {
+  (voided ? [] : (order.items || [])).forEach((l) => {
     const key = safeKey((l.itemId || l.itemName || "item") + (l.size ? "_" + l.size : ""));
-    const existing = byItem[key] || { name: l.itemName || "", amount: 0, qty: 0 };
+    const existing = byItem[key] || { name: l.itemName || "", amount: 0, qty: 0, cost: 0 };
     existing.amount += Number(l.amount) || 0;
     existing.qty = (existing.qty || 0) + (Number(l.qty) || 0);
+    existing.cost = (existing.cost || 0) + (Number(l.cost) || 0);
     existing.name = l.itemName || existing.name;
     byItem[key] = existing;
   });
@@ -257,7 +290,10 @@ function orderEffect(order) {
     salesCliq: paid && kind === "cliq" ? amount : 0,
     salesOtherMethods: paid && kind !== "cash" && kind !== "cliq" ? amount : 0,
     salesUnpaid: paid ? 0 : amount,
-    byPaymentMethod: paid ? { [pmKey]: { name: order.paymentMethodName || "", amount } } : {},
+    discountsTotal: discountAmount,
+    refundsTotal: refunds,
+    cogsTotal: voided ? 0 : (Number(order.cost) || 0),
+    byPaymentMethod: paid && amount ? { [pmKey]: { name: order.paymentMethodName || "", amount } } : {},
     byItem
   };
 }
@@ -299,6 +335,7 @@ function applyAmountMap(totals, mapKey, entries, sign) {
       const existing = totals[mapKey][key] || { name: name || "", amount: 0 };
       existing.amount += sign * amount;
       if (v.qty != null) existing.qty = (existing.qty || 0) + sign * v.qty;
+      if (v.cost != null) existing.cost = (existing.cost || 0) + sign * v.cost;
       existing.name = name || existing.name;
       totals[mapKey][key] = existing;
     } else {
@@ -313,6 +350,9 @@ function applyOrderEffect(totals, effect, sign) {
   applyScalar(totals, "salesCliq", effect.salesCliq, sign);
   applyScalar(totals, "salesOtherMethods", effect.salesOtherMethods, sign);
   applyScalar(totals, "salesUnpaid", effect.salesUnpaid, sign);
+  applyScalar(totals, "discountsTotal", effect.discountsTotal || 0, sign);
+  applyScalar(totals, "refundsTotal", effect.refundsTotal || 0, sign);
+  applyScalar(totals, "cogsTotal", effect.cogsTotal || 0, sign);
   applyAmountMap(totals, "byPaymentMethod", effect.byPaymentMethod, sign);
   applyAmountMap(totals, "byItem", effect.byItem, sign);
 }
@@ -341,11 +381,21 @@ function normalizeOrder(order) {
     qty: Number(l.qty) || 0,
     unitPrice: Number(l.unitPrice) || 0,
     amount: Number(l.amount) || 0,
-    ...(l.size ? { size: l.size } : {})
+    ...(l.size ? { size: l.size } : {}),
+    ...(l.note ? { note: String(l.note).slice(0, 200) } : {}),
+    ...(l.cost ? { cost: round3(l.cost) } : {})
   }));
-  return {
+  const subtotal = round3(items.reduce((sum, l) => sum + l.amount, 0));
+  const discount = order.discount && Number(order.discount.value) > 0
+    ? { type: order.discount.type === "percent" ? "percent" : "amount", value: Number(order.discount.value), reason: String(order.discount.reason || "").slice(0, 200) }
+    : null;
+  const discountAmount = discountAmountFor(subtotal, discount);
+  const out = {
     items,
-    amount: items.reduce((sum, l) => sum + l.amount, 0),
+    subtotal,
+    discount,
+    discountAmount,
+    amount: round3(subtotal - discountAmount),
     customerName: order.customerName || "",
     customerPhone: normalizePhone(order.customerPhone),
     deliveryAddress: order.deliveryAddress || "",
@@ -358,15 +408,115 @@ function normalizeOrder(order) {
     paymentMethodId: order.paymentMethodId || null,
     paymentMethodName: order.paymentMethodName || "",
     paymentMethodKind: order.paymentMethodKind || "other",
-    paid: order.paid !== false
+    paid: order.paid !== false,
+    status: order.status === "voided" ? "voided" : "active"
   };
+  if (order.refunds) out.refunds = order.refunds;
+  return out;
+}
+
+// ---------- recipes, food cost and automatic stock deduction ----------
+// recipes/{menuItemId}/{base|small|medium|large}/{inventoryItemId}: qty — the
+// ingredients used by ONE sold unit, in each inventory item's own unit. When a
+// sized item has no recipe for the chosen size, its "base" recipe is used.
+
+export async function listRecipes() {
+  const snap = await get(ref(db, "recipes"));
+  return snap.exists() ? snap.val() : {};
+}
+export async function saveRecipe(menuItemId, recipe) {
+  const clean = {};
+  Object.entries(recipe || {}).forEach(([size, ing]) => {
+    const m = {};
+    Object.entries(ing || {}).forEach(([invId, q]) => { if (Number(q) > 0) m[invId] = Number(q); });
+    if (Object.keys(m).length) clean[size] = m;
+  });
+  if (Object.keys(clean).length) await set(ref(db, `recipes/${menuItemId}`), clean);
+  else await remove(ref(db, `recipes/${menuItemId}`));
+}
+export function recipeFor(recipes, itemId, size) {
+  const r = recipes && recipes[itemId];
+  if (!r) return null;
+  return (size && r[size]) || r.base || null;
+}
+export function recipeCost(recipe, invMap) {
+  return round3(Object.entries(recipe || {}).reduce((sum, [id, q]) => sum + (Number(q) || 0) * (Number(invMap[id] && invMap[id].unitCost) || 0), 0));
+}
+
+// Adds food cost to each line and returns what the order consumes from stock.
+// Best-effort: if recipes/inventory can't be read the order simply has no costing.
+async function costOrderLines(items) {
+  const out = { items, stockUsed: {}, cost: 0 };
+  try {
+    const [recipes, invList] = await Promise.all([listRecipes(), listInventoryItems(true)]);
+    const invMap = {};
+    invList.forEach((i) => { invMap[i.id] = i; });
+    out.items = items.map((l) => {
+      const rec = recipeFor(recipes, l.itemId, l.size);
+      if (!rec) { const { cost, ...rest } = l; return rest; }
+      Object.entries(rec).forEach(([id, q]) => {
+        if (invMap[id]) out.stockUsed[id] = round3((out.stockUsed[id] || 0) + q * l.qty);
+      });
+      return { ...l, cost: round3(recipeCost(rec, invMap) * l.qty) };
+    });
+    out.cost = round3(out.items.reduce((sum, l) => sum + (Number(l.cost) || 0), 0));
+  } catch (err) {
+    console.warn("costing skipped:", err);
+  }
+  return out;
+}
+
+// Applies a stock movement: positive qty in `used` deducts, negative restores.
+async function adjustStock(used) {
+  try {
+    const ids = Object.keys(used || {}).filter((id) => used[id]);
+    if (!ids.length) return;
+    const inv = await listInventoryItems(true);
+    const known = new Set(inv.map((i) => i.id));
+    for (const id of ids) {
+      if (!known.has(id)) continue;
+      await runTransaction(ref(db, `inventoryItems/${id}/availableQty`), (v) => round3((Number(v) || 0) - used[id]));
+    }
+  } catch (err) {
+    console.warn("stock update skipped:", err);
+  }
+}
+function stockDelta(oldUsed, newUsed) {
+  const d = {};
+  new Set([...Object.keys(oldUsed || {}), ...Object.keys(newUsed || {})]).forEach((id) => {
+    const diff = round3((Number(newUsed && newUsed[id]) || 0) - (Number(oldUsed && oldUsed[id]) || 0));
+    if (diff) d[id] = diff;
+  });
+  return d;
+}
+
+// ---------- audit log of voids, refunds and discounts ----------
+async function logOrderEvent(dayId, entry) {
+  try {
+    const r = push(ref(db, `orderLog/${dayId}`));
+    await set(r, { ...entry, dayId, at: serverTimestamp() });
+  } catch (err) {
+    console.warn("order log skipped:", err);
+  }
+}
+export async function listOrderLog(startId, endId) {
+  const snap = await get(query(ref(db, "orderLog"), orderByKey(), startAt(startId), endAt(endId)));
+  const rows = [];
+  snap.forEach((dayNode) => { dayNode.forEach((e) => { rows.push({ id: e.key, ...e.val() }); }); });
+  rows.sort((a, b) => (b.at || 0) - (a.at || 0));
+  return rows;
+}
+function orderSummary(o) {
+  return (o.items || []).map((l) => `${l.qty}× ${l.itemName}`).join(", ");
 }
 
 export async function addOrder(dayId, order) {
   const statusSnap = await get(ref(db, `days/${dayId}/status`));
   if (statusSnap.val() !== "open") throw new Error("day-not-open");
 
-  const normalized = normalizeOrder(order);
+  let normalized = normalizeOrder(order);
+  const costing = await costOrderLines(normalized.items);
+  normalized = { ...normalized, items: costing.items, cost: costing.cost, stockUsed: costing.stockUsed };
   const orderRef = push(ref(db, `dayOrders/${dayId}`));
   await set(orderRef, {
     ...normalized,
@@ -381,7 +531,12 @@ export async function addOrder(dayId, order) {
     return totals;
   });
 
+  await adjustStock(costing.stockUsed);
   await syncCustomerForOrder(dayId, orderRef.key, null, normalized);
+  if (normalized.discountAmount > 0) {
+    await logOrderEvent(dayId, { type: "discount", orderId: orderRef.key, summary: orderSummary(normalized), amount: normalized.discountAmount,
+      reason: normalized.discount.reason, by: order.createdBy || null, byName: order.createdByName || "" });
+  }
   return orderRef.key;
 }
 
@@ -390,9 +545,17 @@ export async function updateOrder(dayId, orderId, patch) {
   const snap = await get(orderRef);
   if (!snap.exists()) throw new Error("order-not-found");
   const old = snap.val();
-  const updated = normalizeOrder(patch);
+  if (old.status === "voided") throw new Error("order-voided");
+  let updated = normalizeOrder({ ...patch, refunds: old.refunds, status: old.status });
+  const costing = await costOrderLines(updated.items);
+  updated = { ...updated, items: costing.items, cost: costing.cost, stockUsed: costing.stockUsed };
 
   await update(orderRef, { ...updated, updatedAt: serverTimestamp() });
+  await adjustStock(stockDelta(old.stockUsed, costing.stockUsed));
+  if (updated.discountAmount > 0 && (updated.discountAmount !== (old.discountAmount || 0))) {
+    await logOrderEvent(dayId, { type: "discount", orderId, summary: orderSummary(updated), amount: updated.discountAmount,
+      reason: updated.discount.reason, by: patch.updatedBy || null, byName: patch.updatedByName || "" });
+  }
 
   const oldEffect = orderEffect(old);
   const newEffect = orderEffect(updated);
@@ -411,6 +574,7 @@ export async function removeOrder(dayId, orderId) {
   if (!snap.exists()) return;
   const old = snap.val();
   await remove(orderRef);
+  await adjustStock(stockDelta(old.stockUsed, {}));
 
   const effect = orderEffect(old);
   await runTransaction(ref(db, `days/${dayId}/totals`), (totals) => {
@@ -419,6 +583,55 @@ export async function removeOrder(dayId, orderId) {
     return totals;
   });
   await syncCustomerForOrder(dayId, orderId, old, null);
+}
+
+// Void = cancel the whole order but keep it on record (with who and why).
+// Sales/stock are reversed; the entry stays visible, greyed out.
+export async function voidOrder(dayId, orderId, { reason, uid, userName }) {
+  const orderRef = ref(db, `dayOrders/${dayId}/${orderId}`);
+  const snap = await get(orderRef);
+  if (!snap.exists()) throw new Error("order-not-found");
+  const old = snap.val();
+  if (old.status === "voided") return;
+  const voided = { ...old, status: "voided" };
+  await update(orderRef, { status: "voided", voidReason: reason || "", voidedBy: uid || null, voidedByName: userName || "", voidedAt: serverTimestamp() });
+  const oldEffect = orderEffect(old);
+  const newEffect = orderEffect(voided);
+  await runTransaction(ref(db, `days/${dayId}/totals`), (totals) => {
+    totals = totals || emptyTotals();
+    applyOrderEffect(totals, oldEffect, -1);
+    applyOrderEffect(totals, newEffect, 1);
+    return totals;
+  });
+  await adjustStock(stockDelta(old.stockUsed, {}));
+  await syncCustomerForOrder(dayId, orderId, old, null);
+  await logOrderEvent(dayId, { type: "void", orderId, summary: orderSummary(old), amount: orderKept(old), reason: reason || "", by: uid || null, byName: userName || "", customerName: old.customerName || "" });
+}
+
+// Refund = give money back on an order that was paid (whole or part).
+export async function refundOrder(dayId, orderId, { amount, reason, uid, userName }) {
+  const orderRef = ref(db, `dayOrders/${dayId}/${orderId}`);
+  const snap = await get(orderRef);
+  if (!snap.exists()) throw new Error("order-not-found");
+  const old = snap.val();
+  if (old.status === "voided") throw new Error("order-voided");
+  const kept = orderKept(old);
+  const value = round3(Math.min(Number(amount) || 0, kept));
+  if (!(value > 0)) throw new Error("nothing-to-refund");
+  const rid = push(ref(db, `dayOrders/${dayId}/${orderId}/refunds`)).key;
+  const entry = { amount: value, reason: reason || "", by: uid || null, byName: userName || "", at: Date.now() };
+  await set(ref(db, `dayOrders/${dayId}/${orderId}/refunds/${rid}`), entry);
+  const updated = { ...old, refunds: { ...(old.refunds || {}), [rid]: entry } };
+  const oldEffect = orderEffect(old);
+  const newEffect = orderEffect(updated);
+  await runTransaction(ref(db, `days/${dayId}/totals`), (totals) => {
+    totals = totals || emptyTotals();
+    applyOrderEffect(totals, oldEffect, -1);
+    applyOrderEffect(totals, newEffect, 1);
+    return totals;
+  });
+  await logOrderEvent(dayId, { type: "refund", orderId, summary: orderSummary(old), amount: value, reason: reason || "", by: uid || null, byName: userName || "", customerName: old.customerName || "" });
+  return value;
 }
 
 // ---------- customers ----------
@@ -449,7 +662,7 @@ export function customerKeyFor(order) {
 function orderIndexEntry(dayId, orderId, o) {
   return {
     dayId, orderId,
-    amount: (o.items || []).reduce((s, l) => s + (Number(l.amount) || 0), 0),
+    amount: orderNet(o),
     itemsText: (o.items || []).map((l) => `${l.qty}× ${l.itemName}`).join(", "),
     fulfillment: o.fulfillment || "pickup",
     deliveryAddress: o.deliveryAddress || "",
@@ -742,6 +955,7 @@ export async function getOrdersInRange(startId, endId) {
 export function aggregateDays(days) {
   const agg = {
     salesTotal: 0, expensesTotal: 0, salesCash: 0, salesCliq: 0, salesUnpaid: 0, expensesUnpaid: 0,
+    discountsTotal: 0, refundsTotal: 0, cogsTotal: 0,
     byCategory: {}, bySubCategory: {}, bySupplier: {}, byItem: {}, byPaymentMethod: {}, byDay: []
   };
   days.forEach((d) => {
@@ -752,6 +966,9 @@ export function aggregateDays(days) {
     agg.salesCliq += t.salesCliq || 0;
     agg.salesUnpaid += t.salesUnpaid || 0;
     agg.expensesUnpaid += t.expensesUnpaid || 0;
+    agg.discountsTotal += t.discountsTotal || 0;
+    agg.refundsTotal += t.refundsTotal || 0;
+    agg.cogsTotal += t.cogsTotal || 0;
     Object.entries(t.byCategory || {}).forEach(([k, v]) => {
       agg.byCategory[k] = (agg.byCategory[k] || 0) + v;
     });
@@ -762,7 +979,8 @@ export function aggregateDays(days) {
       agg.bySupplier[k] = (agg.bySupplier[k] || 0) + v;
     });
     Object.entries(t.byItem || {}).forEach(([k, v]) => {
-      const existing = agg.byItem[k] || { name: v.name, amount: 0, qty: 0 };
+      const existing = agg.byItem[k] || { name: v.name, amount: 0, qty: 0, cost: 0 };
+      existing.cost = (existing.cost || 0) + (v.cost || 0);
       existing.amount += v.amount;
       existing.qty += v.qty || 0;
       existing.name = v.name;

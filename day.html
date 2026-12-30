@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Today — Qidra wu Fakhara</title>
 <link rel="icon" href="assets/favicon.ico">
-<link rel="stylesheet" href="css/styles.css?v=20261231a">
+<link rel="stylesheet" href="css/styles.css?v=20261231b">
 </head>
 <body>
 <div class="app-shell">
@@ -26,6 +26,8 @@
       <a href="reports.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="20" x2="5" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="19" y1="20" x2="19" y2="14"/><line x1="3" y1="20" x2="21" y2="20"/></svg><span data-i18n="nav_reports">Reports</span></a>
       <div class="sidebar-divider" data-admin-only></div>
       <div class="sidebar-section-label" data-admin-only data-i18n="nav_admin">Admin</div>
+      <a href="recipes.html" data-admin-only><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16"/><path d="M6 9v6a6 6 0 0 0 12 0V9"/><path d="M2 9h2"/><path d="M20 9h2"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg><span data-i18n="nav_recipes">Recipes &amp; costing</span></a>
+      <a href="activity.html" data-admin-only><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1Z"/><polyline points="9 13 11 15 15 11"/></svg><span data-i18n="nav_activity">Activity log</span></a>
       <a href="admin-users.html" data-admin-only><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i18n="nav_users">Users</span></a>
       <a href="admin-settings.html" data-admin-only><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09c0 .68.39 1.29 1 1.51.6.22 1.3.1 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06c-.43.52-.55 1.22-.33 1.82.22.61.83 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.68 0-1.29.39-1.51 1Z"/></svg><span data-i18n="nav_settings">Settings</span></a>
     </nav>
@@ -239,6 +241,19 @@
           <input type="time" id="order-delivery-time">
         </div>
 
+        <div class="disc-wrap">
+        <button type="button" class="btn-link" id="disc-toggle" style="align-self:flex-start; min-height:32px;"><span id="disc-toggle-label" data-i18n="disc_add">% Add discount</span></button>
+        <div id="disc-panel" class="disc-panel" style="display:none;">
+          <div style="display:flex; gap:8px; align-items:center;">
+            <div class="ff-seg" style="margin:0; flex:0 0 auto;">
+              <button type="button" class="ff-seg-btn active" data-disc-type="amount" style="min-height:40px; padding:0 14px;">JD</button>
+              <button type="button" class="ff-seg-btn" data-disc-type="percent" style="min-height:40px; padding:0 14px;">%</button>
+            </div>
+            <input type="number" id="disc-value" min="0" step="0.001" placeholder="0" aria-label="Discount value">
+          </div>
+          <input type="text" id="disc-reason" maxlength="200" data-i18n-ph="disc_reason_ph" placeholder="Reason (required), e.g. loyal customer">
+        </div>
+        </div>
         <div class="field">
           <label class="field-label" data-i18n="order_description">Description (optional)</label>
           <input type="text" id="order-description">
@@ -258,6 +273,8 @@
           <span style="font-size:14px; font-weight:600;" data-i18n="order_paid">Paid already</span>
           <button type="button" id="order-paid-toggle" class="toggle on" data-paid="true"><span class="knob"></span></button>
         </div>
+        <div id="order-subtotal-row" class="pos-sum-row" style="display:none;"><span data-i18n="order_subtotal">Subtotal</span><span class="mono" id="order-subtotal-display">0.000</span></div>
+        <div id="order-discount-row" class="pos-sum-row" style="display:none; color:var(--danger);"><span data-i18n="order_discount">Discount</span><span class="mono" id="order-discount-display">−0.000</span></div>
         <div style="display:flex; justify-content:space-between; align-items:baseline;">
           <span style="font-size:14px; font-weight:600; color:var(--ink-soft);" data-i18n="order_total">Order total</span>
           <span style="font-size:24px; font-weight:600;"><span class="mono" id="order-total-display">0.000</span></span>
@@ -281,9 +298,33 @@
       <button type="button" class="qty-inc" aria-label="+">+</button>
     </div>
     <input type="number" class="line-amount mono" step="0.001" aria-label="Amount">
+    <button type="button" class="icon-btn line-note-btn" aria-label="Note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
     <button type="button" class="icon-btn danger line-remove"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
+    <input type="text" class="line-note" maxlength="200" data-i18n-ph="line_note_ph" placeholder="Note, e.g. no onions" style="display:none; flex:0 0 100%;">
   </div>
 </template>
+
+<!-- Void / refund: reason (and amount for refunds) -->
+<div class="modal-overlay" id="reason-modal" style="display:none; z-index:1002;">
+  <div class="modal" style="max-width:420px;">
+    <h3 id="reason-title"></h3>
+    <p class="modal-sub" id="reason-sub"></p>
+    <div class="field" id="reason-amount-field" style="display:none;">
+      <label class="field-label" data-i18n="refund_amount">Refund amount</label>
+      <input type="number" id="reason-amount" min="0" step="0.001">
+      <div id="reason-amount-max" style="font-size:12px; color:var(--muted); margin-top:5px;"></div>
+    </div>
+    <div class="field">
+      <label class="field-label" data-i18n="reason_label">Reason (required)</label>
+      <div id="reason-chips" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;"></div>
+      <input type="text" id="reason-text" maxlength="200">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="reason-cancel" data-i18n="common_cancel">Cancel</button>
+      <button class="btn btn-primary" id="reason-ok"></button>
+    </div>
+  </div>
+</div>
 
 <!-- Item picker: pick a menu category, then a priced sub-category within it -->
 <div class="modal-overlay" id="item-picker-modal" style="display:none; z-index:1001;">
@@ -349,17 +390,17 @@
 </div>
 
 <script type="module">
-  import { initI18n, getLocale, pickLocalized, t } from "./js/i18n.js?v=20261231a";
-  import { icon } from "./js/icons.js?v=20261231a";
-  import { requireAuth } from "./js/auth-guard.js?v=20261231a";
-  import { auth } from "./js/firebase.js?v=20261231a";
+  import { initI18n, getLocale, pickLocalized, t } from "./js/i18n.js?v=20261231b";
+  import { icon } from "./js/icons.js?v=20261231b";
+  import { requireAuth } from "./js/auth-guard.js?v=20261231b";
+  import { auth } from "./js/firebase.js?v=20261231b";
   import {
     todayId, shiftDays, getGeneralConfig, getDay, openDay, PaymentMethods, PackagingMethods, Categories,
-    SubCategories, Suppliers, ItemCategories, ItemSubCategories, listOrders, listExpenses, addOrder, updateOrder, removeOrder,
+    SubCategories, Suppliers, ItemCategories, ItemSubCategories, listOrders, listExpenses, addOrder, updateOrder, removeOrder, voidOrder, refundOrder, orderKept, orderNet, refundedTotal, discountAmountFor,
     addExpense, updateExpense, removeExpense,
     listCustomers, normalizePhone, listFutureOrders, addFutureOrder, updateFutureOrder, removeFutureOrder, confirmFutureOrder
-  } from "./js/db.js?v=20261231a";
-  import { formatMoney, showToast, confirmDialog, escapeHtml, formatDateWithWeekday } from "./js/ui.js?v=20261231a";
+  } from "./js/db.js?v=20261231b";
+  import { formatMoney, showToast, confirmDialog, escapeHtml, formatDateWithWeekday } from "./js/ui.js?v=20261231b";
 
   initI18n();
 
@@ -379,6 +420,7 @@
 
   let currentUser = null;
   let isAdmin = false;
+  let currentUserName = "";
   let dayId = dateFromQuery();
   let dayDoc = null;
   let customersCache = [], bookingsCache = [];
@@ -603,21 +645,37 @@
 
   async function renderSales() {
     ordersCache = await listOrders(dayId);
-    document.getElementById("sales-count").textContent = ordersCache.length;
+    document.getElementById("sales-count").textContent = ordersCache.filter((o) => o.status !== "voided").length;
     const list = document.getElementById("sales-rows");
     list.innerHTML = ordersCache.map((o) => {
-      const itemsSummary = orderItemsText(o);
+      const voided = o.status === "voided";
       const meta = orderMetaChips(o);
+      const sub = (o.items || []).reduce((x, l) => x + (Number(l.amount) || 0), 0);
+      const dAmt = discountAmountFor(sub, o.discount);
+      const refunded = refundedTotal(o);
+      const kept = orderKept(o);
+      if (voided) meta.unshift(`<span class="entry-meta-chip chip-bad">${icon("x", { size: 12 })}<span>${t("order_voided")}${o.voidReason ? " · " + escapeHtml(o.voidReason) : ""}</span></span>`);
+      if (!voided && dAmt > 0) meta.push(`<span class="entry-meta-chip chip-warn">${icon("tag", { size: 12 })}<span>${t("order_discount")} −${money(dAmt)}${o.discount.reason ? " · " + escapeHtml(o.discount.reason) : ""}</span></span>`);
+      if (!voided && refunded > 0) meta.push(`<span class="entry-meta-chip chip-bad">${icon("exchange", { size: 12 })}<span>${t(kept <= 0 ? "order_refunded" : "order_part_refunded")} −${money(refunded)}</span></span>`);
+      const notes = (o.items || []).filter((l) => l.note).map((l) => `<div class="entry-card-note">${icon("edit", { size: 11 })} ${escapeHtml(l.itemName)}: ${escapeHtml(l.note)}</div>`).join("")
+        + (o.description ? `<div class="entry-card-note">${icon("edit", { size: 11 })} ${escapeHtml(o.description)}</div>` : "");
+      const canRefund = !voided && o.paid !== false && kept > 0;
+      const actions = voided ? "" : `<span class="row-actions">
+          <button class="icon-btn edit" data-edit-order="${o.id}" title="${t("common_edit")}" aria-label="${t("common_edit")}">${icon("edit", { size: 16 })}</button>
+          ${canRefund ? `<button class="icon-btn" data-refund-order="${o.id}" title="${t("order_refund")}" aria-label="${t("order_refund")}">${icon("exchange", { size: 16 })}</button>` : ""}
+          <button class="icon-btn danger" data-void-order="${o.id}" title="${t("order_void")}" aria-label="${t("order_void")}">${icon("x", { size: 16 })}</button>
+        </span>`;
       return `
-      <div class="entry-card">
+      <div class="entry-card${voided ? " is-voided" : ""}">
         <div class="entry-card-main">
-          <div class="entry-card-title">${itemsSummary}</div>
+          <div class="entry-card-title">${orderItemsText(o)}</div>
           <div class="entry-card-meta">${meta.join("")}</div>
+          ${notes}
         </div>
         <div class="entry-card-side">
-          ${paidPillHtml(o.paid)}
-          <span class="mono entry-card-amount">${money(o.amount)}</span>
-          ${rowActions("order", o.id)}
+          ${voided ? "" : paidPillHtml(o.paid)}
+          <span class="mono entry-card-amount">${money(voided ? o.amount : kept)}</span>
+          ${actions}
         </div>
       </div>`;
     }).join("") || `<div class="empty-state">${icon("inbox")}<span>${t("day_no_orders")}</span></div>`;
@@ -706,10 +764,44 @@
     document.querySelectorAll("#order-lines .order-line").forEach((row) => {
       total += Number(row.querySelector(".line-amount").value) || 0;
     });
-    document.getElementById("order-total-display").textContent = money(total);
+    const disc = readDiscount();
+    const discAmt = discountAmountFor(total, disc);
+    document.getElementById("order-subtotal-row").style.display = discAmt > 0 ? "flex" : "none";
+    document.getElementById("order-discount-row").style.display = discAmt > 0 ? "flex" : "none";
+    document.getElementById("order-subtotal-display").textContent = money(total);
+    document.getElementById("order-discount-display").textContent = "−" + money(discAmt);
+    document.getElementById("order-total-display").textContent = money(total - discAmt);
     updateCartEmpty();
-    return total;
+    return total - discAmt;
   }
+
+  // ---------- discount ----------
+  let discType = "amount";
+  function readDiscount() {
+    const panelOpen = document.getElementById("disc-panel").style.display !== "none";
+    const value = Number(document.getElementById("disc-value").value) || 0;
+    if (!panelOpen || !(value > 0)) return null;
+    return { type: discType, value, reason: document.getElementById("disc-reason").value.trim() };
+  }
+  function setDiscountUI(disc) {
+    discType = disc && disc.type === "percent" ? "percent" : "amount";
+    document.querySelectorAll("[data-disc-type]").forEach((b) => b.classList.toggle("active", b.dataset.discType === discType));
+    document.getElementById("disc-value").value = disc ? disc.value : "";
+    document.getElementById("disc-reason").value = disc ? (disc.reason || "") : "";
+    document.getElementById("disc-panel").style.display = disc ? "flex" : "none";
+    document.getElementById("disc-toggle-label").textContent = t(disc ? "disc_remove" : "disc_add");
+  }
+  document.getElementById("disc-toggle").addEventListener("click", () => {
+    const open = document.getElementById("disc-panel").style.display !== "none";
+    if (open) setDiscountUI(null); else { setDiscountUI({ type: "amount", value: "" }); document.getElementById("disc-value").focus(); }
+    recalcOrderTotal();
+  });
+  document.querySelectorAll("[data-disc-type]").forEach((b) => b.addEventListener("click", () => {
+    discType = b.dataset.discType;
+    document.querySelectorAll("[data-disc-type]").forEach((x) => x.classList.toggle("active", x === b));
+    recalcOrderTotal();
+  }));
+  document.getElementById("disc-value").addEventListener("input", recalcOrderTotal);
 
   function updateCartEmpty() {
     const empty = !document.querySelector("#order-lines .order-line");
@@ -791,6 +883,7 @@
     if (l.itemId) label.classList.remove("is-placeholder");
     row.querySelector(".line-qty").value = l.qty;
     row.querySelector(".line-amount").value = Number(l.amount || 0).toFixed(3);
+    if (l.note) { const n = row.querySelector(".line-note"); n.value = l.note; n.style.display = "block"; }
     wireLineRemoveTitle(row);
     document.getElementById("order-lines").appendChild(row);
     return row;
@@ -811,6 +904,13 @@
       e.target.closest(".order-line").remove();
       recalcOrderTotal();
       updateCartEmpty();
+      return;
+    }
+    const noteBtn = e.target.closest(".line-note-btn");
+    if (noteBtn) {
+      const input = noteBtn.closest(".order-line").querySelector(".line-note");
+      input.style.display = input.style.display === "none" ? "block" : "none";
+      if (input.style.display === "block") input.focus();
       return;
     }
     const dec = e.target.closest(".qty-dec"), inc = e.target.closest(".qty-inc");
@@ -950,6 +1050,7 @@
     setFulfillment(order ? (order.fulfillment || "pickup") : "pickup");
     document.getElementById("order-delivery-time").value = order ? (order.deliveryTime || "") : "";
     setPaid(order ? order.paid !== false : true);
+    setDiscountUI(order && order.discount ? order.discount : null);
     recalcOrderTotal();
     openModal("sale-modal");
   }
@@ -968,9 +1069,13 @@
       const itemName = row.querySelector(".line-item-label").textContent;
       const line = { itemId: row.dataset.itemId, itemName, qty, unitPrice: qty ? amount / qty : 0, amount };
       if (row.dataset.size) line.size = row.dataset.size;
+      const note = row.querySelector(".line-note").value.trim();
+      if (note) line.note = note;
       lines.push(line);
     });
     if (!lines.length) { showToast(t("order_add_line"), "warning"); return; }
+    const discount = readDiscount();
+    if (discount && !discount.reason) { showToast(t("disc_reason_required"), "warning"); document.getElementById("disc-reason").focus(); return; }
     const pkgMethod = packagingMethods.find((m) => m.id === selectedPackagingId);
     const payMethod = paymentMethods.find((m) => m.id === selectedPaymentId);
     const payload = {
@@ -988,7 +1093,11 @@
       paymentMethodName: payMethod ? pickLocalized(payMethod, "name") : "",
       paymentMethodKind: payMethod ? (payMethod.kind || "other") : "other",
       paid: paidState,
-      createdBy: currentUser.uid
+      discount,
+      createdBy: currentUser.uid,
+      createdByName: currentUserName,
+      updatedBy: currentUser.uid,
+      updatedByName: currentUserName
     };
     try {
       if (orderMode === "book" || orderMode === "editBooking") {
@@ -1020,18 +1129,84 @@
     await refreshDay();
   });
 
+  // Asks for a reason (and an amount for refunds) before a void / refund.
+  const REASONS = {
+    void: ["reason_cancelled", "reason_wrong", "reason_duplicate", "reason_unavailable"],
+    refund: ["reason_quality", "reason_late", "reason_wrong", "reason_overcharged"]
+  };
+  function askReason({ title, sub, okLabel, kind, maxAmount }) {
+    return new Promise((resolve) => {
+      const modal = document.getElementById("reason-modal");
+      document.getElementById("reason-title").textContent = title;
+      document.getElementById("reason-sub").textContent = sub;
+      document.getElementById("reason-ok").textContent = okLabel;
+      document.getElementById("reason-ok").className = "btn " + (kind === "void" ? "btn-primary" : "btn-primary");
+      const amtField = document.getElementById("reason-amount-field");
+      amtField.style.display = maxAmount != null ? "block" : "none";
+      if (maxAmount != null) {
+        document.getElementById("reason-amount").value = maxAmount.toFixed(3);
+        document.getElementById("reason-amount-max").textContent = `${t("refund_max")}: ${money(maxAmount)}`;
+      }
+      document.getElementById("reason-text").value = "";
+      const chips = document.getElementById("reason-chips");
+      chips.innerHTML = REASONS[kind].map((k) => `<button type="button" class="time-quick-chip" data-reason="${t(k)}">${t(k)}</button>`).join("");
+      const done = (val) => { modal.style.display = "none"; cleanup(); resolve(val); };
+      const onChip = (e) => { const c = e.target.closest("[data-reason]"); if (c) document.getElementById("reason-text").value = c.dataset.reason; };
+      const onOk = () => {
+        const reason = document.getElementById("reason-text").value.trim();
+        if (!reason) { showToast(t("reason_required"), "warning"); return; }
+        let amount = null;
+        if (maxAmount != null) {
+          amount = Number(document.getElementById("reason-amount").value) || 0;
+          if (!(amount > 0) || amount > maxAmount + 0.0005) { showToast(t("refund_bad_amount"), "warning"); return; }
+        }
+        done({ reason, amount });
+      };
+      const onCancel = () => done(null);
+      const cleanup = () => {
+        chips.removeEventListener("click", onChip);
+        document.getElementById("reason-ok").removeEventListener("click", onOk);
+        document.getElementById("reason-cancel").removeEventListener("click", onCancel);
+      };
+      chips.addEventListener("click", onChip);
+      document.getElementById("reason-ok").addEventListener("click", onOk);
+      document.getElementById("reason-cancel").addEventListener("click", onCancel);
+      modal.style.display = "flex";
+      document.getElementById("reason-text").focus();
+    });
+  }
+
   document.getElementById("sales-rows").addEventListener("click", async (e) => {
     const editBtn = e.target.closest("[data-edit-order]");
-    const removeBtn = e.target.closest("[data-remove-order]");
+    const voidBtn = e.target.closest("[data-void-order]");
+    const refundBtn = e.target.closest("[data-refund-order]");
     if (editBtn) {
       const order = ordersCache.find((o) => o.id === editBtn.dataset.editOrder);
       if (order) openOrderModal(order);
     }
-    if (removeBtn) {
-      if (await confirmDialog(t("common_remove") + "?", { danger: true, okLabel: t("common_remove") })) {
-        await removeOrder(dayId, removeBtn.dataset.removeOrder);
+    try {
+      if (voidBtn) {
+        const order = ordersCache.find((o) => o.id === voidBtn.dataset.voidOrder);
+        if (!order) return;
+        const res = await askReason({ title: t("order_void"), sub: `${orderItemsText(order)} · ${money(orderKept(order))}`, okLabel: t("order_void"), kind: "void" });
+        if (!res) return;
+        await voidOrder(dayId, order.id, { reason: res.reason, uid: currentUser.uid, userName: currentUserName });
+        showToast(t("order_voided"));
         await refreshDay();
       }
+      if (refundBtn) {
+        const order = ordersCache.find((o) => o.id === refundBtn.dataset.refundOrder);
+        if (!order) return;
+        const kept = orderKept(order);
+        const res = await askReason({ title: t("order_refund"), sub: `${orderItemsText(order)}`, okLabel: t("order_refund"), kind: "refund", maxAmount: kept });
+        if (!res) return;
+        await refundOrder(dayId, order.id, { amount: res.amount, reason: res.reason, uid: currentUser.uid, userName: currentUserName });
+        showToast(t("order_refunded"));
+        await refreshDay();
+      }
+    } catch (err) {
+      console.error(err);
+      showToast(t("common_error"), "danger");
     }
   });
 
@@ -1215,6 +1390,7 @@
   requireAuth({ role: "any" }).then(async ({ user, profile }) => {
     currentUser = user;
     isAdmin = profile.role === "admin";
+    currentUserName = profile.name || (user && user.email) || "";
     document.getElementById("date-label").textContent = formatDayId(dayId);
     await loadConfig();
     await refreshDay();
