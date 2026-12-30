@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reports — Qidra wu Fakhara</title>
 <link rel="icon" href="assets/favicon.ico">
-<link rel="stylesheet" href="css/styles.css?v=20261230a">
+<link rel="stylesheet" href="css/styles.css?v=20261231a">
 </head>
 <body>
 <div class="app-shell">
@@ -35,10 +35,10 @@
         <div class="avatar" data-user-initials>··</div>
         <div>
           <div style="font-size:13px; font-weight:500;" data-user-name>…</div>
-          <div style="font-size:11px; color:rgba(242,244,239,0.5);" data-user-role data-i18n="role_cashier">Cashier</div>
+          <div style="font-size:11px; color:var(--muted);" data-user-role data-i18n="role_cashier">Cashier</div>
         </div>
       </div>
-      <a href="#" data-signout style="font-size:12.5px; color:rgba(242,244,239,0.55);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span data-i18n="nav_signout">Sign out</span></a>
+      <a href="#" data-signout style="font-size:13px; font-weight:600; color:var(--ink-soft);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span data-i18n="nav_signout">Sign out</span></a>
     </div>
   </div>
 
@@ -87,8 +87,8 @@
           <div class="mono" style="font-size:21px; font-weight:600; color:var(--primary);"><span id="k-net">+0.000</span></div>
           <div id="k-net-delta"></div>
         </div>
-        <div style="background:var(--ink); border-radius:12px; padding:18px 20px;">
-          <div style="font-size:11.5px; color:rgba(242,244,239,0.6); margin-bottom:6px;" data-i18n="reports_margin">Profit margin</div>
+        <div style="background:var(--night); border-radius:18px; padding:18px 20px;">
+          <div style="font-size:11.5px; color:var(--muted); margin-bottom:6px;" data-i18n="reports_margin">Profit margin</div>
           <div class="mono" style="font-size:21px; font-weight:600; color:var(--accent);"><span id="k-margin">0.0%</span></div>
           <div id="k-margin-delta"></div>
         </div>
@@ -137,15 +137,15 @@
 </div>
 
 <script type="module">
-  import { initI18n, getLocale, t, pickLocalized } from "./js/i18n.js?v=20261230a";
-  import { requireAuth } from "./js/auth-guard.js?v=20261230a";
+  import { initI18n, getLocale, t, pickLocalized } from "./js/i18n.js?v=20261231a";
+  import { requireAuth } from "./js/auth-guard.js?v=20261231a";
   import {
     todayId, idToDate, startOfWeekId, startOfMonthId, startOfYearId, shiftDays, daySpan,
     getGeneralConfig, getDaysInRange, aggregateDays, Categories, PaymentMethods,
     listInventoryItems, inventoryStatus, getOrdersInRange, ItemCategories, ItemSubCategories,
     Suppliers, SubCategories, listDebits, customerKeyFor
-  } from "./js/db.js?v=20261230a";
-  import { formatMoney, escapeHtml } from "./js/ui.js?v=20261230a";
+  } from "./js/db.js?v=20261231a";
+  import { formatMoney, escapeHtml } from "./js/ui.js?v=20261231a";
 
   initI18n();
   let period = "month";
@@ -172,7 +172,7 @@
     if (base === null) return "";
     const good = goodWhenUp ? base >= 0 : base <= 0;
     const arrow = base >= 0 ? "▲" : "▼";
-    const color = good ? "#2F5D42" : "#AE4B3C";
+    const color = good ? "#0B7A4D" : "#B42339";
     const bg = good ? "#E7F1EA" : "#FBEAE7";
     const suffix = isPoint ? " pt" : "%";
     return `<span style="display:inline-flex; align-items:center; gap:4px; margin-top:8px; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700; background:${bg}; color:${color};">${arrow} ${Math.abs(base).toFixed(1)}${suffix}</span>`;
@@ -308,7 +308,7 @@
     const mixBar = document.getElementById("mix-bar");
     const mixLegend = document.getElementById("mix-legend");
     if (pmEntries.length && agg.salesTotal > 0) {
-      const palette = ["#2F5D42", "#2E6B7A", "#C2862C", "#8C6DA8", "#AE4B3C"];
+      const palette = ["#5B3DF5", "#1D5FBF", "#D98A14", "#0B7A4D", "#B42339"];
       mixBar.innerHTML = pmEntries.map(([, v], i) => `<div style="width:${((v.amount / agg.salesTotal) * 100).toFixed(1)}%; background:${palette[i % palette.length]};"></div>`).join("");
       mixLegend.innerHTML = pmEntries.map(([, v], i) => `
         <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px;">
@@ -362,7 +362,7 @@
     renderDeep();
   });
 
-  const PALETTE = ["#2F5D42", "#2E6B7A", "#C2862C", "#8C6DA8", "#AE4B3C", "#6B8F71"];
+  const PALETTE = ["#5B3DF5", "#1D5FBF", "#D98A14", "#0B7A4D", "#B42339", "#8A6CF0"];
   function card(title, caption, body, extra = "") {
     return `<div class="card" style="padding:20px 24px; ${extra}">
       <div style="font-weight:600; font-size:14.5px; margin-bottom:2px;">${title}</div>

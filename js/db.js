@@ -42,7 +42,7 @@ import {
   db, ref, get, set, update, remove, push,
   query, orderByChild, orderByKey, startAt, endAt,
   serverTimestamp, runTransaction
-} from "./firebase.js?v=20261230a";
+} from "./firebase.js?v=20261231a";
 
 // ---------- dates ----------
 

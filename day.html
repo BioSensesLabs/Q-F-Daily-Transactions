@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Today — Qidra wu Fakhara</title>
 <link rel="icon" href="assets/favicon.ico">
-<link rel="stylesheet" href="css/styles.css?v=20261230a">
+<link rel="stylesheet" href="css/styles.css?v=20261231a">
 </head>
 <body>
 <div class="app-shell">
@@ -35,10 +35,10 @@
         <div class="avatar" data-user-initials>··</div>
         <div>
           <div style="font-size:13px; font-weight:500;" data-user-name>…</div>
-          <div style="font-size:11px; color:rgba(242,244,239,0.5);" data-user-role data-i18n="role_cashier">Cashier</div>
+          <div style="font-size:11px; color:var(--muted);" data-user-role data-i18n="role_cashier">Cashier</div>
         </div>
       </div>
-      <a href="#" data-signout style="font-size:12.5px; color:rgba(242,244,239,0.55);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span data-i18n="nav_signout">Sign out</span></a>
+      <a href="#" data-signout style="font-size:13px; font-weight:600; color:var(--ink-soft);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span data-i18n="nav_signout">Sign out</span></a>
     </div>
   </div>
 
@@ -137,20 +137,20 @@
 
       </div>
 
-      <div style="background:var(--ink); border-radius:12px; padding:22px 26px; display:flex; flex-wrap:wrap; gap:28px; color:#F2F4EF;">
+      <div style="background:var(--night); border-radius:18px; padding:22px 26px; display:flex; flex-wrap:wrap; gap:28px; color:#F2F4EF;">
         <div>
-          <div style="font-size:11.5px; color:rgba(242,244,239,0.6); margin-bottom:4px;" data-i18n="day_total_sales">Total sales</div>
+          <div style="font-size:11.5px; color:var(--muted); margin-bottom:4px;" data-i18n="day_total_sales">Total sales</div>
           <div class="mono" style="font-size:19px; font-weight:600;"><span data-currency></span> <span id="sum-sales">0.000</span></div>
           <div id="sum-sales-split" style="font-size:11px; color:rgba(242,244,239,0.55); margin-top:2px;"></div>
         </div>
         <div>
-          <div style="font-size:11.5px; color:rgba(242,244,239,0.6); margin-bottom:4px;" data-i18n="day_total_expenses">Total expenses</div>
+          <div style="font-size:11.5px; color:var(--muted); margin-bottom:4px;" data-i18n="day_total_expenses">Total expenses</div>
           <div class="mono" style="font-size:19px; font-weight:600;"><span data-currency></span> <span id="sum-expenses">0.000</span></div>
           <div id="sum-expenses-split" style="font-size:11px; color:rgba(242,244,239,0.55); margin-top:2px;"></div>
         </div>
         <div>
-          <div style="font-size:11.5px; color:rgba(242,244,239,0.6); margin-bottom:4px;" data-i18n="day_net_so_far">Net so far</div>
-          <div class="mono" style="font-size:19px; font-weight:600; color:#9ED6B2;"><span id="sum-net">+0.000</span></div>
+          <div style="font-size:11.5px; color:var(--muted); margin-bottom:4px;" data-i18n="day_net_so_far">Net so far</div>
+          <div class="mono" style="font-size:19px; font-weight:600; color:#8FE3B8;"><span id="sum-net">+0.000</span></div>
         </div>
         <div style="margin-inline-start:auto; align-self:center;">
           <a href="reports.html" style="font-size:13px; font-weight:600; color:var(--accent);" data-i18n="day_view_reports">View full reports →</a>
@@ -160,121 +160,128 @@
   </div>
 </div>
 
-<!-- Add order modal -->
+<!-- Add order: cashier screen (menu on the left, cart on the right) -->
 <div class="modal-overlay" id="sale-modal" style="display:none;">
-  <div class="modal" style="max-width:520px;">
-    <h3 id="order-modal-title" data-i18n="day_add_sale">+ Add order</h3>
+  <div class="modal pos-modal">
+    <section class="pos-menu" aria-label="Menu">
+      <div class="pos-menu-head">
+        <div style="flex:1; min-width:0;">
+          <h3 id="order-modal-title" data-i18n="day_add_sale">+ Add order</h3>
+          <div class="pos-menu-sub" data-i18n="pos_hint">Pick a category, then tap a size to add</div>
+        </div>
+        <button type="button" class="icon-btn pos-close" data-close-modal aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div id="pos-cats" class="pos-cats" role="tablist"></div>
+      <div id="pos-grid" class="pos-grid"></div>
+    </section>
 
-    <div id="book-date-field" style="display:none;" class="field">
-      <label class="field-label" data-i18n="book_date">Order date</label>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-        <button type="button" class="time-quick-chip" data-book-days="1" data-i18n="book_tomorrow">Tomorrow</button>
-        <button type="button" class="time-quick-chip" data-book-days="2" data-i18n="book_in2">In 2 days</button>
-        <button type="button" class="time-quick-chip" data-book-days="3" data-i18n="book_in3">In 3 days</button>
-        <button type="button" class="time-quick-chip" data-book-days="7" data-i18n="book_in7">Next week</button>
-      </div>
-      <input type="date" id="book-date">
-    </div>
+    <aside class="pos-cart">
+      <div class="pos-cart-body">
+        <div class="ff-seg" role="group">
+          <button type="button" class="ff-seg-btn" id="ff-pickup-btn" data-ff="pickup">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            <span data-i18n="fulfillment_pickup">Pick-up</span>
+          </button>
+          <button type="button" class="ff-seg-btn" id="ff-delivery-btn" data-ff="delivery">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            <span data-i18n="fulfillment_delivery">Delivery</span>
+          </button>
+        </div>
 
-    <div id="order-lines"></div>
-    <button type="button" class="btn-add-item" id="add-order-line-btn">
-      <span class="btn-add-item-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
-      <span data-i18n="order_add_line">+ Add item</span>
-    </button>
+        <div id="book-date-field" style="display:none;" class="field">
+          <label class="field-label" data-i18n="book_date">Order date</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <button type="button" class="time-quick-chip" data-book-days="1" data-i18n="book_tomorrow">Tomorrow</button>
+            <button type="button" class="time-quick-chip" data-book-days="2" data-i18n="book_in2">In 2 days</button>
+            <button type="button" class="time-quick-chip" data-book-days="3" data-i18n="book_in3">In 3 days</button>
+            <button type="button" class="time-quick-chip" data-book-days="7" data-i18n="book_in7">Next week</button>
+          </div>
+          <input type="date" id="book-date">
+        </div>
 
-    <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-top:1px solid var(--line-soft); margin-bottom:14px;">
-      <span style="font-size:13px; color:var(--ink-soft);" data-i18n="order_total">Order total</span>
-      <span class="mono" style="font-size:17px; font-weight:700;" id="order-total-display">0.000</span>
-    </div>
+        <div class="pos-lines-wrap">
+          <div id="order-lines"></div>
+          <div id="order-lines-empty" class="pos-lines-empty" data-i18n="pos_cart_empty">No items yet. Tap an item on the menu to add it.</div>
+        </div>
 
-    <div style="display:flex; gap:10px;">
-      <div class="field" style="flex:1;">
-        <label class="field-label" data-i18n="order_phone">Mobile number</label>
-        <input type="tel" inputmode="tel" id="order-phone" placeholder="07XXXXXXXX" autocomplete="off">
-      </div>
-      <div class="field" style="flex:1;">
-        <label class="field-label" data-i18n="order_customer">Customer name (optional)</label>
-        <input type="text" id="order-customer">
-      </div>
-    </div>
-    <div id="customer-hint" style="display:none; margin:-6px 0 12px; font-size:12px; font-weight:600; color:var(--primary);"></div>
-    <div class="field">
-      <label class="field-label" data-i18n="order_description">Description (optional)</label>
-      <input type="text" id="order-description">
-    </div>
-    <div class="field">
-      <label class="field-label" data-i18n="order_fulfillment">Delivery or pick-up</label>
-      <div style="display:flex; gap:8px;">
-        <button type="button" class="ff-seg-btn" id="ff-pickup-btn" data-ff="pickup">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-          <span data-i18n="fulfillment_pickup">Pick-up</span>
-        </button>
-        <button type="button" class="ff-seg-btn" id="ff-delivery-btn" data-ff="delivery">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-          <span data-i18n="fulfillment_delivery">Delivery</span>
-        </button>
-      </div>
-    </div>
-    <div id="delivery-location-field" style="display:none;">
-      <div class="field">
-        <label class="field-label" data-i18n="order_address">Delivery address / location</label>
-        <textarea id="order-address" rows="2" data-i18n-ph="order_address_ph" placeholder="Area, street, building, landmark…"></textarea>
-      </div>
-      <div class="field">
-        <label class="field-label" data-i18n="order_map_link">Map link (optional)</label>
-        <input type="url" id="order-map-link" placeholder="https://maps.google.com/…">
-      </div>
-    </div>
+        <div style="display:flex; gap:10px;">
+          <div class="field" style="flex:1; min-width:0;">
+            <label class="field-label" data-i18n="order_phone">Mobile number</label>
+            <input type="tel" inputmode="tel" id="order-phone" placeholder="07XXXXXXXX" autocomplete="off">
+          </div>
+          <div class="field" style="flex:1; min-width:0;">
+            <label class="field-label" data-i18n="order_customer">Customer name (optional)</label>
+            <input type="text" id="order-customer">
+          </div>
+        </div>
+        <div id="customer-hint" class="customer-hint" style="display:none;"></div>
 
-    <div class="field">
-      <label class="field-label" data-i18n="order_delivery_time">Ready at (optional)</label>
-      <p style="margin:-4px 0 8px; font-size:11.5px; color:var(--muted);" data-i18n="order_ready_time_hint">When the order should be ready — for pick-up or delivery alike</p>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-        <button type="button" class="time-quick-chip" data-mins="0" data-i18n="order_ready_now">Now</button>
-        <button type="button" class="time-quick-chip" data-mins="15">+15m</button>
-        <button type="button" class="time-quick-chip" data-mins="30">+30m</button>
-        <button type="button" class="time-quick-chip" data-mins="60">+1h</button>
-        <button type="button" class="time-quick-chip" data-mins="120">+2h</button>
+        <div id="delivery-location-field" style="display:none;">
+          <div class="field">
+            <label class="field-label" data-i18n="order_address">Delivery address / location</label>
+            <textarea id="order-address" rows="2" data-i18n-ph="order_address_ph" placeholder="Area, street, building, landmark…"></textarea>
+          </div>
+          <div class="field">
+            <label class="field-label" data-i18n="order_map_link">Map link (optional)</label>
+            <input type="url" id="order-map-link" placeholder="https://maps.google.com/…">
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" data-i18n="order_delivery_time">Ready at (optional)</label>
+          <div style="display:flex; gap:7px; flex-wrap:wrap; margin-bottom:8px;">
+            <button type="button" class="time-quick-chip" data-mins="0" data-i18n="order_ready_now">Now</button>
+            <button type="button" class="time-quick-chip" data-mins="15">+15m</button>
+            <button type="button" class="time-quick-chip" data-mins="30">+30m</button>
+            <button type="button" class="time-quick-chip" data-mins="60">+1h</button>
+            <button type="button" class="time-quick-chip" data-mins="120">+2h</button>
+          </div>
+          <input type="time" id="order-delivery-time">
+        </div>
+
+        <div class="field">
+          <label class="field-label" data-i18n="order_description">Description (optional)</label>
+          <input type="text" id="order-description">
+        </div>
+        <div class="field">
+          <label class="field-label" data-i18n="order_packaging">Packaging method</label>
+          <div id="order-packaging-chips" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+        </div>
       </div>
-      <input type="time" id="order-delivery-time">
-    </div>
-    <div class="field">
-      <label class="field-label" data-i18n="order_packaging">Packaging method</label>
-      <div id="order-packaging-chips" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
-    </div>
-    <div class="field">
-      <label class="field-label" data-i18n="col_paid_via">Paid via</label>
-      <div id="order-payment-chips" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
-    </div>
-    <div style="display:flex; align-items:center; justify-content:space-between; padding:4px 2px 14px;">
-      <span style="font-size:13px; font-weight:600; color:var(--ink-soft);" data-i18n="order_paid">Paid already</span>
-      <button type="button" id="order-paid-toggle" class="toggle on" data-paid="true"><span class="knob"></span></button>
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-outline" data-close-modal data-i18n="common_cancel">Cancel</button>
-      <button class="btn btn-primary" id="save-sale-btn" data-i18n="common_save">Save</button>
-    </div>
+
+      <div class="pos-cart-foot">
+        <div class="field" style="margin-bottom:0;">
+          <label class="field-label" data-i18n="col_paid_via">Paid via</label>
+          <div id="order-payment-chips" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <span style="font-size:14px; font-weight:600;" data-i18n="order_paid">Paid already</span>
+          <button type="button" id="order-paid-toggle" class="toggle on" data-paid="true"><span class="knob"></span></button>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:baseline;">
+          <span style="font-size:14px; font-weight:600; color:var(--ink-soft);" data-i18n="order_total">Order total</span>
+          <span style="font-size:24px; font-weight:600;"><span class="mono" id="order-total-display">0.000</span></span>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-outline" style="flex:1;" data-close-modal data-i18n="common_cancel">Cancel</button>
+          <button class="btn btn-primary" style="flex:1.5;" id="save-sale-btn" data-i18n="common_save">Save</button>
+        </div>
+      </div>
+    </aside>
   </div>
 </div>
 
 <!-- One order line row template (cloned via JS) -->
 <template id="order-line-template">
-  <div class="order-line" style="display:flex; gap:10px; align-items:flex-end; margin-bottom:10px;">
-    <div class="field" style="flex:2; margin-bottom:0;">
-      <label class="field-label" data-i18n="col_item">Item</label>
-      <button type="button" class="line-item-btn">
-        <span class="line-item-label is-placeholder" data-i18n="order_choose_item">Choose item…</span>
-      </button>
+  <div class="order-line pos-line">
+    <div class="pos-line-name"><span class="line-item-label"></span></div>
+    <div class="pos-stepper">
+      <button type="button" class="qty-dec" aria-label="−">−</button>
+      <input type="number" class="line-qty" value="1" min="1" step="1" aria-label="Qty">
+      <button type="button" class="qty-inc" aria-label="+">+</button>
     </div>
-    <div class="field" style="flex:1; margin-bottom:0;">
-      <label class="field-label" data-i18n="col_qty">Qty</label>
-      <input type="number" class="line-qty" value="1" min="1" step="1">
-    </div>
-    <div class="field" style="flex:1; margin-bottom:0;">
-      <label class="field-label" data-i18n="col_amount">Amount</label>
-      <input type="number" class="line-amount" step="0.001">
-    </div>
-    <button type="button" class="icon-btn danger line-remove" style="margin-bottom:10px; flex-shrink:0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
+    <input type="number" class="line-amount mono" step="0.001" aria-label="Amount">
+    <button type="button" class="icon-btn danger line-remove"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
   </div>
 </template>
 
@@ -342,17 +349,17 @@
 </div>
 
 <script type="module">
-  import { initI18n, getLocale, pickLocalized, t } from "./js/i18n.js?v=20261230a";
-  import { icon } from "./js/icons.js?v=20261230a";
-  import { requireAuth } from "./js/auth-guard.js?v=20261230a";
-  import { auth } from "./js/firebase.js?v=20261230a";
+  import { initI18n, getLocale, pickLocalized, t } from "./js/i18n.js?v=20261231a";
+  import { icon } from "./js/icons.js?v=20261231a";
+  import { requireAuth } from "./js/auth-guard.js?v=20261231a";
+  import { auth } from "./js/firebase.js?v=20261231a";
   import {
     todayId, shiftDays, getGeneralConfig, getDay, openDay, PaymentMethods, PackagingMethods, Categories,
     SubCategories, Suppliers, ItemCategories, ItemSubCategories, listOrders, listExpenses, addOrder, updateOrder, removeOrder,
     addExpense, updateExpense, removeExpense,
     listCustomers, normalizePhone, listFutureOrders, addFutureOrder, updateFutureOrder, removeFutureOrder, confirmFutureOrder
-  } from "./js/db.js?v=20261230a";
-  import { formatMoney, showToast, confirmDialog, escapeHtml } from "./js/ui.js?v=20261230a";
+  } from "./js/db.js?v=20261231a";
+  import { formatMoney, showToast, confirmDialog, escapeHtml } from "./js/ui.js?v=20261231a";
 
   initI18n();
 
@@ -702,8 +709,57 @@
       total += Number(row.querySelector(".line-amount").value) || 0;
     });
     document.getElementById("order-total-display").textContent = money(total);
+    updateCartEmpty();
     return total;
   }
+
+  function updateCartEmpty() {
+    const empty = !document.querySelector("#order-lines .order-line");
+    document.getElementById("order-lines-empty").style.display = empty ? "block" : "none";
+  }
+
+  // ---------- cashier menu: category tabs + item cards with size buttons ----------
+  let posCatId = null;
+  function renderPosMenu() {
+    const cats = itemCategories.filter((c) => itemsForCategory(c.id).length);
+    if (!cats.some((c) => c.id === posCatId)) posCatId = cats[0] ? cats[0].id : null;
+    document.getElementById("pos-cats").innerHTML = cats.map((c) =>
+      `<button type="button" role="tab" class="pos-cat${c.id === posCatId ? " active" : ""}" aria-selected="${c.id === posCatId}" data-pos-cat="${c.id}">${escapeHtml(pickLocalized(c, "name"))}</button>`).join("");
+    const grid = document.getElementById("pos-grid");
+    grid.innerHTML = itemsForCategory(posCatId).map((it) => {
+      const keys = sizeKeysFor(it);
+      const name = escapeHtml(pickLocalized(it, "name"));
+      const btns = keys.length
+        ? keys.map((k) => `<button type="button" class="pos-opt" data-pos-item="${it.id}" data-size="${k}"><span>${t("size_" + k)}</span><span class="mono">${formatMoney(it.sizes[k])}</span></button>`).join("")
+        : `<button type="button" class="pos-opt" data-pos-item="${it.id}" data-size=""><span>${t("common_add")}</span><span class="mono">${formatMoney(it.price || 0)}</span></button>`;
+      return `<div class="pos-card"><div class="pos-card-head"><span class="pos-card-initial">${escapeHtml((pickLocalized(it, "name") || "?").trim().charAt(0))}</span><span class="pos-card-name">${name}</span></div><div class="pos-opts">${btns}</div></div>`;
+    }).join("") || `<div class="empty-state" style="grid-column:1/-1;"><span>${t("common_none")}</span></div>`;
+  }
+  document.getElementById("pos-cats").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pos-cat]");
+    if (b) { posCatId = b.dataset.posCat; renderPosMenu(); }
+  });
+  document.getElementById("pos-grid").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pos-item]");
+    if (!b) return;
+    const it = menuItems.find((m) => m.id === b.dataset.posItem);
+    if (!it) return;
+    const size = b.dataset.size || "";
+    const rows = [...document.querySelectorAll("#order-lines .order-line")];
+    const hit = rows.find((r) => r.dataset.itemId === it.id && (r.dataset.size || "") === size);
+    if (hit) {
+      const input = hit.querySelector(".line-qty");
+      input.value = (Number(input.value) || 1) + 1;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      return;
+    }
+    const tpl = document.getElementById("order-line-template");
+    const row = tpl.content.firstElementChild.cloneNode(true);
+    wireLineRemoveTitle(row);
+    document.getElementById("order-lines").appendChild(row);
+    setRowItem(row, it, size);
+    row.scrollIntoView({ block: "nearest" });
+  });
 
   // Appends a blank line and immediately opens the picker for it — the "+ Add
   // item" flow. The row is removed again if the cashier backs out without
@@ -742,7 +798,6 @@
     return row;
   }
 
-  document.getElementById("add-order-line-btn").addEventListener("click", addOrderLine);
 
   document.getElementById("order-lines").addEventListener("input", (e) => {
     const row = e.target.closest(".order-line");
@@ -757,10 +812,18 @@
     if (e.target.closest(".line-remove")) {
       e.target.closest(".order-line").remove();
       recalcOrderTotal();
+      updateCartEmpty();
       return;
     }
-    const pickBtn = e.target.closest(".line-item-btn");
-    if (pickBtn) openItemPicker(pickBtn.closest(".order-line"));
+    const dec = e.target.closest(".qty-dec"), inc = e.target.closest(".qty-inc");
+    if (dec || inc) {
+      const row = e.target.closest(".order-line");
+      const input = row.querySelector(".line-qty");
+      const q = (Number(input.value) || 1) + (inc ? 1 : -1);
+      if (q < 1) { row.remove(); recalcOrderTotal(); updateCartEmpty(); return; }
+      input.value = q;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
   });
 
   // ---------- fulfillment segment, ready-time quick-picks, payment & packaging chips, paid switch ----------
@@ -876,9 +939,8 @@
     document.getElementById("order-lines").innerHTML = "";
     if (order && order.items && order.items.length) {
       order.items.forEach((l) => addOrderLineFilled(l));
-    } else {
-      addOrderLine();
     }
+    renderPosMenu();
     renderPaymentChips(order ? order.paymentMethodId : null);
     renderPackagingChips(order ? order.packagingMethodId : null);
     document.getElementById("order-customer").value = order ? (order.customerName || "") : "";

@@ -1,7 +1,7 @@
 // Small shared UI helpers: toast, confirm dialog, smooth collapsible groups,
 // and money formatting. Kept dependency-light (only icons.js).
 
-import { icon } from "./icons.js?v=20261230a";
+import { icon } from "./icons.js?v=20261231a";
 
 export function formatMoney(n) {
   const num = Number(n) || 0;

@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sign in — Qidra wu Fakhara</title>
 <link rel="icon" href="assets/favicon.ico">
-<link rel="stylesheet" href="css/styles.css?v=20261230a">
+<link rel="stylesheet" href="css/styles.css?v=20261231a">
 <style>
   .login-wrap { min-height: 100vh; display: flex; flex-wrap: wrap; }
   .login-brand {
-    flex: 1 1 420px; min-width: 320px; background: var(--ink); color: #F2F4EF;
+    flex: 1 1 420px; min-width: 320px; background: var(--night); color: #F2F4EF;
     padding: 64px 56px; display: flex; flex-direction: column; justify-content: space-between;
     position: relative; overflow: hidden;
   }
@@ -19,11 +19,12 @@
   }
   .login-brand::after {
     content: ""; position: absolute; left: -80px; bottom: -140px; width: 300px; height: 300px;
-    border-radius: 50%; background: rgba(47,93,66,0.5);
+    border-radius: 50%; background: rgba(91,61,245,0.55);
   }
   html[dir="rtl"] .login-brand::before { right: auto; left: -120px; }
   html[dir="rtl"] .login-brand::after { left: auto; right: -80px; }
   .login-brand > * { position: relative; }
+  .login-brand .sidebar-brand-name { color: #fff; }
   .login-form-col { flex: 1 1 420px; min-width: 320px; display: flex; align-items: center; justify-content: center; padding: 56px 32px; }
   .login-form { width: 100%; max-width: 380px; }
   .login-bullet { display: flex; align-items: center; gap: 11px; font-size: 13px; color: rgba(242,244,239,0.72); }
@@ -93,9 +94,9 @@
 </div>
 
 <script type="module">
-  import { initI18n } from "./js/i18n.js?v=20261230a";
-  import { auth, signInWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail } from "./js/firebase.js?v=20261230a";
-  import { showToast } from "./js/ui.js?v=20261230a";
+  import { initI18n } from "./js/i18n.js?v=20261231a";
+  import { auth, signInWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail } from "./js/firebase.js?v=20261231a";
+  import { showToast } from "./js/ui.js?v=20261231a";
 
   initI18n();
 
