@@ -46,7 +46,7 @@ import {
   db, ref, get, set, update, remove, push,
   query, orderByChild, orderByKey, startAt, endAt,
   serverTimestamp, runTransaction
-} from "./firebase.js?v=20261231c";
+} from "./firebase.js?v=20261231e";
 
 // ---------- dates ----------
 
@@ -129,6 +129,22 @@ export async function getGeneralConfig() {
 
 export async function saveGeneralConfig(data) {
   await update(ref(db, "config/general"), data);
+}
+
+// ---------- config: receipt (what is printed on customer receipts) ----------
+
+export const DEFAULT_RECEIPT = {
+  nameEn: "Qidra wu Fakhara", nameAr: "قدرة و فخارة", address: "", phone: "", taxNo: "",
+  footer: "Thank you for your visit · شكراً لزيارتكم", showLogo: true, showCashier: true, showCustomer: true
+};
+
+export async function getReceiptConfig() {
+  const snap = await get(ref(db, "config/receipt"));
+  return { ...DEFAULT_RECEIPT, ...(snap.exists() ? snap.val() : {}) };
+}
+
+export async function saveReceiptConfig(data) {
+  await update(ref(db, "config/receipt"), data);
 }
 
 // ---------- config: items / categories / sub-categories / suppliers / payment methods ----------
@@ -369,6 +385,11 @@ function applyExpenseEffect(totals, effect, sign) {
 
 // ---------- orders (replaces the old single-line "sales") ----------
 
+export async function getOrder(dayId, orderId) {
+  const snap = await get(ref(db, `dayOrders/${dayId}/${orderId}`));
+  return snap.exists() ? { id: orderId, ...snap.val() } : null;
+}
+
 export async function listOrders(dayId) {
   const snap = await get(query(ref(db, `dayOrders/${dayId}`), orderByChild("createdAt")));
   return snapToArray(snap).reverse(); // newest first
@@ -518,8 +539,15 @@ export async function addOrder(dayId, order) {
   const costing = await costOrderLines(normalized.items);
   normalized = { ...normalized, items: costing.items, cost: costing.cost, stockUsed: costing.stockUsed };
   const orderRef = push(ref(db, `dayOrders/${dayId}`));
+  // Running order number for the day (1, 2, 3 …), printed on receipts and kitchen tickets.
+  let orderNo = null;
+  try {
+    const seq = await runTransaction(ref(db, `days/${dayId}/orderSeq`), (v) => (Number(v) || 0) + 1);
+    orderNo = seq && seq.snapshot ? Number(seq.snapshot.val()) || null : null;
+  } catch (_) { /* numbering is optional */ }
   await set(orderRef, {
     ...normalized,
+    ...(orderNo ? { orderNo } : {}),
     createdBy: order.createdBy || null,
     createdAt: serverTimestamp()
   });

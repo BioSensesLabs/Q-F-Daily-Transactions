@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Customers — Qidra wu Fakhara</title>
 <link rel="icon" href="assets/favicon.ico">
-<link rel="stylesheet" href="css/styles.css?v=20261231c">
+<link rel="stylesheet" href="css/styles.css?v=20261231e">
 </head>
 <body>
 <div class="app-shell">
@@ -24,6 +24,7 @@
       <a href="customers.html" class="active"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i18n="nav_customers">Customers</span></a>
       <a href="debits.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><line x1="9" y1="7" x2="16" y2="7"/><line x1="9" y1="11" x2="14" y2="11"/></svg><span data-i18n="nav_debits">Debits</span></a>
       <a href="reports.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="20" x2="5" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="19" y1="20" x2="19" y2="14"/><line x1="3" y1="20" x2="21" y2="20"/></svg><span data-i18n="nav_reports">Reports</span></a>
+      <a href="printing.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><span data-i18n="nav_printing">Printing</span></a>
       <div class="sidebar-divider" data-admin-only></div>
       <div class="sidebar-section-label" data-admin-only data-i18n="nav_admin">Admin</div>
       <a href="recipes.html" data-admin-only><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16"/><path d="M6 9v6a6 6 0 0 0 12 0V9"/><path d="M2 9h2"/><path d="M20 9h2"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg><span data-i18n="nav_recipes">Recipes &amp; costing</span></a>
@@ -81,11 +82,11 @@
   </div>
 </div>
 <script type="module">
-  import { initI18n, getLocale, t } from "./js/i18n.js?v=20261231c";
-  import { requireAuth } from "./js/auth-guard.js?v=20261231c";
-  import { getGeneralConfig, listCustomers, listAllCustomerOrders, updateCustomer, removeCustomer } from "./js/db.js?v=20261231c";
-  import { formatMoney, showToast, confirmDialog, escapeHtml, formatDate } from "./js/ui.js?v=20261231c";
-  import { icon } from "./js/icons.js?v=20261231c";
+  import { initI18n, getLocale, t } from "./js/i18n.js?v=20261231e";
+  import { requireAuth } from "./js/auth-guard.js?v=20261231e";
+  import { getGeneralConfig, listCustomers, listAllCustomerOrders, updateCustomer, removeCustomer } from "./js/db.js?v=20261231e";
+  import { formatMoney, showToast, confirmDialog, escapeHtml, formatDate } from "./js/ui.js?v=20261231e";
+  import { icon } from "./js/icons.js?v=20261231e";
 
   initI18n();
   let currency = "JD", isAdmin = false, customers = [], orderIdx = {}, sortBy = "recent", editingKey = null;

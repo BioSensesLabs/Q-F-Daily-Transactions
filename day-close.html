@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Close day — Qidra wu Fakhara</title>
 <link rel="icon" href="assets/favicon.ico">
-<link rel="stylesheet" href="css/styles.css?v=20261231c">
+<link rel="stylesheet" href="css/styles.css?v=20261231e">
 <style>
   body { background: #EAEDE6; }
   .close-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 48px 24px; }
@@ -46,6 +46,7 @@
 
       <div style="display:flex; gap:12px;">
         <a href="day.html" id="cancel-link" class="btn btn-outline" style="flex:1; justify-content:center;" data-i18n="close_cancel">Cancel</a>
+        <button class="btn btn-outline" id="print-report-btn" style="flex:1; justify-content:center;" data-i18n="close_print">Print day report</button>
         <button class="btn" id="confirm-close-btn" style="flex:1.4; justify-content:center; background:var(--ink); color:#fff;" data-i18n="close_confirm">Confirm &amp; close day</button>
       </div>
 
@@ -57,10 +58,11 @@
 </div>
 
 <script type="module">
-  import { initI18n, getLocale, t } from "./js/i18n.js?v=20261231c";
-  import { requireAuth } from "./js/auth-guard.js?v=20261231c";
-  import { todayId, getGeneralConfig, getDay, closeDay } from "./js/db.js?v=20261231c";
-  import { formatMoney, showToast, formatDateWithWeekday } from "./js/ui.js?v=20261231c";
+  import { initI18n, getLocale, t } from "./js/i18n.js?v=20261231e";
+  import { requireAuth } from "./js/auth-guard.js?v=20261231e";
+  import { todayId, getGeneralConfig, getDay, closeDay } from "./js/db.js?v=20261231e";
+  import { formatMoney, showToast, formatDateWithWeekday } from "./js/ui.js?v=20261231e";
+  import { printDayReport } from "./js/print.js?v=20261231e";
 
   initI18n();
 
@@ -80,6 +82,7 @@
   document.getElementById("cancel-link").href = `day.html?date=${dayId}`;
   let currentUser = null;
   let expected = 0;
+  let dayDoc = null;
 
   function money(n) { return formatMoney(n); }
 
@@ -107,6 +110,7 @@
     document.getElementById("count-prefix").textContent = general.currencySymbol || "JD";
 
     const day = await getDay(dayId);
+    dayDoc = day;
     if (!day || day.status !== "open") {
       showToast("No open day to close");
       window.location.href = `day.html?date=${dayId}`;
@@ -126,6 +130,10 @@
   });
 
   document.getElementById("counted-input").addEventListener("input", updateVariance);
+
+  document.getElementById("print-report-btn").addEventListener("click", () => {
+    if (dayDoc) printDayReport(dayDoc, dayId, { counted: Number(document.getElementById("counted-input").value) || 0 });
+  });
 
   document.getElementById("confirm-close-btn").addEventListener("click", async () => {
     const countedCash = document.getElementById("counted-input").value;

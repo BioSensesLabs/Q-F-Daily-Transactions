@@ -462,3 +462,5 @@ textarea { resize: vertical; min-height: 44px; }
 .pos-line .line-amount { width: 84px; }
 .pos-stepper button { width: 32px; }
 .line-note-btn { width: 34px; height: 34px; }
+
+.main .field { margin-bottom: 14px; }
