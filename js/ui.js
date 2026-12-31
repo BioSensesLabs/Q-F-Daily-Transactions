@@ -1,7 +1,7 @@
 // Small shared UI helpers: toast, confirm dialog, smooth collapsible groups,
 // and money formatting. Kept dependency-light (only icons.js).
 
-import { icon } from "./icons.js?v=20261231h";
+import { icon } from "./icons.js?v=20261231l";
 
 // All dates are shown as DD/MM/YYYY (Latin digits, no month names), in both
 // languages. Accepts a "YYYY-MM-DD" day id, a Date, or a timestamp.

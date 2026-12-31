@@ -46,7 +46,7 @@ import {
   db, ref, get, set, update, remove, push,
   query, orderByChild, orderByKey, startAt, endAt,
   serverTimestamp, runTransaction
-} from "./firebase.js?v=20261231h";
+} from "./firebase.js?v=20261231l";
 
 // ---------- dates ----------
 
@@ -188,6 +188,45 @@ export const PackagingMethods = collectionHelpers("packagingMethods");
 export const ItemCategories = collectionHelpers("itemCategories");
 export const ItemSubCategories = collectionHelpers("itemSubCategories"); // { categoryId, nameEn, nameAr, price, active }
 
+// ---------- admin: reset data ----------
+
+// Counts what a reset would remove (days, or one day's orders/expenses).
+export async function resetPreview(dayId) {
+  if (dayId) {
+    const [o, e] = await Promise.all([get(ref(db, `dayOrders/${dayId}`)), get(ref(db, `dayExpenses/${dayId}`))]);
+    let orders = 0, expenses = 0;
+    o.forEach(() => { orders++; }); e.forEach(() => { expenses++; });
+    const day = await get(ref(db, `days/${dayId}`));
+    return { days: day.exists() ? 1 : 0, orders, expenses };
+  }
+  const days = await get(ref(db, "days"));
+  let n = 0, first = null, last = null;
+  days.forEach((c) => { n++; if (!first || c.key < first) first = c.key; if (!last || c.key > last) last = c.key; });
+  return { days: n, first, last };
+}
+
+// Admin only (see database.rules.json). Stock levels are NOT touched.
+//   all-days:  days (opening/closing), orders, expenses, customers' order history  (+ optional extras)
+//   one day:   that day's opening/closing, orders, expenses, activity log, customers' history entries
+export async function resetData({ dayId = null, activityLog = true, booked = false, customers = false, debits = false } = {}) {
+  if (dayId) {
+    const nulls = {
+      [`days/${dayId}`]: null, [`dayOrders/${dayId}`]: null, [`dayExpenses/${dayId}`]: null, [`orderLog/${dayId}`]: null,
+      ...(booked ? { [`futureOrders/${dayId}`]: null } : {})
+    };
+    const co = await get(ref(db, "customerOrders"));
+    co.forEach((cust) => { cust.forEach((row) => { if (row.key.startsWith(dayId + "_")) nulls[`customerOrders/${cust.key}/${row.key}`] = null; }); });
+    await update(ref(db), nulls);
+    return;
+  }
+  const nodes = ["days", "dayOrders", "dayExpenses", "customerOrders"];
+  if (activityLog) nodes.push("orderLog");
+  if (booked) nodes.push("futureOrders");
+  if (customers) nodes.push("customers");
+  if (debits) nodes.push("debits");
+  for (const n of nodes) await remove(ref(db, n));
+}
+
 // ---------- users ----------
 
 export async function listUsers() {
@@ -206,6 +245,15 @@ export async function createUserDoc(uid, data) {
 
 export async function updateUserDoc(uid, data) {
   await update(ref(db, `users/${uid}`), data);
+}
+
+// Username -> sign-in address. Readable without signing in (one name at a time), written by admins only.
+export async function getUsernameEntry(username) {
+  const snap = await get(ref(db, `usernames/${username}`));
+  return snap.exists() ? snap.val() : null;
+}
+export async function setUsernameEntry(username, entry) {
+  await set(ref(db, `usernames/${username}`), entry);
 }
 
 // ---------- days ----------

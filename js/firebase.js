@@ -5,11 +5,12 @@ import {
   initializeApp, getApps,
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut,
   createUserWithEmailAndPassword, updatePassword, sendPasswordResetEmail,
+  reauthenticateWithCredential, EmailAuthProvider,
   getDatabase, ref, get, set, update, remove, push,
   query, orderByChild, orderByKey, startAt, endAt,
   serverTimestamp, runTransaction
-} from "./vendor/firebase.js?v=20261231h"; // Firebase 10.14.1, bundled locally (was loaded from gstatic)
-import { firebaseConfig } from "./firebase-config.js?v=20261231h";
+} from "./vendor/firebase.js?v=20261231l"; // Firebase 10.14.1, bundled locally (was loaded from gstatic)
+import { firebaseConfig } from "./firebase-config.js?v=20261231l";
 
 export const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 export const auth = getAuth(app);
@@ -30,6 +31,7 @@ export function getSecondaryAuth() {
 export {
   onAuthStateChanged, signInWithEmailAndPassword, signOut,
   createUserWithEmailAndPassword, updatePassword, sendPasswordResetEmail,
+  reauthenticateWithCredential, EmailAuthProvider,
   ref, get, set, update, remove, push,
   query, orderByChild, orderByKey, startAt, endAt,
   serverTimestamp, runTransaction

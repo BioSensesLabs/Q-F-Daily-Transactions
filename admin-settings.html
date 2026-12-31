@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <title>Settings — Qidra wu Fakhara</title>
 <link rel="icon" href="assets/favicon.ico">
-<link rel="stylesheet" href="css/styles.css?v=20261231h">
+<link rel="stylesheet" href="css/styles.css?v=20261231l">
 <style>
   .cat-chip { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 13px; border-radius:9px; background:#F6F7F3; border:1px solid var(--line-soft); font-size:13px; }
 </style>
@@ -68,6 +68,7 @@
       <button data-tab="payments"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg><span data-i18n="settings_tab_payments">Payment methods</span></button>
       <button data-tab="packaging"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg><span data-i18n="settings_tab_packaging">Packaging methods</span></button>
       <button data-tab="info"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09c0 .68.39 1.29 1 1.51.6.22 1.3.1 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06c-.43.52-.55 1.22-.33 1.82.22.61.83 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.68 0-1.29.39-1.51 1Z"/></svg><span data-i18n="settings_tab_info">Restaurant info</span></button>
+      <button data-tab="reset"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg><span data-i18n="settings_tab_reset">Reset data</span></button>
     </div>
 
     <!-- Menu categories (separate from the shared Categories below, which are for supplies) -->
@@ -120,6 +121,28 @@
       <div id="packaging-list"></div>
       <div style="padding:16px 0 8px;">
         <button class="btn-link" id="add-packaging-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n="settings_add_packaging">Add packaging method</span></button>
+      </div>
+    </div>
+
+    <!-- Reset data -->
+    <div id="tab-reset" style="display:none; max-width:640px;">
+      <div class="card" style="padding:22px 24px; margin-bottom:20px;">
+        <div style="font-weight:700; font-size:15px; margin-bottom:4px;" data-i18n="reset_day_title">Clear one day</div>
+        <div style="font-size:13px; color:var(--ink-soft); margin-bottom:14px;" data-i18n="reset_day_desc">Removes that day's opening and closing, orders and expenses, and its activity log, so the day can be opened again from scratch.</div>
+        <div style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
+          <div style="flex:1; min-width:180px;"><label class="field-label" data-i18n="reset_pick_day">Day</label><input type="date" id="reset-day"></div>
+          <button class="btn" id="reset-day-btn" style="background:var(--danger); color:#fff;" data-i18n="reset_day_btn">Clear this day</button>
+        </div>
+      </div>
+      <div class="card" style="padding:22px 24px; border:1px solid #F3C4CC;">
+        <div style="font-weight:700; font-size:15px; margin-bottom:4px; color:var(--danger);" data-i18n="reset_all_title">Clear everything and start fresh</div>
+        <div style="font-size:13px; color:var(--ink-soft); margin-bottom:14px;" data-i18n="reset_all_desc">Always cleared: every day's opening and closing, all orders, all expenses, and each customer's order history. Your menu, categories, suppliers, recipes, users and settings are kept.</div>
+        <label class="reset-opt"><input type="checkbox" id="reset-opt-log" checked><span data-i18n="reset_opt_log">Activity log (voids, refunds, discounts)</span></label>
+        <label class="reset-opt"><input type="checkbox" id="reset-opt-booked"><span data-i18n="reset_opt_booked">Booked future orders</span></label>
+        <label class="reset-opt"><input type="checkbox" id="reset-opt-customers"><span data-i18n="reset_opt_customers">Customers (names, phones, addresses)</span></label>
+        <label class="reset-opt"><input type="checkbox" id="reset-opt-debits"><span data-i18n="reset_opt_debits">Debits</span></label>
+        <div style="font-size:12.5px; color:var(--accent-ink); background:var(--accent-wash); border-radius:10px; padding:10px 12px; margin:14px 0;" data-i18n="reset_stock_note">Stock levels are not changed: ingredients taken by cleared orders are not returned. Correct them in Inventory if needed.</div>
+        <button class="btn" id="reset-all-btn" style="background:var(--danger); color:#fff;" data-i18n="reset_all_btn">Clear everything</button>
       </div>
     </div>
 
@@ -211,12 +234,16 @@
   </div>
 </div>
 
+<style>
+  .reset-opt { display:flex; align-items:center; gap:10px; padding:7px 0; font-size:13.5px; cursor:pointer; }
+  .reset-opt input { width:auto; min-height:0; accent-color:var(--primary); }
+</style>
 <script type="module">
-  import { initI18n, t, pickLocalized } from "./js/i18n.js?v=20261231h";
-  import { requireAuth } from "./js/auth-guard.js?v=20261231h";
-  import { Categories, SubCategories, Suppliers, PaymentMethods, PackagingMethods, ItemCategories, ItemSubCategories, importItemCatalog, getGeneralConfig, saveGeneralConfig } from "./js/db.js?v=20261231h";
-  import { formatMoney, showToast, confirmDialog, alertDialog, wireSmoothDetails } from "./js/ui.js?v=20261231h";
-  import { icon } from "./js/icons.js?v=20261231h";
+  import { initI18n, t, pickLocalized } from "./js/i18n.js?v=20261231l";
+  import { requireAuth } from "./js/auth-guard.js?v=20261231l";
+  import { Categories, SubCategories, Suppliers, PaymentMethods, PackagingMethods, ItemCategories, ItemSubCategories, importItemCatalog, getGeneralConfig, saveGeneralConfig, resetData, resetPreview } from "./js/db.js?v=20261231l";
+  import { formatMoney, formatDate, showToast, confirmDialog, alertDialog, wireSmoothDetails } from "./js/ui.js?v=20261231l";
+  import { icon } from "./js/icons.js?v=20261231l";
 
   initI18n();
   let currencySymbol = "JD";
@@ -226,7 +253,7 @@
   let currentUser = null;
 
   // ---------- tabs ----------
-  const tabs = ["itemCategories", "itemSubCategories", "categories", "subcategories", "suppliers", "payments", "packaging", "info"];
+  const tabs = ["itemCategories", "itemSubCategories", "categories", "subcategories", "suppliers", "payments", "packaging", "reset", "info"];
   document.getElementById("tabs").addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-tab]");
     if (!btn) return;
@@ -234,6 +261,56 @@
       document.getElementById("tab-" + name).style.display = name === btn.dataset.tab ? "" : "none";
     });
     document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("active", b === btn));
+  });
+
+  // ---------- reset data ----------
+  // Asks the admin to type RESET before anything is deleted.
+  function askTyped(title, message) {
+    return new Promise((resolve) => {
+      const o = document.createElement("div");
+      o.className = "modal-overlay";
+      o.innerHTML = `<div class="modal" role="alertdialog" aria-modal="true">
+        <h3 style="color:var(--danger);">${title}</h3>
+        <p class="modal-sub" style="margin-bottom:14px;">${message}</p>
+        <label class="field-label">${t("reset_type_hint")}</label>
+        <input type="text" id="typed-word" autocomplete="off" autocapitalize="characters" dir="ltr">
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" data-act="cancel">${t("common_cancel")}</button>
+          <button type="button" class="btn" data-act="ok" disabled style="background:var(--danger); color:#fff; opacity:.5;">${t("reset_confirm_btn")}</button>
+        </div></div>`;
+      document.body.appendChild(o);
+      const input = o.querySelector("#typed-word"), ok = o.querySelector('[data-act="ok"]');
+      input.addEventListener("input", () => { const good = input.value.trim().toUpperCase() === "RESET"; ok.disabled = !good; ok.style.opacity = good ? 1 : .5; });
+      const done = (v) => { o.remove(); resolve(v); };
+      o.addEventListener("click", (e) => { const act = e.target.getAttribute("data-act"); if (act === "cancel" || e.target === o) done(false); if (act === "ok" && !ok.disabled) done(true); });
+      input.focus();
+    });
+  }
+
+  document.getElementById("reset-day-btn").addEventListener("click", async () => {
+    const dayId = document.getElementById("reset-day").value;
+    if (!dayId) { showToast(t("reset_pick_day_first"), "danger"); return; }
+    const pv = await resetPreview(dayId);
+    if (!pv.days && !pv.orders && !pv.expenses) { showToast(t("reset_day_none"), "danger"); return; }
+    const msg = t("reset_day_confirm").replace("{date}", formatDate(dayId)).replace("{orders}", pv.orders).replace("{expenses}", pv.expenses);
+    if (!(await askTyped(t("reset_day_btn"), msg))) return;
+    try { await resetData({ dayId, booked: false }); showToast(t("reset_done")); }
+    catch (err) { console.error(err); showToast(t("common_error"), "danger"); }
+  });
+
+  document.getElementById("reset-all-btn").addEventListener("click", async () => {
+    const pv = await resetPreview(null);
+    const opts = {
+      activityLog: document.getElementById("reset-opt-log").checked,
+      booked: document.getElementById("reset-opt-booked").checked,
+      customers: document.getElementById("reset-opt-customers").checked,
+      debits: document.getElementById("reset-opt-debits").checked
+    };
+    const range = pv.days ? ` (${formatDate(pv.first)} – ${formatDate(pv.last)})` : "";
+    const msg = t("reset_all_confirm").replace("{days}", pv.days).replace("{range}", range);
+    if (!(await askTyped(t("reset_all_btn"), msg))) return;
+    try { await resetData(opts); showToast(t("reset_done")); }
+    catch (err) { console.error(err); showToast(t("common_error"), "danger"); }
   });
 
   // ---------- categories ----------

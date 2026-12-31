@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <title>Reports — Qidra wu Fakhara</title>
 <link rel="icon" href="assets/favicon.ico">
-<link rel="stylesheet" href="css/styles.css?v=20261231h">
+<link rel="stylesheet" href="css/styles.css?v=20261231l">
 </head>
 <body>
 <div class="app-shell">
@@ -147,15 +147,15 @@
 </div>
 
 <script type="module">
-  import { initI18n, getLocale, t, pickLocalized } from "./js/i18n.js?v=20261231h";
-  import { requireAuth } from "./js/auth-guard.js?v=20261231h";
+  import { initI18n, getLocale, t, pickLocalized } from "./js/i18n.js?v=20261231l";
+  import { requireAuth } from "./js/auth-guard.js?v=20261231l";
   import {
     todayId, idToDate, startOfWeekId, startOfMonthId, startOfYearId, shiftDays, daySpan,
     getGeneralConfig, getDaysInRange, aggregateDays, Categories, PaymentMethods,
     listInventoryItems, inventoryStatus, getOrdersInRange, orderKept, ItemCategories, ItemSubCategories,
     Suppliers, SubCategories, listDebits, customerKeyFor
-  } from "./js/db.js?v=20261231h";
-  import { formatMoney, escapeHtml, formatDate } from "./js/ui.js?v=20261231h";
+  } from "./js/db.js?v=20261231l";
+  import { formatMoney, escapeHtml, formatDate } from "./js/ui.js?v=20261231l";
 
   initI18n();
   let period = "month";
