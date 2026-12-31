@@ -46,7 +46,7 @@ import {
   db, ref, get, set, update, remove, push,
   query, orderByChild, orderByKey, startAt, endAt,
   serverTimestamp, runTransaction
-} from "./firebase.js?v=20261231l";
+} from "./firebase.js?v=20261231n";
 
 // ---------- dates ----------
 
@@ -473,7 +473,7 @@ function normalizeOrder(order) {
     customerPhone: normalizePhone(order.customerPhone),
     deliveryAddress: order.deliveryAddress || "",
     deliveryMapLink: order.deliveryMapLink || "",
-    description: order.description || "",
+    description: String(order.description || "").slice(0, 500),
     fulfillment: order.fulfillment || "pickup",
     deliveryTime: order.deliveryTime || null,
     packagingMethodId: order.packagingMethodId || null,

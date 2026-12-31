@@ -1,7 +1,7 @@
 // "Change password" for the signed-in user: a link above Sign out on every page, and its pop-up.
-import { auth, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "./firebase.js?v=20261231l";
-import { t } from "./i18n.js?v=20261231l";
-import { showToast } from "./ui.js?v=20261231l";
+import { auth, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "./firebase.js?v=20261231n";
+import { t } from "./i18n.js?v=20261231n";
+import { showToast } from "./ui.js?v=20261231n";
 
 function buildModal() {
   const m = document.createElement("div");
@@ -48,7 +48,7 @@ export function injectChangePassword() {
     const a = document.createElement("a");
     a.href = "#";
     a.setAttribute("data-changepw", "");
-    a.setAttribute("style", (so.getAttribute("style") || "") + "; display:block; margin-bottom:6px;");
+    a.className = "side-btn";
     a.textContent = t("account_change_password");
     a.addEventListener("click", (e) => {
       e.preventDefault();

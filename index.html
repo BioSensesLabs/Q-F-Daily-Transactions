@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <title>Sign in — Qidra wu Fakhara</title>
 <link rel="icon" href="assets/favicon.ico">
-<link rel="stylesheet" href="css/styles.css?v=20261231l">
+<link rel="stylesheet" href="css/styles.css?v=20261231n">
 <style>
   .login-wrap { min-height: 100vh; display: flex; flex-wrap: wrap; }
   .login-brand {
@@ -66,7 +66,7 @@
     <form class="login-form" id="login-form">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;">
         <div class="page-title" style="font-size:24px; margin-bottom:0;" data-i18n="login_title">Sign in</div>
-        <button type="button" class="lang-toggle" data-lang-toggle style="color:var(--ink-soft); border-color:var(--line);">AR</button>
+        <button type="button" class="lang-toggle" data-lang-toggle>AR</button>
       </div>
       <div class="page-subtitle" data-i18n="login_subtitle">Use the account your manager set up for you.</div>
 
@@ -86,7 +86,7 @@
         <a href="#" id="forgot-link" style="font-size:13px;" data-i18n="login_forgot">Forgot password?</a>
       </div>
 
-      <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:13px;" id="login-submit">
+      <button type="submit" class="btn btn-primary" style="width:100%;" id="login-submit">
         <span data-i18n="login_submit">Sign in</span>
       </button>
 
@@ -101,10 +101,10 @@
 </div>
 
 <script type="module">
-  import { initI18n } from "./js/i18n.js?v=20261231l";
-  import { auth, signInWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail } from "./js/firebase.js?v=20261231l";
-  import { getUsernameEntry } from "./js/db.js?v=20261231l";
-  import { showToast } from "./js/ui.js?v=20261231l";
+  import { initI18n } from "./js/i18n.js?v=20261231n";
+  import { auth, signInWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail } from "./js/firebase.js?v=20261231n";
+  import { getUsernameEntry } from "./js/db.js?v=20261231n";
+  import { showToast } from "./js/ui.js?v=20261231n";
 
   initI18n();
 

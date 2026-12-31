@@ -98,7 +98,7 @@ export function receiptBody(o, c) {
     <hr>
     <div class="row"><span>${bi("Payment", "الدفع")}</span><span dir="auto">${esc(o.paymentMethodName || "")}</span></div>
     <div class="c b" style="margin-top:4px">${o.paid === false ? "NOT PAID · غير مدفوع" : "PAID · مدفوع"}</div>
-    ${o.description ? `<div class="sub" dir="auto" style="margin-top:4px">${esc(o.description)}</div>` : ""}
+    ${o.description ? `<div class="sub" dir="auto" style="margin-top:4px; white-space:pre-line">** ${esc(o.description)}</div>` : ""}
     <hr>
     <div class="c foot" dir="auto">${esc(r.footer || "")}</div>
   </div>`;
@@ -117,7 +117,7 @@ export function kitchenBody(o, c) {
     <hr class="solid">
     ${o.customerName ? `<div class="b" dir="auto">${esc(o.customerName)}</div>` : ""}
     ${items}
-    ${o.description ? `<hr><div class="k-note" dir="auto">${esc(o.description)}</div>` : ""}
+    ${o.description ? `<hr><div class="sub b">WHOLE ORDER · لكل الطلب</div><div class="k-note" dir="auto" style="white-space:pre-line">${esc(o.description)}</div>` : ""}
     <hr>
     <div class="row sub"><span>${stamp(o.createdAt)}</span>${o.createdByName ? `<span dir="auto">${esc(o.createdByName)}</span>` : ""}</div>
   </div>`;
@@ -158,5 +158,5 @@ export function reportBody(day, dayId, c, extra = {}) {
 export const DEMO_ORDER = {
   orderNo: 7, createdAt: Date.now(), createdByName: "Test", fulfillment: "delivery", deliveryAddress: "Amman, Abdoun", customerName: "Sami", customerPhone: "0790000000",
   items: [{ itemName: "Fakhara · Large", qty: 2, unitPrice: 5.5, amount: 11, note: "no onions" }, { itemName: "حمص", qty: 1, unitPrice: 2.5, amount: 2.5 }],
-  subtotal: 13.5, discountAmount: 1.35, amount: 12.15, paymentMethodName: "Cash", paid: true, deliveryTime: "14:30"
+  subtotal: 13.5, discountAmount: 1.35, amount: 12.15, paymentMethodName: "Cash", paid: true, deliveryTime: "14:30", description: "extra bread"
 };

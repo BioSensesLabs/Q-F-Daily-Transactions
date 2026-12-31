@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <title>Today — Qidra wu Fakhara</title>
 <link rel="icon" href="assets/favicon.ico">
-<link rel="stylesheet" href="css/styles.css?v=20261231l">
+<link rel="stylesheet" href="css/styles.css?v=20261231n">
 </head>
 <body>
 <div class="app-shell">
@@ -48,7 +48,7 @@
           <div style="font-size:11px; color:var(--muted);" data-user-role data-i18n="role_cashier">Cashier</div>
         </div>
       </div>
-      <a href="#" data-signout style="font-size:13px; font-weight:600; color:var(--ink-soft);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span data-i18n="nav_signout">Sign out</span></a>
+      <a href="#" data-signout class="side-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span data-i18n="nav_signout">Sign out</span></a>
     </div>
   </div>
 
@@ -81,10 +81,10 @@
       <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:flex-end; justify-content:space-between; margin-bottom:24px;">
         <div>
           <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
-            <a href="calendar.html" id="back-to-calendar" style="font-size:12.5px; color:var(--ink-soft);">← <span data-i18n="nav_calendar">Calendar</span></a>
-            <button type="button" class="btn-link" id="prev-day-btn" style="font-size:12.5px;">‹</button>
+            <a href="calendar.html" id="back-to-calendar" class="btn-link"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span data-i18n="nav_calendar">Calendar</span></a>
+            <button type="button" class="btn-nav btn-nav-sm" id="prev-day-btn" aria-label="Previous day"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>
             <div id="date-label" style="font-size:12.5px; color:var(--ink-soft);"></div>
-            <button type="button" class="btn-link" id="next-day-btn" style="font-size:12.5px;">›</button>
+            <button type="button" class="btn-nav btn-nav-sm" id="next-day-btn" aria-label="Next day"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button>
           </div>
           <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
             <div class="page-title" style="margin-bottom:0;" data-i18n="day_title">Today's till</div>
@@ -123,26 +123,26 @@
 
 
         <div class="card" style="padding:18px 20px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; margin-bottom:12px;">
             <div class="section-head">
               <span class="section-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2h16v20l-3-2-2 2-2-2-2 2-2-2-2 2-3-2Z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="12" y2="15"/></svg></span>
               <div style="font-weight:600; font-size:14.5px;"><span data-i18n="day_sales">Orders</span> <span style="color:var(--muted); font-weight:500;">· <span id="sales-count">0</span> <span data-i18n="day_entries">entries</span></span></div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-sm" id="book-order-btn" style="background:#F6F7F3; color:var(--ink-soft);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span data-i18n="book_button">Book for later</span></button>
-            <button class="btn btn-sm" id="add-sale-btn" style="background:var(--primary-wash); color:var(--primary);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n="day_add_sale">Add order</span></button>
+            <button class="btn btn-sm btn-outline" id="book-order-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span data-i18n="book_button">Book for later</span></button>
+            <button class="btn btn-sm btn-primary" id="add-sale-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n="day_add_sale">Add order</span></button>
             </div>
           </div>
           <div class="entry-list" id="sales-rows"></div>
         </div>
 
         <div class="card" style="padding:18px 20px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; margin-bottom:12px;">
             <div class="section-head">
               <span class="section-icon accent"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1Z"/><path d="M16 5H5a2 2 0 0 0 0 4"/><circle cx="16.5" cy="12.5" r="1.3" fill="currentColor" stroke="none"/></svg></span>
               <div style="font-weight:600; font-size:14.5px;"><span data-i18n="day_expenses">Expenses</span> <span style="color:var(--muted); font-weight:500;">· <span id="expenses-count">0</span> <span data-i18n="day_entries">entries</span></span></div>
             </div>
-            <button class="btn btn-sm" id="add-expense-btn" style="background:var(--accent-wash); color:var(--accent-ink);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n="day_add_expense">Add expense</span></button>
+            <button class="btn btn-sm btn-accent" id="add-expense-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n="day_add_expense">Add expense</span></button>
           </div>
           <div class="entry-list" id="expenses-rows"></div>
         </div>
@@ -216,6 +216,11 @@
           <div id="order-lines-empty" class="pos-lines-empty" data-i18n="pos_cart_empty">No items yet. Tap an item on the menu to add it.</div>
         </div>
 
+        <div class="field">
+          <label class="field-label" for="order-description" data-i18n="order_description">Order customization (optional)</label>
+          <textarea id="order-description" rows="2" maxlength="500" dir="auto" data-i18n-ph="order_description_ph" placeholder="For the whole order, e.g. extra bread, cutlery for 4"></textarea>
+        </div>
+
         <div style="display:flex; gap:10px;">
           <div class="field" style="flex:1; min-width:0;">
             <label class="field-label" data-i18n="order_phone">Mobile number</label>
@@ -252,7 +257,7 @@
         </div>
 
         <div class="disc-wrap">
-        <button type="button" class="btn-link" id="disc-toggle" style="align-self:flex-start; min-height:32px;"><span id="disc-toggle-label" data-i18n="disc_add">% Add discount</span></button>
+        <button type="button" class="btn-link" id="disc-toggle" style="align-self:flex-start;"><span id="disc-toggle-label" data-i18n="disc_add">% Add discount</span></button>
         <div id="disc-panel" class="disc-panel" style="display:none;">
           <div style="display:flex; gap:8px; align-items:center;">
             <div class="ff-seg" style="margin:0; flex:0 0 auto;">
@@ -263,10 +268,6 @@
           </div>
           <input type="text" id="disc-reason" maxlength="200" data-i18n-ph="disc_reason_ph" placeholder="Reason (required), e.g. loyal customer">
         </div>
-        </div>
-        <div class="field">
-          <label class="field-label" data-i18n="order_description">Description (optional)</label>
-          <input type="text" id="order-description">
         </div>
         <div class="field">
           <label class="field-label" data-i18n="order_packaging">Packaging method</label>
@@ -308,9 +309,8 @@
       <button type="button" class="qty-inc" aria-label="+">+</button>
     </div>
     <input type="number" class="line-amount mono" step="0.001" aria-label="Amount">
-    <button type="button" class="icon-btn line-note-btn" aria-label="Note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
     <button type="button" class="icon-btn danger line-remove"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
-    <input type="text" class="line-note" maxlength="200" data-i18n-ph="line_note_ph" placeholder="Note, e.g. no onions" style="display:none; flex:0 0 100%;">
+    <input type="text" class="line-note" maxlength="200" dir="auto" data-i18n-ph="line_note_ph" placeholder="Customize this item, e.g. no onions" style="flex:0 0 100%;">
   </div>
 </template>
 
@@ -400,18 +400,18 @@
 </div>
 
 <script type="module">
-  import { printReceipt, printKitchenTicket, autoPrintOrder } from "./js/print.js?v=20261231l";
-  import { initI18n, getLocale, pickLocalized, t } from "./js/i18n.js?v=20261231l";
-  import { icon } from "./js/icons.js?v=20261231l";
-  import { requireAuth } from "./js/auth-guard.js?v=20261231l";
-  import { auth } from "./js/firebase.js?v=20261231l";
+  import { printReceipt, printKitchenTicket, autoPrintOrder } from "./js/print.js?v=20261231n";
+  import { initI18n, getLocale, pickLocalized, t } from "./js/i18n.js?v=20261231n";
+  import { icon } from "./js/icons.js?v=20261231n";
+  import { requireAuth } from "./js/auth-guard.js?v=20261231n";
+  import { auth } from "./js/firebase.js?v=20261231n";
   import {
     todayId, shiftDays, getGeneralConfig, getDay, openDay, PaymentMethods, PackagingMethods, Categories,
     SubCategories, Suppliers, ItemCategories, ItemSubCategories, listOrders, getOrder, listExpenses, addOrder, updateOrder, removeOrder, voidOrder, refundOrder, orderKept, orderNet, refundedTotal, discountAmountFor,
     addExpense, updateExpense, removeExpense,
     listCustomers, normalizePhone, listFutureOrders, addFutureOrder, updateFutureOrder, removeFutureOrder, confirmFutureOrder
-  } from "./js/db.js?v=20261231l";
-  import { formatMoney, showToast, confirmDialog, escapeHtml, formatDateWithWeekday, keepAwake } from "./js/ui.js?v=20261231l";
+  } from "./js/db.js?v=20261231n";
+  import { formatMoney, showToast, confirmDialog, escapeHtml, formatDateWithWeekday, keepAwake } from "./js/ui.js?v=20261231n";
 
   initI18n();
   keepAwake();
@@ -669,8 +669,7 @@
       if (voided) meta.unshift(`<span class="entry-meta-chip chip-bad">${icon("x", { size: 12 })}<span>${t("order_voided")}${o.voidReason ? " · " + escapeHtml(o.voidReason) : ""}</span></span>`);
       if (!voided && dAmt > 0) meta.push(`<span class="entry-meta-chip chip-warn">${icon("tag", { size: 12 })}<span>${t("order_discount")} −${money(dAmt)}${o.discount.reason ? " · " + escapeHtml(o.discount.reason) : ""}</span></span>`);
       if (!voided && refunded > 0) meta.push(`<span class="entry-meta-chip chip-bad">${icon("exchange", { size: 12 })}<span>${t(kept <= 0 ? "order_refunded" : "order_part_refunded")} −${money(refunded)}</span></span>`);
-      const notes = (o.items || []).filter((l) => l.note).map((l) => `<div class="entry-card-note">${icon("edit", { size: 11 })} ${escapeHtml(l.itemName)}: ${escapeHtml(l.note)}</div>`).join("")
-        + (o.description ? `<div class="entry-card-note">${icon("edit", { size: 11 })} ${escapeHtml(o.description)}</div>` : "");
+      const notes = orderNotesHtml(o);
       const canRefund = !voided && o.paid !== false && kept > 0;
       const actions = voided ? "" : `<span class="row-actions">
           <button class="icon-btn" data-print-order="${o.id}" title="${t("order_print")}" aria-label="${t("order_print")}">${icon("printer", { size: 16 })}</button>
@@ -851,7 +850,9 @@
     if (!it) return;
     const size = b.dataset.size || "";
     const rows = [...document.querySelectorAll("#order-lines .order-line")];
-    const hit = rows.find((r) => r.dataset.itemId === it.id && (r.dataset.size || "") === size);
+    // A line that already has a customization stays as it is: tapping the same
+    // item again starts a new line, so each one can be customized differently.
+    const hit = rows.find((r) => r.dataset.itemId === it.id && (r.dataset.size || "") === size && !r.querySelector(".line-note").value.trim());
     if (hit) {
       const input = hit.querySelector(".line-qty");
       input.value = (Number(input.value) || 1) + 1;
@@ -873,6 +874,9 @@
     const btn = row.querySelector(".line-remove");
     btn.title = t("order_remove_line");
     btn.setAttribute("aria-label", t("order_remove_line"));
+    const note = row.querySelector(".line-note");
+    note.placeholder = t("line_note_ph");
+    note.setAttribute("aria-label", t("line_note_ph"));
   }
 
   function addOrderLine() {
@@ -898,7 +902,7 @@
     if (l.itemId) label.classList.remove("is-placeholder");
     row.querySelector(".line-qty").value = l.qty;
     row.querySelector(".line-amount").value = Number(l.amount || 0).toFixed(3);
-    if (l.note) { const n = row.querySelector(".line-note"); n.value = l.note; n.style.display = "block"; }
+    if (l.note) { const n = row.querySelector(".line-note"); n.value = l.note; }
     wireLineRemoveTitle(row);
     document.getElementById("order-lines").appendChild(row);
     return row;
@@ -919,13 +923,6 @@
       e.target.closest(".order-line").remove();
       recalcOrderTotal();
       updateCartEmpty();
-      return;
-    }
-    const noteBtn = e.target.closest(".line-note-btn");
-    if (noteBtn) {
-      const input = noteBtn.closest(".order-line").querySelector(".line-note");
-      input.style.display = input.style.display === "none" ? "block" : "none";
-      if (input.style.display === "block") input.focus();
       return;
     }
     const dec = e.target.closest(".qty-dec"), inc = e.target.closest(".qty-inc");
@@ -1357,6 +1354,12 @@
     });
   });
 
+  // Item customizations, then the whole-order one.
+  function orderNotesHtml(o) {
+    return (o.items || []).filter((l) => l.note).map((l) => `<div class="entry-card-note">${icon("edit", { size: 11 })} ${escapeHtml(l.itemName)}: ${escapeHtml(l.note)}</div>`).join("")
+      + (o.description ? `<div class="entry-card-note">${icon("edit", { size: 11 })} ${t("order_note_label")}: ${escapeHtml(o.description)}</div>` : "");
+  }
+
   async function renderBookings() {
     try { bookingsCache = await listFutureOrders(dayId); } catch (err) { bookingsCache = []; console.warn("bookings unavailable", err); }
     const card = document.getElementById("bookings-card");
@@ -1371,7 +1374,7 @@
       <div class="entry-card" style="background:#fff;">
         <div class="entry-card-main">
           <div class="entry-card-title">${orderItemsText(o)}</div>
-          <div class="entry-card-meta">${orderMetaChips(o).join("")}</div>
+          <div class="entry-card-meta">${orderMetaChips(o).join("")}</div>${orderNotesHtml(o)}
         </div>
         <div class="entry-card-side">
           <span class="mono entry-card-amount">${money(o.amount)}</span>

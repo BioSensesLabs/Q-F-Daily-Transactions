@@ -1,7 +1,7 @@
 // Small shared UI helpers: toast, confirm dialog, smooth collapsible groups,
 // and money formatting. Kept dependency-light (only icons.js).
 
-import { icon } from "./icons.js?v=20261231l";
+import { icon } from "./icons.js?v=20261231n";
 
 // All dates are shown as DD/MM/YYYY (Latin digits, no month names), in both
 // languages. Accepts a "YYYY-MM-DD" day id, a Date, or a timestamp.
@@ -62,15 +62,14 @@ export function confirmDialog(message, opts = {}) {
   return new Promise((resolve) => {
     const overlay = document.createElement("div");
     overlay.className = "modal-overlay";
-    const okClass = opts.danger ? "btn btn-primary" : "btn btn-primary";
-    const okStyle = opts.danger ? ' style="background:var(--danger);box-shadow:inset 0 1px 0 rgba(255,255,255,0.2),0 6px 16px -8px rgba(174,75,60,0.5);"' : "";
+    const okClass = opts.danger ? "btn btn-danger" : "btn btn-primary";
     overlay.innerHTML = `
       <div class="modal" role="alertdialog" aria-modal="true">
         ${opts.title ? `<h3>${opts.title}</h3>` : ""}
         <p class="modal-sub" style="margin-bottom:0;">${message}</p>
         <div class="modal-actions">
           <button type="button" class="btn btn-outline" data-act="cancel">${opts.cancelLabel || "Cancel"}</button>
-          <button type="button" class="${okClass}" data-act="ok"${okStyle}>${opts.okLabel || "Confirm"}</button>
+          <button type="button" class="${okClass}" data-act="ok">${opts.okLabel || "Confirm"}</button>
         </div>
       </div>`;
     document.body.appendChild(overlay);

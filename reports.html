@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <title>Reports — Qidra wu Fakhara</title>
 <link rel="icon" href="assets/favicon.ico">
-<link rel="stylesheet" href="css/styles.css?v=20261231l">
+<link rel="stylesheet" href="css/styles.css?v=20261231n">
 </head>
 <body>
 <div class="app-shell">
@@ -48,7 +48,7 @@
           <div style="font-size:11px; color:var(--muted);" data-user-role data-i18n="role_cashier">Cashier</div>
         </div>
       </div>
-      <a href="#" data-signout style="font-size:13px; font-weight:600; color:var(--ink-soft);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span data-i18n="nav_signout">Sign out</span></a>
+      <a href="#" data-signout class="side-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span data-i18n="nav_signout">Sign out</span></a>
     </div>
   </div>
 
@@ -147,15 +147,15 @@
 </div>
 
 <script type="module">
-  import { initI18n, getLocale, t, pickLocalized } from "./js/i18n.js?v=20261231l";
-  import { requireAuth } from "./js/auth-guard.js?v=20261231l";
+  import { initI18n, getLocale, t, pickLocalized } from "./js/i18n.js?v=20261231n";
+  import { requireAuth } from "./js/auth-guard.js?v=20261231n";
   import {
     todayId, idToDate, startOfWeekId, startOfMonthId, startOfYearId, shiftDays, daySpan,
     getGeneralConfig, getDaysInRange, aggregateDays, Categories, PaymentMethods,
     listInventoryItems, inventoryStatus, getOrdersInRange, orderKept, ItemCategories, ItemSubCategories,
     Suppliers, SubCategories, listDebits, customerKeyFor
-  } from "./js/db.js?v=20261231l";
-  import { formatMoney, escapeHtml, formatDate } from "./js/ui.js?v=20261231l";
+  } from "./js/db.js?v=20261231n";
+  import { formatMoney, escapeHtml, formatDate } from "./js/ui.js?v=20261231n";
 
   initI18n();
   let period = "month";
@@ -570,7 +570,7 @@
         </div>
         <div style="font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:10px;">${t("deep_top_owed_parties")}</div>
         <div style="display:flex; flex-direction:column; gap:11px;">${parties.map(([n, v]) => hbar(escapeHtml(n), `${cur()} ${money(v)}`, v / parties[0][1] * 100, "var(--danger)")).join("") || `<div style="color:var(--muted); font-size:13px;">—</div>`}</div>
-        <a href="debits.html" class="btn-link" style="display:inline-block; margin-top:14px;">${t("deep_open_debits")}</a>`, "height:100%;")}</div>
+        <a href="debits.html" class="btn-link" style="margin-top:14px;">${t("deep_open_debits")}</a>`, "height:100%;")}</div>
     </div>`);
 
     document.getElementById("deep").innerHTML = out.join("");

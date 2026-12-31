@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <title>Settings — Qidra wu Fakhara</title>
 <link rel="icon" href="assets/favicon.ico">
-<link rel="stylesheet" href="css/styles.css?v=20261231l">
+<link rel="stylesheet" href="css/styles.css?v=20261231n">
 <style>
   .cat-chip { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 13px; border-radius:9px; background:#F6F7F3; border:1px solid var(--line-soft); font-size:13px; }
 </style>
@@ -51,7 +51,7 @@
           <div style="font-size:11px; color:var(--muted);" data-user-role data-i18n="role_admin">Admin</div>
         </div>
       </div>
-      <a href="#" data-signout style="font-size:13px; font-weight:600; color:var(--ink-soft);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span data-i18n="nav_signout">Sign out</span></a>
+      <a href="#" data-signout class="side-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span data-i18n="nav_signout">Sign out</span></a>
     </div>
   </div>
 
@@ -78,7 +78,7 @@
         <button class="btn btn-sm btn-outline" id="import-item-catalog-btn"><span data-i18n="settings_import_menu_btn">Import menu catalog</span></button>
       </div>
       <div class="page-subtitle" style="margin:0 0 14px;" data-i18n="settings_item_categories_subtitle">Used for the sale items menu — separate from inventory/expense categories.</div>
-      <div style="display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px;" id="item-categories-grid"></div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(210px,1fr)); gap:10px;" id="item-categories-grid"></div>
     </div>
 
     <!-- Menu sub-categories — each one IS a sellable item, with its own price -->
@@ -92,7 +92,7 @@
     <div class="card" id="tab-categories" style="display:none; padding:18px 20px;">
       <div style="font-weight:600; font-size:14.5px; margin-bottom:14px;" data-i18n="settings_tab_categories">Categories</div>
       <div class="page-subtitle" style="margin:-10px 0 14px;" data-i18n="settings_categories_subtitle">Used for both expense tracking and inventory items.</div>
-      <div style="display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px;" id="categories-grid"></div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(210px,1fr)); gap:10px;" id="categories-grid"></div>
     </div>
 
     <!-- Sub-categories -->
@@ -112,7 +112,7 @@
     <div class="card" id="tab-payments" style="display:none; padding:8px 20px;">
       <div id="payments-list"></div>
       <div style="padding:16px 0 8px;">
-        <button class="btn-link" id="add-payment-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n="settings_add_payment">Add payment method</span></button>
+        <button type="button" class="btn btn-dashed" id="add-payment-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n="settings_add_payment">Add payment method</span></button>
       </div>
     </div>
 
@@ -120,7 +120,7 @@
     <div class="card" id="tab-packaging" style="display:none; padding:8px 20px;">
       <div id="packaging-list"></div>
       <div style="padding:16px 0 8px;">
-        <button class="btn-link" id="add-packaging-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n="settings_add_packaging">Add packaging method</span></button>
+        <button type="button" class="btn btn-dashed" id="add-packaging-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n="settings_add_packaging">Add packaging method</span></button>
       </div>
     </div>
 
@@ -131,7 +131,7 @@
         <div style="font-size:13px; color:var(--ink-soft); margin-bottom:14px;" data-i18n="reset_day_desc">Removes that day's opening and closing, orders and expenses, and its activity log, so the day can be opened again from scratch.</div>
         <div style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
           <div style="flex:1; min-width:180px;"><label class="field-label" data-i18n="reset_pick_day">Day</label><input type="date" id="reset-day"></div>
-          <button class="btn" id="reset-day-btn" style="background:var(--danger); color:#fff;" data-i18n="reset_day_btn">Clear this day</button>
+          <button class="btn btn-danger" id="reset-day-btn" data-i18n="reset_day_btn">Clear this day</button>
         </div>
       </div>
       <div class="card" style="padding:22px 24px; border:1px solid #F3C4CC;">
@@ -142,7 +142,7 @@
         <label class="reset-opt"><input type="checkbox" id="reset-opt-customers"><span data-i18n="reset_opt_customers">Customers (names, phones, addresses)</span></label>
         <label class="reset-opt"><input type="checkbox" id="reset-opt-debits"><span data-i18n="reset_opt_debits">Debits</span></label>
         <div style="font-size:12.5px; color:var(--accent-ink); background:var(--accent-wash); border-radius:10px; padding:10px 12px; margin:14px 0;" data-i18n="reset_stock_note">Stock levels are not changed: ingredients taken by cleared orders are not returned. Correct them in Inventory if needed.</div>
-        <button class="btn" id="reset-all-btn" style="background:var(--danger); color:#fff;" data-i18n="reset_all_btn">Clear everything</button>
+        <button class="btn btn-danger" id="reset-all-btn" data-i18n="reset_all_btn">Clear everything</button>
       </div>
     </div>
 
@@ -239,11 +239,11 @@
   .reset-opt input { width:auto; min-height:0; accent-color:var(--primary); }
 </style>
 <script type="module">
-  import { initI18n, t, pickLocalized } from "./js/i18n.js?v=20261231l";
-  import { requireAuth } from "./js/auth-guard.js?v=20261231l";
-  import { Categories, SubCategories, Suppliers, PaymentMethods, PackagingMethods, ItemCategories, ItemSubCategories, importItemCatalog, getGeneralConfig, saveGeneralConfig, resetData, resetPreview } from "./js/db.js?v=20261231l";
-  import { formatMoney, formatDate, showToast, confirmDialog, alertDialog, wireSmoothDetails } from "./js/ui.js?v=20261231l";
-  import { icon } from "./js/icons.js?v=20261231l";
+  import { initI18n, t, pickLocalized } from "./js/i18n.js?v=20261231n";
+  import { requireAuth } from "./js/auth-guard.js?v=20261231n";
+  import { Categories, SubCategories, Suppliers, PaymentMethods, PackagingMethods, ItemCategories, ItemSubCategories, importItemCatalog, getGeneralConfig, saveGeneralConfig, resetData, resetPreview } from "./js/db.js?v=20261231n";
+  import { formatMoney, formatDate, showToast, confirmDialog, alertDialog, wireSmoothDetails } from "./js/ui.js?v=20261231n";
+  import { icon } from "./js/icons.js?v=20261231n";
 
   initI18n();
   let currencySymbol = "JD";
@@ -276,11 +276,11 @@
         <input type="text" id="typed-word" autocomplete="off" autocapitalize="characters" dir="ltr">
         <div class="modal-actions">
           <button type="button" class="btn btn-outline" data-act="cancel">${t("common_cancel")}</button>
-          <button type="button" class="btn" data-act="ok" disabled style="background:var(--danger); color:#fff; opacity:.5;">${t("reset_confirm_btn")}</button>
+          <button type="button" class="btn btn-danger" data-act="ok" disabled>${t("reset_confirm_btn")}</button>
         </div></div>`;
       document.body.appendChild(o);
       const input = o.querySelector("#typed-word"), ok = o.querySelector('[data-act="ok"]');
-      input.addEventListener("input", () => { const good = input.value.trim().toUpperCase() === "RESET"; ok.disabled = !good; ok.style.opacity = good ? 1 : .5; });
+      input.addEventListener("input", () => { const good = input.value.trim().toUpperCase() === "RESET"; ok.disabled = !good; });
       const done = (v) => { o.remove(); resolve(v); };
       o.addEventListener("click", (e) => { const act = e.target.getAttribute("data-act"); if (act === "cancel" || e.target === o) done(false); if (act === "ok" && !ok.disabled) done(true); });
       input.focus();
@@ -325,7 +325,7 @@
           <button class="icon-btn danger" data-remove="categories" data-id="${c.id}" title="${t("common_remove")}" aria-label="${t("common_remove")}">${icon("trash", { size: 14 })}</button>
         </span>
       </div>`).join("") + `
-      <button class="btn" id="add-category-btn" style="justify-content:center; border:1.5px dashed #C7D0C3; background:transparent; color:var(--primary);">${icon("plus", { size: 14 })}<span data-i18n="settings_add_category">${t("settings_add_category")}</span></button>`;
+      <button type="button" class="btn btn-dashed" id="add-category-btn">${icon("plus", { size: 14 })}<span data-i18n="settings_add_category">${t("settings_add_category")}</span></button>`;
   }
 
   // ---------- sub-categories (grouped by parent category, collapsible) ----------
@@ -369,7 +369,7 @@
       </details>` : "";
 
     document.getElementById("subcategories-grid").innerHTML = groupsHtml + orphanedHtml + `
-      <button class="btn" id="add-subcategory-btn" style="justify-content:center; border:1.5px dashed #C7D0C3; background:transparent; color:var(--primary); margin-top:4px;">${icon("plus", { size: 14 })}<span>${t("settings_add_subcategory")}</span></button>`;
+      <button type="button" class="btn btn-dashed" id="add-subcategory-btn" style="margin-top:4px;">${icon("plus", { size: 14 })}<span>${t("settings_add_subcategory")}</span></button>`;
     wireSmoothDetails(document.getElementById("subcategories-grid"));
   }
 
@@ -385,7 +385,7 @@
           <button class="icon-btn danger" data-remove="itemCategories" data-id="${c.id}" title="${t("common_remove")}" aria-label="${t("common_remove")}">${icon("trash", { size: 14 })}</button>
         </span>
       </div>`).join("") + `
-      <button class="btn" id="add-item-category-btn" style="justify-content:center; border:1.5px dashed #C7D0C3; background:transparent; color:var(--primary);">${icon("plus", { size: 14 })}<span data-i18n="settings_add_item_category">${t("settings_add_item_category")}</span></button>`;
+      <button type="button" class="btn btn-dashed" id="add-item-category-btn">${icon("plus", { size: 14 })}<span data-i18n="settings_add_item_category">${t("settings_add_item_category")}</span></button>`;
   }
 
   // ---------- menu sub-categories (grouped by parent menu category, collapsible) ----------
@@ -449,7 +449,7 @@
       </details>` : "";
 
     document.getElementById("item-subcategories-grid").innerHTML = groupsHtml + orphanedHtml + `
-      <button class="btn" id="add-item-subcategory-btn" style="justify-content:center; border:1.5px dashed #C7D0C3; background:transparent; color:var(--primary); margin-top:4px;">${icon("plus", { size: 14 })}<span data-i18n="settings_add_item_subcategory">${t("settings_add_item_subcategory")}</span></button>`;
+      <button type="button" class="btn btn-dashed" id="add-item-subcategory-btn" style="margin-top:4px;">${icon("plus", { size: 14 })}<span data-i18n="settings_add_item_subcategory">${t("settings_add_item_subcategory")}</span></button>`;
     wireSmoothDetails(document.getElementById("item-subcategories-grid"));
   }
 
@@ -502,7 +502,7 @@
       </details>` : "";
 
     document.getElementById("suppliers-grid").innerHTML = groupsHtml + unmappedHtml + `
-      <button class="btn" id="add-supplier-btn" style="justify-content:center; border:1.5px dashed #C7D0C3; background:transparent; color:var(--primary);">${icon("plus", { size: 14 })}<span>${t("settings_add_supplier")}</span></button>`;
+      <button type="button" class="btn btn-dashed" id="add-supplier-btn">${icon("plus", { size: 14 })}<span>${t("settings_add_supplier")}</span></button>`;
     wireSmoothDetails(document.getElementById("suppliers-grid"));
   }
 
