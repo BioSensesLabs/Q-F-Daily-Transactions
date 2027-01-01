@@ -219,6 +219,11 @@ html[lang="ar"] .page-title { font-family: var(--font-ar); }
 .status-pill.ok, .status-pill-inline.ok { background: var(--ok-wash); color: var(--ok); }
 .status-pill.low, .status-pill-inline.low { background: var(--accent-wash); color: var(--accent-ink); }
 .status-pill.out, .status-pill-inline.out { background: var(--danger-wash); color: var(--danger); }
+/* kitchen progress of an order */
+.status-pill.ks-pending { background: var(--line-soft); color: var(--ink-soft); }
+.status-pill.ks-in_progress { background: var(--accent-wash); color: var(--accent-ink); }
+.status-pill.ks-completed { background: var(--ok-wash); color: var(--ok); }
+.status-pill.ks-delivered { background: var(--cliq-wash); color: var(--cliq); }
 .status-pill-inline { display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
 .status-pill-inline::before { content: ""; width: 7px; height: 7px; border-radius: 999px; background: currentColor; display: inline-block; flex-shrink: 0; }
 

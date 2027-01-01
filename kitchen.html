@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <title>Kitchen — Qidra wu Fakhara</title>
 <link rel="icon" href="assets/favicon.ico">
-<link rel="stylesheet" href="css/styles.css?v=20261231n">
+<link rel="stylesheet" href="css/styles.css?v=20270101a">
 <style>
   .k-grid { display: flex; flex-direction: column; gap: 12px; }
   .k-card {
@@ -35,6 +35,19 @@
   .k-items { font-size: 14px; color: var(--ink); line-height: 1.6; }
   .k-items .qty { font-weight: 700; color: var(--primary); margin-inline-end: 4px; }
   .k-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .k-card.is-delivered { opacity: .62; }
+  .k-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
+  .k-step {
+    min-height: 46px; padding: 6px 8px; border-radius: 12px; border: 1px solid var(--btn-line); background: #fff;
+    color: var(--ink-soft); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+  }
+  .k-step:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+  .k-step.active { border-color: currentColor; box-shadow: 0 0 0 1px currentColor; }
+  .k-step.active.ks-pending { background: var(--line-soft); color: var(--ink-soft); }
+  .k-step.active.ks-in_progress { background: var(--accent-wash); color: var(--accent-ink); }
+  .k-step.active.ks-completed { background: var(--ok-wash); color: var(--ok); }
+  .k-step.active.ks-delivered { background: var(--cliq-wash); color: var(--cliq); }
+  @media (max-width: 620px) { .k-card { flex-wrap: wrap; } .k-body { flex-basis: 100%; } .k-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .k-empty { text-align: center; padding: 60px 20px; color: var(--muted); }
   #clock { font-family: var(--font-mono); font-size: 13px; color: var(--ink-soft); }
 </style>
@@ -89,6 +102,7 @@
       </div>
     </div>
     <div style="height:16px;"></div>
+    <div class="tabs" id="k-filter" style="display:none;"></div>
 
     <div id="loading" style="padding:40px 0; text-align:center; color:var(--muted);" data-i18n="common_loading">Loading…</div>
     <div class="k-grid" id="kitchen-list"></div>
@@ -96,11 +110,11 @@
 </div>
 
 <script type="module">
-  import { initI18n, getLocale, t } from "./js/i18n.js?v=20261231n";
-  import { requireAuth } from "./js/auth-guard.js?v=20261231n";
-  import { formatDateWithWeekday, keepAwake, escapeHtml } from "./js/ui.js?v=20261231n";
-  import { todayId, listOrders } from "./js/db.js?v=20261231n";
-  import { printKitchenTicket, getPrintSettings } from "./js/print.js?v=20261231n";
+  import { initI18n, getLocale, t } from "./js/i18n.js?v=20270101a";
+  import { requireAuth } from "./js/auth-guard.js?v=20270101a";
+  import { formatDateWithWeekday, keepAwake, escapeHtml, showToast } from "./js/ui.js?v=20270101a";
+  import { todayId, listOrders, KITCHEN_STATUSES, kitchenStatusOf, setKitchenStatus } from "./js/db.js?v=20270101a";
+  import { printKitchenTicket, getPrintSettings } from "./js/print.js?v=20270101a";
 
   initI18n();
   keepAwake();
@@ -132,32 +146,60 @@
     return o.fulfillment === "delivery" ? t("fulfillment_delivery") : t("fulfillment_pickup");
   }
 
+  let ordersCache = [], filter = "all", me = {};
+  let writes = 0; // goes up when a tap starts and when it is saved, so an older read can't undo it on screen
+
   async function renderKitchen() {
+    const before = writes;
     const orders = (await listOrders(dayId)).filter((o) => o.status !== "voided");
+    if (before !== writes) return;
+    ordersCache = orders;
+    draw();
+  }
+
+  // Leaves the page alone when nothing changed, so a refresh never swallows a tap.
+  function setHtml(el, html) { if (el._html !== html) { el._html = html; el.innerHTML = html; } }
+
+  function stepsHtml(o) {
+    const cur = kitchenStatusOf(o);
+    return `<div class="k-steps" role="group" aria-label="${t("kstatus_label")}">${KITCHEN_STATUSES.map((s) =>
+      `<button type="button" class="k-step ks-${s}${s === cur ? " active" : ""}" aria-pressed="${s === cur}" data-order="${o.id}" data-status="${s}">${t("kstatus_" + s)}</button>`).join("")}</div>`;
+  }
+
+  function draw() {
+    const orders = ordersCache;
     const tbody = document.getElementById("kitchen-list");
+    const tabs = document.getElementById("k-filter");
     document.getElementById("loading").style.display = "none";
+    tabs.style.display = orders.length ? "" : "none";
 
     if (!orders.length) {
-      tbody.innerHTML = `<div class="k-empty">${t("kitchen_empty")}</div>`;
+      setHtml(tbody, `<div class="k-empty">${t("kitchen_empty")}</div>`);
       return;
     }
+    const count = (s) => orders.filter((o) => s === "all" || kitchenStatusOf(o) === s).length;
+    setHtml(tabs, ["all", ...KITCHEN_STATUSES].map((s) =>
+      `<button type="button" data-filter="${s}" class="${s === filter ? "active" : ""}" aria-pressed="${s === filter}">${t("kstatus_" + s)} <span>${count(s)}</span></button>`).join(""));
 
     const now = new Date();
     const nowHHMM = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
 
-    const sorted = [...orders].sort((a, b) => sortKey(a).value.localeCompare(sortKey(b).value));
+    // Delivered orders need nothing more from the kitchen, so they sink to the bottom.
+    const done = (o) => (kitchenStatusOf(o) === "delivered" ? 1 : 0);
+    const sorted = [...orders].sort((a, b) => done(a) - done(b) || sortKey(a).value.localeCompare(sortKey(b).value));
 
-    // The first still-upcoming timed order (time >= now) is highlighted as "next up".
-    const nextUpId = sorted.find((o) => o.deliveryTime && o.deliveryTime >= nowHHMM)?.id;
+    // The first still-upcoming timed order (time >= now) that isn't ready yet is highlighted as "next up".
+    const nextUpId = sorted.find((o) => o.deliveryTime && o.deliveryTime >= nowHHMM && ["pending", "in_progress"].includes(kitchenStatusOf(o)))?.id;
 
-    tbody.innerHTML = sorted.map((o) => {
+    const shown = sorted.filter((o) => filter === "all" || kitchenStatusOf(o) === filter);
+    setHtml(tbody, shown.map((o) => {
       const key = sortKey(o);
       const itemsHtml = (o.items || []).map((l) => `<div><span class="qty">${l.qty}×</span>${l.itemName}${l.note ? `<div class="k-note">${escapeHtml(l.note)}</div>` : ""}</div>`).join("") || "—";
       const timeHtml = key.hasTime
         ? `<div class="k-time">${o.deliveryTime}</div>`
         : `<div class="k-time is-asap">${t("kitchen_asap")}</div>`;
       return `
-      <div class="k-card ${o.id === nextUpId ? "is-next" : ""}">
+      <div class="k-card ${o.id === nextUpId ? "is-next" : ""}${done(o) ? " is-delivered" : ""}">
         ${timeHtml}
         <div class="k-body">
           <div class="k-head">
@@ -167,10 +209,38 @@
           </div>
           <div class="k-items">${itemsHtml}</div>
           ${o.description ? `<div class="k-note k-order-note">${t("order_note_label")}: ${escapeHtml(o.description)}</div>` : ""}
+          ${stepsHtml(o)}
         </div>
       </div>`;
-    }).join("");
+    }).join("") || `<div class="k-empty">${t("kstatus_none")}</div>`);
   }
+
+  document.getElementById("k-filter").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-filter]");
+    if (!b) return;
+    filter = b.dataset.filter;
+    draw();
+  });
+
+  // Any step can be tapped, forwards or back, so a wrong tap is easy to fix.
+  document.getElementById("kitchen-list").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-status]");
+    const order = b && ordersCache.find((o) => o.id === b.dataset.order);
+    if (!order || kitchenStatusOf(order) === b.dataset.status) return;
+    const status = b.dataset.status;
+    writes++;
+    order.kitchenStatus = status;
+    draw();
+    try {
+      await setKitchenStatus(dayId, order.id, status, me);
+      writes++;
+    } catch (err) {
+      console.error(err);
+      writes++;
+      showToast(t(err.message === "day-not-open" ? "kstatus_day_closed" : ["order-voided", "order-not-found"].includes(err.message) ? "kstatus_order_gone" : "common_error"), "danger");
+    }
+    renderKitchen().catch((err) => console.warn("kitchen refresh", err));
+  });
 
   document.getElementById("refresh-btn").addEventListener("click", renderKitchen);
   document.addEventListener("localechange", () => {
@@ -207,9 +277,10 @@
   setInterval(pollPrint, 1000 * 8);
 
   setInterval(tickClock, 1000 * 30);
-  setInterval(renderKitchen, 1000 * 30);
+  setInterval(() => renderKitchen().catch((err) => console.warn("kitchen refresh", err)), 1000 * 10);
 
-  requireAuth({ role: "any" }).then(async () => {
+  requireAuth({ role: "kitchen" }).then(async ({ user, profile }) => {
+    me = { uid: user.uid, userName: profile.name || user.email || "" };
     document.getElementById("kitchen-date").textContent = formatToday();
     tickClock();
     await renderKitchen();

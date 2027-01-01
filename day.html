@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <title>Today — Qidra wu Fakhara</title>
 <link rel="icon" href="assets/favicon.ico">
-<link rel="stylesheet" href="css/styles.css?v=20261231n">
+<link rel="stylesheet" href="css/styles.css?v=20270101a">
 </head>
 <body>
 <div class="app-shell">
@@ -400,18 +400,18 @@
 </div>
 
 <script type="module">
-  import { printReceipt, printKitchenTicket, autoPrintOrder } from "./js/print.js?v=20261231n";
-  import { initI18n, getLocale, pickLocalized, t } from "./js/i18n.js?v=20261231n";
-  import { icon } from "./js/icons.js?v=20261231n";
-  import { requireAuth } from "./js/auth-guard.js?v=20261231n";
-  import { auth } from "./js/firebase.js?v=20261231n";
+  import { printReceipt, printKitchenTicket, autoPrintOrder } from "./js/print.js?v=20270101a";
+  import { initI18n, getLocale, pickLocalized, t } from "./js/i18n.js?v=20270101a";
+  import { icon } from "./js/icons.js?v=20270101a";
+  import { requireAuth } from "./js/auth-guard.js?v=20270101a";
+  import { auth } from "./js/firebase.js?v=20270101a";
   import {
     todayId, shiftDays, getGeneralConfig, getDay, openDay, PaymentMethods, PackagingMethods, Categories,
     SubCategories, Suppliers, ItemCategories, ItemSubCategories, listOrders, getOrder, listExpenses, addOrder, updateOrder, removeOrder, voidOrder, refundOrder, orderKept, orderNet, refundedTotal, discountAmountFor,
     addExpense, updateExpense, removeExpense,
-    listCustomers, normalizePhone, listFutureOrders, addFutureOrder, updateFutureOrder, removeFutureOrder, confirmFutureOrder
-  } from "./js/db.js?v=20261231n";
-  import { formatMoney, showToast, confirmDialog, escapeHtml, formatDateWithWeekday, keepAwake } from "./js/ui.js?v=20261231n";
+    listCustomers, normalizePhone, listFutureOrders, addFutureOrder, updateFutureOrder, removeFutureOrder, confirmFutureOrder, kitchenStatusOf
+  } from "./js/db.js?v=20270101a";
+  import { formatMoney, showToast, confirmDialog, escapeHtml, formatDateWithWeekday, keepAwake } from "./js/ui.js?v=20270101a";
 
   initI18n();
   keepAwake();
@@ -616,6 +616,27 @@
     return `<span class="status-pill ${paid ? "ok" : "out"}">${paid ? t("col_paid") : t("common_unpaid")}</span>`;
   }
 
+  function kitchenPillHtml(o) {
+    const s = kitchenStatusOf(o);
+    return `<span class="status-pill ks-${s}" data-kitchen-status="${o.id}">${t("kstatus_" + s)}</span>`;
+  }
+
+  // The kitchen changes statuses on its own screen, so pick them up here
+  // without a reload. Only the pill is touched: nothing the cashier is doing moves.
+  async function pollKitchenStatus() {
+    if (document.hidden || !dayDoc || dayDoc.status !== "open") return;
+    let rows;
+    try { rows = await listOrders(dayId); } catch (err) { console.warn("kitchen status", err); return; }
+    rows.forEach((o) => {
+      const mine = ordersCache.find((x) => x.id === o.id);
+      if (!mine || kitchenStatusOf(mine) === kitchenStatusOf(o)) return;
+      mine.kitchenStatus = o.kitchenStatus;
+      const pill = document.querySelector(`[data-kitchen-status="${o.id}"]`);
+      if (pill) pill.outerHTML = kitchenPillHtml(mine);
+    });
+  }
+  setInterval(pollKitchenStatus, 1000 * 8);
+
   function metaChip(iconName, text) {
     return `<span class="entry-meta-chip">${icon(iconName, { size: 12 })}<span>${text}</span></span>`;
   }
@@ -686,7 +707,7 @@
           ${notes}
         </div>
         <div class="entry-card-side">
-          ${voided ? "" : paidPillHtml(o.paid)}
+          ${voided ? "" : kitchenPillHtml(o) + paidPillHtml(o.paid)}
           <span class="mono entry-card-amount">${money(voided ? o.amount : kept)}</span>
           ${actions}
         </div>
@@ -1410,7 +1431,7 @@
     }
   });
 
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && dayDoc) renderBookings(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && dayDoc) { renderBookings(); pollKitchenStatus(); } });
   document.addEventListener("localechange", () => { if (dayDoc) refreshDay(); });
 
   document.getElementById("prev-day-btn").addEventListener("click", () => {

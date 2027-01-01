@@ -12,46 +12,49 @@
     },
     "config": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
-      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
     "items": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
-      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen'",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
     "categories": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
-      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen'",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
     "subCategories": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
-      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen'",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
     "itemCategories": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
-      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen'",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
     "itemSubCategories": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
-      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen'",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
     "suppliers": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
-      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen'",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
     "paymentMethods": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
-      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen'",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
     "packagingMethods": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
-      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen'",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
     "days": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen'",
       "$dayId": {
-        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && (root.child('users').child(auth.uid).child('role').val() === 'admin' || !(data.child('status').val() === 'closed' && newData.child('status').val() === 'open'))"
+        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && (root.child('users').child(auth.uid).child('role').val() === 'admin' || !(data.child('status').val() === 'closed' && newData.child('status').val() === 'open'))",
+        "status": {
+          ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false"
+        }
       },
-      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
     "dayOrders": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
@@ -60,83 +63,96 @@
           "createdAt"
         ],
         "$orderId": {
-          ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && (root.child('users').child(auth.uid).child('role').val() === 'admin' || (newData.exists() && root.child('days').child($dayId).child('status').val() === 'open'))"
+          ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && (root.child('users').child(auth.uid).child('role').val() === 'admin' || (newData.exists() && root.child('days').child($dayId).child('status').val() === 'open'))",
+          "kitchenStatus": {
+            ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'kitchen' && newData.exists() && data.parent().exists() && data.parent().child('status').val() !== 'voided' && root.child('days').child($dayId).child('status').val() === 'open'",
+            ".validate": "newData.val() === 'pending' || newData.val() === 'in_progress' || newData.val() === 'completed' || newData.val() === 'delivered'"
+          },
+          "kitchenStatusAt": {
+            ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'kitchen' && newData.exists() && data.parent().exists() && data.parent().child('status').val() !== 'voided' && root.child('days').child($dayId).child('status').val() === 'open'"
+          },
+          "kitchenStatusBy": {
+            ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'kitchen' && newData.exists() && data.parent().exists() && data.parent().child('status').val() !== 'voided' && root.child('days').child($dayId).child('status').val() === 'open'"
+          },
+          "kitchenStatusByName": {
+            ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'kitchen' && newData.exists() && data.parent().exists() && data.parent().child('status').val() !== 'voided' && root.child('days').child($dayId).child('status').val() === 'open'"
+          }
         }
       },
-      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
     "dayExpenses": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen'",
       "$dayId": {
         ".indexOn": [
           "createdAt"
         ],
         "$expId": {
-          ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && (root.child('users').child(auth.uid).child('role').val() === 'admin' || (newData.exists() && root.child('days').child($dayId).child('status').val() === 'open'))"
+          ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && (root.child('users').child(auth.uid).child('role').val() === 'admin' || (newData.exists() && root.child('days').child($dayId).child('status').val() === 'open'))"
         }
       },
-      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
     "customers": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen'",
       "$key": {
-        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && (newData.exists() || root.child('users').child(auth.uid).child('role').val() === 'admin')"
+        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && (newData.exists() || root.child('users').child(auth.uid).child('role').val() === 'admin')"
       },
-      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
     "customerOrders": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen'",
       "$key": {
-        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false"
+        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen'"
       },
-      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
     "futureOrders": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen'",
       "$dayId": {
-        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false"
+        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen'"
       },
-      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
     "debits": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen'",
       "$id": {
-        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && (newData.exists() || root.child('users').child(auth.uid).child('role').val() === 'admin')"
+        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && (newData.exists() || root.child('users').child(auth.uid).child('role').val() === 'admin')"
       },
-      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
     "recipes": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
-      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen'",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
     "orderLog": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && root.child('users').child(auth.uid).child('role').val() === 'admin'",
       "$dayId": {
         "$logId": {
-          ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && !data.exists()"
+          ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && !data.exists()"
         }
       },
-      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
     "inventoryItems": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false",
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen'",
       "$itemId": {
-        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && root.child('users').child(auth.uid).child('role').val() === 'admin'",
         "availableQty": {
-          ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false"
+          ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen'"
         },
         "updatedAt": {
-          ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false"
+          ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen'"
         },
         "updatedBy": {
-          ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false"
+          ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen'"
         }
       }
     },
     "inventoryCountLog": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && root.child('users').child(auth.uid).child('role').val() === 'admin'",
       "$logId": {
-        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && !data.exists()"
+        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && !data.exists()"
       }
     },
     "usernames": {

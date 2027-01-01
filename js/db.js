@@ -8,7 +8,7 @@
 //   subCategories/{subId}          { categoryId, nameEn, nameAr, active } — shared by expenses AND inventory
 //   suppliers/{supplierId}         { nameEn, nameAr, phone, categoryIds: [...], active } — shared by expenses AND inventory
 //   paymentMethods/{methodId}      { nameEn, nameAr, active, affectsDrawer }
-//   users/{uid}                    { name, email, role: 'admin'|'cashier', active, createdAt }
+//   users/{uid}                    { name, email, role: 'admin'|'cashier'|'kitchen', active, createdAt }
 //   days/{YYYY-MM-DD}              { status, openedAt, openedBy, openingFloat,
 //                                    closedAt, closedBy, countedCash, expectedCash, variance,
 //                                    totals: { salesCash, salesCliq, salesOtherMethods, salesTotal, salesUnpaid,
@@ -36,7 +36,9 @@
 //   recipes/{menuItemId}/{base|small|medium|large}/{inventoryItemId}: qty   ingredients per ONE sold unit
 //   orderLog/{dayId}/{id}          audit trail: { type:'void'|'refund'|'discount', orderId, summary, amount, reason, byName, at }
 //   Orders also carry: discount {type,value,reason}, discountAmount, subtotal, status ('active'|'voided'),
-//                      refunds {id:{amount,reason,byName,at}}, per-line note/cost, stockUsed {invId:qty}, cost
+//                      refunds {id:{amount,reason,byName,at}}, per-line note/cost, stockUsed {invId:qty}, cost,
+//                      kitchenStatus ('pending'|'in_progress'|'completed'|'delivered'), kitchenStatusAt, kitchenStatusByName.
+//                      kitchenStatus is only about preparation; `status` above is what decides whether the order counts as a sale.
 //   inventoryItems/{id}            { unitCost (optional), categoryId, subCategoryId, nameEn, nameAr, unit, minQty,
 //                                    availableQty, supplierIds: [...] (into suppliers/ above), active }
 //   inventoryCountLog/{id}         append-only audit trail of stock-count
@@ -46,7 +48,7 @@ import {
   db, ref, get, set, update, remove, push,
   query, orderByChild, orderByKey, startAt, endAt,
   serverTimestamp, runTransaction
-} from "./firebase.js?v=20261231n";
+} from "./firebase.js?v=20270101a";
 
 // ---------- dates ----------
 
@@ -447,6 +449,23 @@ export async function listOrders(dayId) {
   return rows.reverse(); // newest first
 }
 
+// ---------- kitchen progress ----------
+// Set on the Kitchen screen, shown on the order everywhere else.
+export const KITCHEN_STATUSES = ["pending", "in_progress", "completed", "delivered"];
+// Orders saved before this existed have no value and count as pending.
+export function kitchenStatusOf(o) {
+  return KITCHEN_STATUSES.includes(o && o.kitchenStatus) ? o.kitchenStatus : "pending";
+}
+export async function setKitchenStatus(dayId, orderId, status, { uid, userName } = {}) {
+  if (!KITCHEN_STATUSES.includes(status)) throw new Error("bad-kitchen-status");
+  const orderRef = ref(db, `dayOrders/${dayId}/${orderId}`);
+  const [daySnap, snap] = await Promise.all([get(ref(db, `days/${dayId}/status`)), get(orderRef)]);
+  if (daySnap.val() !== "open") throw new Error("day-not-open");
+  if (!snap.exists()) throw new Error("order-not-found"); // writing anyway would recreate a deleted order
+  if (snap.val().status === "voided") throw new Error("order-voided");
+  await update(orderRef, { kitchenStatus: status, kitchenStatusAt: serverTimestamp(), kitchenStatusBy: uid || null, kitchenStatusByName: userName || "" });
+}
+
 function normalizeOrder(order) {
   const items = (order.items || []).map((l) => ({
     itemId: l.itemId || null,
@@ -617,6 +636,7 @@ export async function addOrder(dayId, order) {
   await set(orderRef, {
     ...normalized,
     ...(orderNo ? { orderNo } : {}),
+    kitchenStatus: "pending",
     createdBy: order.createdBy || null,
     createdAt: serverTimestamp()
   });
