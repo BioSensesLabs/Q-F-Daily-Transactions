@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <title>Debits — Qidra wu Fakhara</title>
 <link rel="icon" href="assets/favicon.ico">
-<link rel="stylesheet" href="css/styles.css?v=20270101a">
+<link rel="stylesheet" href="css/styles.css?v=20270102b">
 </head>
 <body>
 <div class="app-shell">
@@ -94,19 +94,19 @@
         <button type="button" class="ff-seg-btn" id="dir-owed-btn" data-dir="owed"><span data-i18n="debits_owed_to_us">Owed to us</span></button>
       </div>
     </div>
-    <div style="display:flex; gap:10px;">
+    <div class="form-row">
       <div class="field" style="flex:1.3;"><label class="field-label" data-i18n="debits_party">Who (name)</label><input type="text" id="d-party" list="party-list" autocomplete="off"><datalist id="party-list"></datalist></div>
       <div class="field" style="flex:1;"><label class="field-label" data-i18n="order_phone">Mobile number</label><input type="tel" id="d-phone" placeholder="07XXXXXXXX"></div>
     </div>
-    <div style="display:flex; gap:10px;">
+    <div class="form-row">
       <div class="field" style="flex:1;"><label class="field-label" data-i18n="col_category">Category</label><select id="d-category"></select></div>
       <div class="field" style="flex:1;"><label class="field-label" data-i18n="col_subcategory">Sub-category</label><select id="d-subcategory"></select></div>
     </div>
-    <div style="display:flex; gap:10px;">
+    <div class="form-row">
       <div class="field" style="flex:1;"><label class="field-label" data-i18n="col_qty">Qty</label><input type="number" step="0.001" min="0" id="d-qty"></div>
       <div class="field" style="flex:1;"><label class="field-label" data-i18n="col_amount">Amount</label><input type="number" step="0.001" min="0" id="d-amount"></div>
     </div>
-    <div style="display:flex; gap:10px;">
+    <div class="form-row">
       <div class="field" style="flex:1;"><label class="field-label" data-i18n="debits_date">Date</label><input type="date" id="d-date"></div>
       <div class="field" style="flex:1;"><label class="field-label" data-i18n="debits_due">Due date (optional)</label><input type="date" id="d-due"></div>
     </div>
@@ -137,14 +137,14 @@
   </div>
 </div>
 <script type="module">
-  import { initI18n, getLocale, t, pickLocalized } from "./js/i18n.js?v=20270101a";
-  import { requireAuth } from "./js/auth-guard.js?v=20270101a";
+  import { initI18n, getLocale, t, pickLocalized } from "./js/i18n.js?v=20270102b";
+  import { requireAuth } from "./js/auth-guard.js?v=20270102b";
   import {
     todayId, getGeneralConfig, Categories, SubCategories, Suppliers, listCustomers, normalizePhone,
     listDebits, addDebit, updateDebit, removeDebit, addDebitPayment, removeDebitPayment, debitStatus
-  } from "./js/db.js?v=20270101a";
-  import { formatMoney, showToast, confirmDialog, escapeHtml, formatDate } from "./js/ui.js?v=20270101a";
-  import { icon } from "./js/icons.js?v=20270101a";
+  } from "./js/db.js?v=20270102b";
+  import { formatMoney, showToast, confirmDialog, escapeHtml, formatDate } from "./js/ui.js?v=20270102b";
+  import { icon } from "./js/icons.js?v=20270102b";
 
   initI18n();
   let currency = "JD", isAdmin = false, uid = null;

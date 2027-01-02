@@ -41,14 +41,14 @@
 //                      kitchenStatus is only about preparation; `status` above is what decides whether the order counts as a sale.
 //   inventoryItems/{id}            { unitCost (optional), categoryId, subCategoryId, nameEn, nameAr, unit, minQty,
 //                                    availableQty, supplierIds: [...] (into suppliers/ above), active }
-//   inventoryCountLog/{id}         append-only audit trail of stock-count
-//                                  adjustments (see updateInventoryCount)
+//   inventoryCountLog/{id}         append-only audit trail of every stock change (see applyStockChanges)
+//   supplyOrders/{id}              orders to suppliers; supplyOrderSeq holds the last number used
 
 import {
   db, ref, get, set, update, remove, push,
   query, orderByChild, orderByKey, startAt, endAt,
   serverTimestamp, runTransaction
-} from "./firebase.js?v=20270101a";
+} from "./firebase.js?v=20270102b";
 
 // ---------- dates ----------
 
@@ -1152,39 +1152,160 @@ export async function removeInventoryItem(id) {
   await remove(ref(db, `inventoryItems/${id}`));
 }
 
-// Quick stock count / availability update. Writes ONLY availableQty +
-// bookkeeping fields (never category/name/minQty/suppliers), so the
-// database rules can grant this to any active user while the rest of the
-// item stays admin-only — this is what lets kitchen staff do a physical
-// count without needing admin rights. Also appends an audit-log entry.
-export async function updateInventoryCount(id, newQty, { uid, note = "" } = {}) {
+// ---------- stock changes ----------
+// Every change is written as a difference (+/-) together with its history entry, in one
+// atomic update, so a sale saved at the same moment is never lost.
+// Only availableQty + bookkeeping fields are touched, so the database rules can allow
+// this to every active user while the rest of the item stays admin-only.
+// reasons: "count" | "received" | "waste" | "correction" | "order" (a supply order delivery)
+export const STOCK_REASONS = ["count", "received", "waste", "correction"];
+const addQty = (n) => ({ ".sv": { increment: n } }); // same as the SDK's increment()
+
+function stockChangeUpdates(updates, { itemId, itemName, previousQty, delta, reason, note = "", orderId = null, orderNo = null }, who) {
+  const key = push(ref(db, "inventoryCountLog")).key;
+  updates[`inventoryItems/${itemId}/availableQty`] = addQty(delta);
+  updates[`inventoryItems/${itemId}/updatedAt`] = serverTimestamp();
+  updates[`inventoryItems/${itemId}/updatedBy`] = who.uid;
+  updates[`inventoryCountLog/${key}`] = {
+    itemId, itemName: itemName || "", previousQty, newQty: round3(previousQty + delta), delta, reason,
+    countedBy: who.uid, countedByName: who.userName || "", countedAt: serverTimestamp(), note,
+    ...(orderId ? { orderId, orderNo } : {})
+  };
+}
+
+export async function getStockQty(id) {
+  const snap = await get(ref(db, `inventoryItems/${id}/availableQty`));
+  return Number(snap.val()) || 0;
+}
+
+// changes: [{ itemId, itemName, delta, reason, note, minQty? }]; minQty only from an admin.
+export async function applyStockChanges(changes, who) {
+  const fresh = {};
+  (await listInventoryItems(true)).forEach((i) => { fresh[i.id] = i; });
+  const updates = {};
+  const missing = [];
+  changes.forEach((c) => {
+    if (!fresh[c.itemId]) { missing.push(c.itemId); return; }
+    if (c.minQty !== undefined) updates[`inventoryItems/${c.itemId}/minQty`] = c.minQty;
+    const delta = round3(c.delta || 0);
+    if (delta || c.reason === "count") stockChangeUpdates(updates, { ...c, delta, previousQty: round3(Number(fresh[c.itemId].availableQty) || 0) }, who);
+  });
+  if (Object.keys(updates).length) await update(ref(db), updates);
+  return { missing };
+}
+
+// Quick count of one item from the Overview tab.
+export async function updateInventoryCount(id, newQty, { uid, userName = "", note = "" } = {}) {
   const snap = await get(ref(db, `inventoryItems/${id}`));
-  const item = snap.exists() ? snap.val() : null;
-  const previousQty = item ? (item.availableQty || 0) : 0;
-  await update(ref(db, `inventoryItems/${id}`), {
-    availableQty: newQty,
-    updatedAt: serverTimestamp(),
-    updatedBy: uid
-  });
-  const logRef = push(ref(db, "inventoryCountLog"));
-  await set(logRef, {
-    itemId: id,
-    itemName: item ? (item.nameAr || item.nameEn || "") : "",
-    previousQty,
-    newQty,
-    delta: newQty - previousQty,
-    countedBy: uid,
-    countedAt: serverTimestamp(),
-    note
-  });
+  const item = snap.exists() ? snap.val() : {};
+  await applyStockChanges([{ itemId: id, itemName: item.nameAr || item.nameEn || "", delta: newQty - (Number(item.availableQty) || 0), reason: "count", note }], { uid, userName });
 }
 
 export async function listInventoryCountLog(itemId = null, limitCount = 50) {
-  const snap = await get(ref(db, "inventoryCountLog"));
+  let snap;
+  try {
+    snap = itemId
+      ? await get(query(ref(db, "inventoryCountLog"), orderByChild("itemId"), startAt(itemId), endAt(itemId)))
+      : await get(ref(db, "inventoryCountLog"));
+  } catch (err) {
+    if (!itemId) throw err;
+    snap = await get(ref(db, "inventoryCountLog")); // rules without the itemId index
+  }
   let rows = snapToArray(snap);
   if (itemId) rows = rows.filter((r) => r.itemId === itemId);
   rows.sort((a, b) => (b.countedAt || 0) - (a.countedAt || 0));
   return rows.slice(0, limitCount);
+}
+
+// ---------- supply orders ----------
+// supplyOrders/{id} { orderNo, status, supplierId, supplierName, neededBy, note,
+//                     items: { itemId: { nameEn, nameAr, unit, qty, receivedQty } },
+//                     cancelReason, createdBy, createdByName, createdAt, updatedAt,
+//                     expenseId, history: { key: { type, at, by, byName, note } } }
+// The allowed status steps are also enforced by database.rules.json.
+export const SUPPLY_STATUSES = ["pending", "submitted", "in_progress", "delivered", "cancelled"];
+export const SUPPLY_OPEN = ["pending", "submitted", "in_progress"];
+export const supplyOrderNo = (o) => "SO-" + String(o.orderNo || 0).padStart(4, "0");
+
+function supplyHistory(type, who, note = "") {
+  return { type, at: serverTimestamp(), by: who.uid, byName: who.userName || "", ...(note ? { note } : {}) };
+}
+const historyKey = (id) => push(ref(db, `supplyOrders/${id}/history`)).key;
+
+export async function listSupplyOrders() {
+  const rows = snapToArray(await get(ref(db, "supplyOrders")));
+  rows.sort((a, b) => (b.orderNo || 0) - (a.orderNo || 0));
+  return rows;
+}
+async function freshSupplyOrder(id, allowed) {
+  const snap = await get(ref(db, `supplyOrders/${id}`));
+  if (!snap.exists()) throw new Error("supply-order-not-found");
+  if (!allowed.includes(snap.val().status)) throw new Error("supply-order-changed"); // someone else moved it on
+  return { id, ...snap.val() };
+}
+function supplyFields(o) {
+  const items = {};
+  (o.lines || []).forEach((l) => {
+    items[l.itemId] = { nameEn: l.nameEn || "", nameAr: l.nameAr || "", unit: l.unit || "", qty: round3(Number(l.qty) || 0) };
+  });
+  if (!Object.keys(items).length || Object.values(items).some((l) => !(l.qty > 0))) throw new Error("bad-quantity");
+  return { supplierId: o.supplierId || null, supplierName: o.supplierName || "", neededBy: o.neededBy || null, note: o.note || "", items };
+}
+
+export async function addSupplyOrder(order, status, who) {
+  const fields = supplyFields(order);
+  const seq = await runTransaction(ref(db, "supplyOrderSeq"), (v) => (Number(v) || 0) + 1);
+  const orderRef = push(ref(db, "supplyOrders"));
+  const history = { [historyKey(orderRef.key)]: supplyHistory("pending", who) };
+  if (status === "submitted") history[historyKey(orderRef.key)] = supplyHistory("submitted", who);
+  const row = { ...fields, orderNo: Number(seq.snapshot.val()), status, createdBy: who.uid, createdByName: who.userName || "", createdAt: serverTimestamp(), history };
+  await set(orderRef, row);
+  return { id: orderRef.key, orderNo: row.orderNo };
+}
+
+export async function updateSupplyOrder(id, order, status, who) {
+  await freshSupplyOrder(id, ["pending"]);
+  const patch = { ...supplyFields(order), status, updatedAt: serverTimestamp(), [`history/${historyKey(id)}`]: supplyHistory(status === "submitted" ? "submitted" : "edited", who) };
+  await update(ref(db, `supplyOrders/${id}`), patch);
+}
+
+// pending -> submitted -> in_progress, or cancelled (with a reason) from any open status.
+export async function setSupplyStatus(id, status, who, reason = "") {
+  const from = { submitted: ["pending"], in_progress: ["submitted"], cancelled: SUPPLY_OPEN }[status];
+  if (!from) throw new Error("bad-supply-status");
+  await freshSupplyOrder(id, from);
+  await update(ref(db, `supplyOrders/${id}`), {
+    status, updatedAt: serverTimestamp(), [`history/${historyKey(id)}`]: supplyHistory(status, who, reason),
+    ...(status === "cancelled" ? { cancelReason: reason } : {})
+  });
+}
+
+// Marks the order delivered and adds what arrived to stock in ONE atomic update: the
+// rules only accept in_progress -> delivered, so receiving twice changes nothing.
+export async function receiveSupplyOrder(id, received, who) {
+  const [o, inv] = await Promise.all([freshSupplyOrder(id, ["in_progress"]), listInventoryItems(true)]);
+  const base = `supplyOrders/${id}`;
+  const updates = {
+    [`${base}/status`]: "delivered", [`${base}/deliveredAt`]: serverTimestamp(), [`${base}/updatedAt`]: serverTimestamp(),
+    [`${base}/history/${historyKey(id)}`]: supplyHistory("delivered", who)
+  };
+  Object.entries(o.items).forEach(([itemId, l]) => {
+    const qty = round3(Number(received[itemId]) || 0);
+    updates[`${base}/items/${itemId}/receivedQty`] = qty;
+    const item = inv.find((i) => i.id === itemId);
+    if (item && qty > 0) {
+      stockChangeUpdates(updates, { itemId, itemName: l.nameAr || l.nameEn, previousQty: round3(Number(item.availableQty) || 0), delta: qty, reason: "order", orderId: id, orderNo: o.orderNo }, who);
+    }
+  });
+  await update(ref(db), updates);
+}
+
+// Records the cost in today's expenses, once per order.
+export async function addSupplyExpense(id, expense) {
+  const o = await freshSupplyOrder(id, ["delivered"]);
+  if (o.expenseId) throw new Error("supply-order-changed");
+  const expenseId = await addExpense(todayId(), expense);
+  await update(ref(db, `supplyOrders/${id}`), { expenseId });
 }
 
 // Status helper shared by the Inventory page and the reports dashboard.

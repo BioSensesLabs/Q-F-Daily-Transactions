@@ -160,3 +160,41 @@ export const DEMO_ORDER = {
   items: [{ itemName: "Fakhara · Large", qty: 2, unitPrice: 5.5, amount: 11, note: "no onions" }, { itemName: "حمص", qty: 1, unitPrice: 2.5, amount: 2.5 }],
   subtotal: 13.5, discountAmount: 1.35, amount: 12.15, paymentMethodName: "Cash", paid: true, deliveryTime: "14:30", description: "extra bread"
 };
+
+// ---------- supply orders (to a supplier) ----------
+// o: { no, supplier, phone, neededBy, note, createdAt, createdByName, lines: [{ name, qty, unit }] }
+export function supplyBody(o, c) {
+  const r = c.receipt;
+  return `<div class="ticket">
+    <div class="c"><div class="name">${esc(r.nameEn || "")}</div><div class="name" dir="rtl">${esc(r.nameAr || "")}</div>
+      <div class="sub">${bi("Supply order", "طلب توريد")}</div><div class="no">${esc(o.no)}</div></div>
+    <hr>
+    <div class="row"><span>${bi("Supplier", "المورد")}</span><span class="b" dir="auto">${esc(o.supplier)}</span></div>
+    <div class="row"><span>${bi("Date", "التاريخ")}</span><span>${fmtDate(o.createdAt)}</span></div>
+    ${o.neededBy ? `<div class="row"><span>${bi("Needed by", "مطلوب قبل")}</span><span class="b">${fmtDate(o.neededBy)}</span></div>` : ""}
+    <hr class="solid">
+    ${o.lines.map((l) => `<div class="item row"><span class="nm" dir="auto">${esc(l.name)}</span><span class="amt">${esc(l.qty)} ${esc(l.unit)}</span></div>`).join("")}
+    ${o.note ? `<hr><div dir="auto" style="white-space:pre-line">${esc(o.note)}</div>` : ""}
+  </div>`;
+}
+export function supplyA4(o, c) {
+  const r = c.receipt, cell = (en, ar, v) => `<div><small>${bi(en, ar)}</small><b dir="auto">${v}</b></div>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(o.no)}</title><style>
+@page { size: A4; margin: 16mm; } * { box-sizing: border-box; }
+body { margin: 0; font: 13px/1.5 Tahoma, "Segoe UI", Arial, sans-serif; color: #000; }
+header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #000; padding-bottom: 12px; }
+header img { height: 62px; } h1 { font-size: 20px; margin: 0; } .no { font-size: 24px; font-weight: 800; text-align: end; }
+.facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 24px; margin: 18px 0; } small { display: block; color: #444; }
+table { width: 100%; border-collapse: collapse; } th, td { border: 1px solid #999; padding: 8px 10px; text-align: start; } th { background: #eee; } tr { break-inside: avoid; }
+.q { text-align: center; white-space: nowrap; width: 110px; } .n { width: 40px; text-align: center; } .note { margin-top: 16px; white-space: pre-line; }
+.sign { display: flex; gap: 40px; margin-top: 48px; } .sign div { flex: 1; border-top: 1px solid #000; padding-top: 6px; }
+</style></head><body>
+<header><div style="display:flex; gap:14px; align-items:center">${r.showLogo !== false ? `<img src="${c.logo || ""}" alt="">` : ""}<div><h1>${esc(r.nameEn || "")}</h1><h1 dir="rtl">${esc(r.nameAr || "")}</h1>${r.phone ? `<span>${esc(r.phone)}</span>` : ""}</div></div>
+<div><div>${bi("Supply order", "طلب توريد")}</div><div class="no">${esc(o.no)}</div></div></header>
+<div class="facts">${cell("Supplier", "المورد", esc(o.supplier) + (o.phone ? ` · <bdi dir="ltr">${esc(o.phone)}</bdi>` : ""))}${cell("Date", "التاريخ", fmtDate(o.createdAt))}${cell("Needed by", "مطلوب قبل", fmtDate(o.neededBy))}${cell("Ordered by", "بواسطة", esc(o.createdByName || "—"))}</div>
+<table><thead><tr><th class="n">#</th><th>${bi("Item", "الصنف")}</th><th class="q">${bi("Quantity", "الكمية")}</th><th class="q">${bi("Received", "المستلم")}</th></tr></thead>
+<tbody>${o.lines.map((l, i) => `<tr><td class="n">${i + 1}</td><td dir="auto">${esc(l.name)}</td><td class="q"><bdi dir="ltr">${esc(l.qty)} ${esc(l.unit)}</bdi></td><td class="q"></td></tr>`).join("")}</tbody></table>
+${o.note ? `<div class="note" dir="auto">${esc(o.note)}</div>` : ""}
+<div class="sign"><div>${bi("Delivered by", "المسلّم")}</div><div>${bi("Received by", "المستلم")}</div></div>
+</body></html>`;
+}

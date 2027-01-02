@@ -2,8 +2,8 @@
 // Prints through the device's own print system (AirPrint on iPad, installed printers on Windows/Mac).
 // Per-device options live in localStorage; the receipt header/footer is shared in config/receipt.
 
-import { getGeneralConfig, getReceiptConfig } from "./db.js?v=20270101a";
-import { esc, doc, receiptBody, kitchenBody, reportBody, repeat, DEMO_ORDER } from "./ticket.js?v=20270101a";
+import { getGeneralConfig, getReceiptConfig } from "./db.js?v=20270102b";
+import { esc, doc, receiptBody, kitchenBody, reportBody, supplyBody, supplyA4, repeat, DEMO_ORDER } from "./ticket.js?v=20270102b";
 
 const KEY = "qf_print_settings";
 const DEFAULTS = { width: 80, autoReceipt: false, autoKitchen: false, kitchenScreenAuto: false, copiesReceipt: 1, copiesKitchen: 1 };
@@ -63,6 +63,12 @@ export async function autoPrintOrder(order) {
 export async function printDayReport(day, dayId, extra = {}) {
   const c = await ctx(), s = c.settings;
   return printHtml(doc(s.width, reportBody(day, dayId, c, extra)));
+}
+
+// paper: "a4" or "roll" (the receipt printer)
+export async function printSupplyOrder(order, paper) {
+  const c = await ctx();
+  return printHtml(paper === "a4" ? supplyA4(order, c) : doc(c.settings.width, supplyBody(order, c)));
 }
 
 // A short test ticket so the cashier can check paper width, Arabic and the connection.

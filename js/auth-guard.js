@@ -1,13 +1,13 @@
 // Drop this import at the top of every protected page's script.
 // requireAuth() resolves once we know who's signed in (and their Firestore
 // profile/role), or redirects to the login page if nobody is.
-import { auth, onAuthStateChanged, signOut } from "./firebase.js?v=20270101a";
-import { getUser } from "./db.js?v=20270101a";
-import { t } from "./i18n.js?v=20270101a";
-import { injectChangePassword } from "./account.js?v=20270101a";
+import { auth, onAuthStateChanged, signOut } from "./firebase.js?v=20270102b";
+import { getUser } from "./db.js?v=20270102b";
+import { t } from "./i18n.js?v=20270102b";
+import { injectChangePassword } from "./account.js?v=20270102b";
 
 // role: "any" = admin or cashier, "admin" = admin only, "kitchen" = everyone,
-// including kitchen accounts, which are sent back to the Kitchen screen from any other page.
+// including kitchen accounts (Kitchen, Update inventory, Supply orders); any other page sends them back to Kitchen.
 const ROLE_LABEL = { admin: "role_admin", kitchen: "role_kitchen" };
 export function requireAuth({ role = "any" } = {}) {
   return new Promise((resolve) => {
@@ -42,7 +42,13 @@ export function requireAuth({ role = "any" } = {}) {
         document.querySelectorAll("[data-admin-only]").forEach((el) => el.remove());
       }
       if (profile.role === "kitchen") {
-        document.querySelectorAll('.sidebar nav a:not([href="kitchen.html"])').forEach((el) => el.remove());
+        // kitchen accounts get the Kitchen screen plus two Inventory tabs, not the Overview
+        document.querySelectorAll('.inv-tabs a[href="inventory.html"]').forEach((el) => el.remove());
+        document.querySelectorAll('.sidebar nav a').forEach((el) => {
+          const to = el.getAttribute("href");
+          if (to === "inventory.html") el.setAttribute("href", "stock-update.html");
+          else if (to !== "kitchen.html") el.remove();
+        });
       }
       document.querySelectorAll("[data-signout]").forEach((el) => {
         el.addEventListener("click", async (e) => {

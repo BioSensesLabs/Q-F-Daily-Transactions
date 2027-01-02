@@ -19,11 +19,11 @@
       ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
     "categories": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen'",
+      ".read": "auth != null && root.child('users').child(auth.uid).exists() && root.child('users').child(auth.uid).child('active').val() !== false",
       ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
     "subCategories": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen'",
+      ".read": "auth != null && root.child('users').child(auth.uid).exists() && root.child('users').child(auth.uid).child('active').val() !== false",
       ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
     "itemCategories": {
@@ -35,7 +35,7 @@
       ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
     "suppliers": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen'",
+      ".read": "auth != null && root.child('users').child(auth.uid).exists() && root.child('users').child(auth.uid).child('active').val() !== false",
       ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
     "paymentMethods": {
@@ -135,25 +135,30 @@
       ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
     "inventoryItems": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen'",
+      ".read": "auth != null && root.child('users').child(auth.uid).exists() && root.child('users').child(auth.uid).child('active').val() !== false",
       "$itemId": {
         ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && root.child('users').child(auth.uid).child('role').val() === 'admin'",
         "availableQty": {
-          ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen'"
+          ".write": "auth != null && root.child('users').child(auth.uid).exists() && root.child('users').child(auth.uid).child('active').val() !== false && data.parent().exists()",
+          ".validate": "newData.isNumber()"
         },
         "updatedAt": {
-          ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen'"
+          ".write": "auth != null && root.child('users').child(auth.uid).exists() && root.child('users').child(auth.uid).child('active').val() !== false && data.parent().exists()"
         },
         "updatedBy": {
-          ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen'"
+          ".write": "auth != null && root.child('users').child(auth.uid).exists() && root.child('users').child(auth.uid).child('active').val() !== false && data.parent().exists()"
         }
       }
     },
     "inventoryCountLog": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      ".read": "auth != null && root.child('users').child(auth.uid).exists() && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen'",
       "$logId": {
-        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() !== 'kitchen' && !data.exists()"
-      }
+        ".write": "auth != null && root.child('users').child(auth.uid).exists() && root.child('users').child(auth.uid).child('active').val() !== false && !data.exists()",
+        ".validate": "newData.child('countedBy').val() === auth.uid"
+      },
+      ".indexOn": [
+        "itemId"
+      ]
     },
     "usernames": {
       ".read": false,
@@ -161,6 +166,38 @@
         ".read": true,
         ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && root.child('users').child(auth.uid).child('role').val() === 'admin'",
         ".validate": "$u.matches(/^[a-z0-9._-]{3,20}$/) && newData.hasChildren(['email','uid'])"
+      }
+    },
+    "supplyOrderSeq": {
+      ".read": "auth != null && root.child('users').child(auth.uid).exists() && root.child('users').child(auth.uid).child('active').val() !== false",
+      ".write": "auth != null && root.child('users').child(auth.uid).exists() && root.child('users').child(auth.uid).child('active').val() !== false && newData.isNumber() && (!data.exists() || newData.val() > data.val())"
+    },
+    "supplyOrders": {
+      ".read": "auth != null && root.child('users').child(auth.uid).exists() && root.child('users').child(auth.uid).child('active').val() !== false",
+      "$orderId": {
+        ".write": "auth != null && root.child('users').child(auth.uid).exists() && root.child('users').child(auth.uid).child('active').val() !== false && newData.exists()",
+        ".validate": "newData.hasChildren(['status','items','createdBy']) && ((!data.exists() && (newData.child('status').val() === 'pending' || newData.child('status').val() === 'submitted')) || (data.exists() && (data.child('status').val() === newData.child('status').val() || (data.child('status').val() === 'pending' && newData.child('status').val() === 'submitted') || (data.child('status').val() === 'submitted' && newData.child('status').val() === 'in_progress') || (data.child('status').val() === 'in_progress' && newData.child('status').val() === 'delivered') || ((data.child('status').val() === 'pending' || data.child('status').val() === 'submitted' || data.child('status').val() === 'in_progress') && newData.child('status').val() === 'cancelled' && newData.child('cancelReason').isString() && newData.child('cancelReason').val().length > 0))))",
+        "items": {
+          "$itemId": {
+            "qty": {
+              ".validate": "newData.isNumber() && newData.val() > 0 && ((!root.child('supplyOrders').child($orderId).exists() || root.child('supplyOrders').child($orderId).child('status').val() === 'pending') || (data.exists() && newData.val() === data.val()))"
+            },
+            "receivedQty": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && (root.child('supplyOrders').child($orderId).child('status').val() === 'in_progress' || (data.exists() && newData.val() === data.val()))"
+            }
+          }
+        },
+        "createdBy": {
+          ".validate": "(data.exists() && newData.val() === data.val()) || (!data.exists() && newData.val() === auth.uid)"
+        },
+        "expenseId": {
+          ".validate": "(data.exists() && newData.val() === data.val()) || (!data.exists() && newData.parent().child('status').val() === 'delivered' && root.child('users').child(auth.uid).child('role').val() !== 'kitchen')"
+        },
+        "history": {
+          "$h": {
+            ".validate": "data.exists() || newData.child('by').val() === auth.uid"
+          }
+        }
       }
     }
   }

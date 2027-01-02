@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <title>Inventory — Qidra wu Fakhara</title>
 <link rel="icon" href="assets/favicon.ico">
-<link rel="stylesheet" href="css/styles.css?v=20270101a">
+<link rel="stylesheet" href="css/styles.css?v=20270102b">
 <style>
   .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 20px; }
   .kpi-tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
@@ -74,7 +74,8 @@
         <button class="btn btn-primary" id="add-item-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n="inventory_add_item">Add item</span></button>
       </div>
     </div>
-    <div style="height:18px;"></div>
+    <div style="height:16px;"></div>
+    <nav class="tabs inv-tabs"><a href="inventory.html" class="active" aria-current="page" data-i18n="inv_tab_overview">Overview</a><a href="stock-update.html" data-i18n="inv_tab_update">Update inventory</a><a href="supply-orders.html" data-i18n="inv_tab_orders">Supply orders</a></nav>
 
     <div class="kpi-row">
       <div class="kpi-tile">
@@ -133,7 +134,7 @@
 <div class="modal-overlay" id="item-modal" style="display:none;">
   <div class="modal">
     <h3 id="item-modal-title"></h3>
-    <div style="display:flex; gap:12px;">
+    <div class="form-row">
       <div class="field" style="flex:1;">
         <label class="field-label" data-i18n="common_name_en">Name (English)</label>
         <input type="text" id="item-name-en">
@@ -143,7 +144,7 @@
         <input type="text" id="item-name-ar" dir="rtl" style="font-family:var(--font-ar); font-weight:600;">
       </div>
     </div>
-    <div style="display:flex; gap:12px;">
+    <div class="form-row">
       <div class="field" style="flex:1;">
         <label class="field-label" data-i18n="inventory_field_category">Category</label>
         <select id="item-category"></select>
@@ -153,7 +154,7 @@
         <select id="item-subcategory"></select>
       </div>
     </div>
-    <div style="display:flex; gap:12px;">
+    <div class="form-row form-row-2">
       <div class="field" style="flex:1;">
         <label class="field-label" data-i18n="inventory_field_unit">Unit</label>
         <input type="text" id="item-unit" placeholder="KG, Lt, Pack…">
@@ -207,20 +208,22 @@
 </div>
 
 <script type="module">
-  import { initI18n, getLocale, pickLocalized, t, tf } from "./js/i18n.js?v=20270101a";
-  import { requireAuth } from "./js/auth-guard.js?v=20270101a";
+  import { initI18n, getLocale, pickLocalized, t, tf } from "./js/i18n.js?v=20270102b";
+  import { requireAuth } from "./js/auth-guard.js?v=20270102b";
   import {
     Categories, SubCategories, Suppliers, listInventoryItems, addInventoryItem, updateInventoryItem,
     removeInventoryItem, updateInventoryCount, listInventoryCountLog, inventoryStatus, importInventorySeed,
     resetAndReimportInventory
-  } from "./js/db.js?v=20270101a";
-  import { showToast, confirmDialog, alertDialog, wireSmoothDetails } from "./js/ui.js?v=20270101a";
-  import { icon } from "./js/icons.js?v=20270101a";
+  } from "./js/db.js?v=20270102b";
+  import { showToast, confirmDialog, alertDialog, wireSmoothDetails } from "./js/ui.js?v=20270102b";
+  import { esc } from "./js/ticket.js?v=20270102b";
+  import { icon } from "./js/icons.js?v=20270102b";
 
   initI18n();
 
   let currentUser = null;
   let isAdmin = false;
+  let userName = "";
   let categories = [];   // shared with expense tracking
   let subCategories = []; // shared with expense tracking
   let suppliers = [];    // shared with expense tracking
@@ -394,13 +397,15 @@
           <span class="group-count">${group.items.length}</span>
         </summary>
         <div class="group-body" style="padding:0; overflow-x:auto;">
-          <table style="min-width:700px;">
+          <table class="inv-table">
+            <colgroup><col><col><col style="width:92px"><col style="width:92px"><col style="width:134px"><col><col style="width:${isAdmin ? 136 : 64}px"></colgroup>
             <thead><tr>
-              <th data-i18n="inventory_col_subcategory">Sub-category</th>
-              <th data-i18n="inventory_col_available">Available</th>
-              <th data-i18n="inventory_col_min">Minimum</th>
-              <th data-i18n="inventory_col_status">Status</th>
-              <th data-i18n="inventory_col_suppliers">Suppliers</th>
+              <th>${t("inventory_col_item")}</th>
+              <th>${t("inventory_col_subcategory")}</th>
+              <th>${t("inventory_col_available")}</th>
+              <th>${t("inventory_col_min")}</th>
+              <th>${t("inventory_col_status")}</th>
+              <th>${t("inventory_col_suppliers")}</th>
               <th></th>
             </tr></thead>
             <tbody>${group.items.map(itemRowHtml).join("")}</tbody>
@@ -452,8 +457,8 @@
 
     const selectedSupplierIds = new Set(item ? (item.supplierIds || []) : []);
     document.getElementById("item-suppliers-list").innerHTML = suppliers.map((s) => `
-      <label style="display:flex; align-items:center; gap:6px; font-size:12.5px; background:#F6F7F3; padding:5px 10px; border-radius:999px;">
-        <input type="checkbox" class="item-supplier-check" value="${s.id}" ${selectedSupplierIds.has(s.id) ? "checked" : ""} style="width:auto;">
+      <label class="check-chip">
+        <input type="checkbox" class="item-supplier-check" value="${s.id}" ${selectedSupplierIds.has(s.id) ? "checked" : ""}>
         ${pickLocalized(s, "name")}
       </label>`).join("") || `<span style="color:var(--muted); font-size:12.5px;">—</span>`;
 
@@ -494,9 +499,10 @@
     document.getElementById("count-item-name").textContent = pickLocalized(item, "name");
     document.getElementById("count-new-qty").value = item.availableQty || 0;
     document.getElementById("count-note").value = "";
-    const history = await listInventoryCountLog(item.id, 5);
+    // a count can still be saved when the history can't be read (older database rules)
+    const history = await listInventoryCountLog(item.id, 5).catch(() => []);
     document.getElementById("count-history").innerHTML = history.length
-      ? history.map((h) => `<div style="padding:4px 0; border-bottom:1px solid var(--line-soft);">${fmtQty(h.previousQty)} → <strong>${fmtQty(h.newQty)}</strong>${h.note ? " — " + h.note : ""}</div>`).join("")
+      ? history.map((h) => `<div style="padding:4px 0; border-bottom:1px solid var(--line-soft);">${fmtQty(h.previousQty)} → <strong>${fmtQty(h.newQty)}</strong>${h.reason ? " · " + t("su_reason_" + h.reason) : ""}${h.countedByName ? " · " + esc(h.countedByName) : ""}${h.note ? " — " + esc(h.note) : ""}</div>`).join("")
       : `<div>${t("inventory_count_no_history")}</div>`;
     document.getElementById("count-modal").style.display = "flex";
   }
@@ -504,7 +510,7 @@
   document.getElementById("save-count-btn").addEventListener("click", async () => {
     const newQty = parseFloat(document.getElementById("count-new-qty").value || "0");
     const note = document.getElementById("count-note").value.trim();
-    await updateInventoryCount(countingId, newQty, { uid: currentUser.uid, note });
+    await updateInventoryCount(countingId, newQty, { uid: currentUser.uid, userName, note });
     document.getElementById("count-modal").style.display = "none";
     showToast(t("common_saved") || "Saved");
     await loadItems();
@@ -591,6 +597,7 @@
   requireAuth({ role: "any" }).then(async ({ user, profile }) => {
     currentUser = user;
     isAdmin = profile.role === "admin";
+    userName = profile.name || user.email || "";
     await loadConfig();
     await loadItems();
   });

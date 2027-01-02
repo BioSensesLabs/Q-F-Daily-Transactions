@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <title>Customers — Qidra wu Fakhara</title>
 <link rel="icon" href="assets/favicon.ico">
-<link rel="stylesheet" href="css/styles.css?v=20270101a">
+<link rel="stylesheet" href="css/styles.css?v=20270102b">
 </head>
 <body>
 <div class="app-shell">
@@ -89,11 +89,11 @@
   </div>
 </div>
 <script type="module">
-  import { initI18n, getLocale, t } from "./js/i18n.js?v=20270101a";
-  import { requireAuth } from "./js/auth-guard.js?v=20270101a";
-  import { getGeneralConfig, listCustomers, listAllCustomerOrders, updateCustomer, removeCustomer } from "./js/db.js?v=20270101a";
-  import { formatMoney, showToast, confirmDialog, escapeHtml, formatDate } from "./js/ui.js?v=20270101a";
-  import { icon } from "./js/icons.js?v=20270101a";
+  import { initI18n, getLocale, t } from "./js/i18n.js?v=20270102b";
+  import { requireAuth } from "./js/auth-guard.js?v=20270102b";
+  import { getGeneralConfig, listCustomers, listAllCustomerOrders, updateCustomer, removeCustomer } from "./js/db.js?v=20270102b";
+  import { formatMoney, showToast, confirmDialog, escapeHtml, formatDate } from "./js/ui.js?v=20270102b";
+  import { icon } from "./js/icons.js?v=20270102b";
 
   initI18n();
   let currency = "JD", isAdmin = false, customers = [], orderIdx = {}, sortBy = "recent", editingKey = null;

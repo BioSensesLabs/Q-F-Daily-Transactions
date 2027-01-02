@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5B3DF5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Qidra">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<title>Supply orders — Qidra wu Fakhara</title>
+<link rel="icon" href="assets/favicon.ico">
+<link rel="stylesheet" href="css/styles.css?v=20270102b">
+</head>
+<body>
+<div class="app-shell">
+
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo"><img src="assets/logo.jpg" alt=""></div>
+      <div class="sidebar-brand-name" data-i18n="appName">Qidra wu Fakhara</div>
+    </div>
+    <nav>
+      <a href="calendar.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span data-i18n="nav_calendar">Calendar</span></a>
+      <a href="day.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/></svg><span data-i18n="nav_today">Today</span></a>
+      <a href="bookings.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 15l2.5 2.5L16 13"/></svg><span data-i18n="nav_bookings">Future orders</span></a>
+      <a href="kitchen.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16"/><path d="M6 9v6a6 6 0 0 0 12 0V9"/><path d="M2 9h2"/><path d="M20 9h2"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg><span data-i18n="nav_kitchen">Kitchen</span></a>
+      <a href="inventory.html" class="active"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-5 9 5v12"/><path d="M3 21h18"/><path d="M9 21v-7h6v7"/></svg><span data-i18n="nav_inventory">Inventory</span></a>
+      <a href="customers.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i18n="nav_customers">Customers</span></a>
+      <a href="debits.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><line x1="9" y1="7" x2="16" y2="7"/><line x1="9" y1="11" x2="14" y2="11"/></svg><span data-i18n="nav_debits">Debits</span></a>
+      <a href="reports.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="20" x2="5" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="19" y1="20" x2="19" y2="14"/><line x1="3" y1="20" x2="21" y2="20"/></svg><span data-i18n="nav_reports">Reports</span></a>
+      <a href="printing.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><span data-i18n="nav_printing">Printing</span></a>
+      <div class="sidebar-divider" data-admin-only></div>
+      <div class="sidebar-section-label" data-admin-only data-i18n="nav_admin">Admin</div>
+      <a href="recipes.html" data-admin-only><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16"/><path d="M6 9v6a6 6 0 0 0 12 0V9"/><path d="M2 9h2"/><path d="M20 9h2"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg><span data-i18n="nav_recipes">Recipes &amp; costing</span></a>
+      <a href="activity.html" data-admin-only><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1Z"/><polyline points="9 13 11 15 15 11"/></svg><span data-i18n="nav_activity">Activity log</span></a>
+      <a href="admin-users.html" data-admin-only><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i18n="nav_users">Users</span></a>
+      <a href="admin-settings.html" data-admin-only><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09c0 .68.39 1.29 1 1.51.6.22 1.3.1 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06c-.43.52-.55 1.22-.33 1.82.22.61.83 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.68 0-1.29.39-1.51 1Z"/></svg><span data-i18n="nav_settings">Settings</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <button type="button" class="lang-toggle" data-lang-toggle>AR</button>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div class="avatar" data-user-initials>··</div>
+        <div>
+          <div style="font-size:13px; font-weight:500;" data-user-name>…</div>
+          <div style="font-size:11px; color:var(--muted);" data-user-role data-i18n="role_cashier">Cashier</div>
+        </div>
+      </div>
+      <a href="#" data-signout class="side-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span data-i18n="nav_signout">Sign out</span></a>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="inv-head">
+      <div>
+        <div class="page-title" id="page-title" data-i18n="inv_tab_orders"></div>
+        <div class="page-subtitle" style="margin:0;" id="page-subtitle" data-i18n="so_subtitle"></div>
+      </div>
+      <button type="button" class="btn btn-primary" id="new-btn" data-i18n="so_new"></button>
+    </div>
+    <nav class="tabs inv-tabs"><a href="inventory.html" data-i18n="inv_tab_overview">Overview</a><a href="stock-update.html" data-i18n="inv_tab_update">Update inventory</a><a href="supply-orders.html" class="active" aria-current="page" data-i18n="inv_tab_orders">Supply orders</a></nav>
+    <!-- list -->
+    <div class="card" id="list-view">
+      <div class="inv-filters">
+        <div class="so-filter" id="f-group"></div>
+        <input type="search" id="f-search" data-i18n-ph="so_search">
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="stack-table so-table">
+          <thead><tr>
+            <th data-i18n="so_order"></th><th data-i18n="so_supplier"></th><th data-i18n="so_items"></th><th data-i18n="so_created"></th>
+            <th data-i18n="so_needed_by"></th><th data-i18n="inventory_col_status"></th><th></th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- new / edit -->
+    <div class="so-build" id="build-view" style="display:none;">
+      <div class="card">
+        <div class="inv-filters">
+          <select id="b-cat" data-aria="inventory_field_category"></select>
+          <select id="b-sub" data-aria="inventory_field_subcategory"></select>
+          <input type="search" id="b-search" data-i18n-ph="inventory_search_placeholder">
+          <button type="button" class="btn btn-accent btn-sm" id="b-low" data-i18n="so_add_low"></button>
+        </div>
+        <div class="so-pick" id="b-items"></div>
+      </div>
+      <div class="card so-cart">
+        <div style="font-weight:700; font-size:15px; margin-bottom:12px;" id="b-title"></div>
+        <div class="field">
+          <label class="field-label" for="b-supplier" id="b-supplier-label"></label>
+          <select id="b-supplier"></select>
+        </div>
+        <div id="b-lines"></div>
+        <div class="form-row" style="margin-top:16px;">
+          <div class="field"><label class="field-label" for="b-needed" data-i18n="so_needed_by"></label><input type="date" id="b-needed"></div>
+        </div>
+        <div class="field"><label class="field-label" for="b-note" data-i18n="inventory_count_note"></label><textarea id="b-note" rows="2" maxlength="500"></textarea></div>
+        <div class="so-split" id="b-split"></div>
+        <div class="so-cart-btns">
+          <button type="button" class="btn btn-outline" id="b-save" data-i18n="so_save_pending"></button>
+          <button type="button" class="btn btn-primary" id="b-submit" data-i18n="so_act_submitted"></button>
+        </div>
+        <button type="button" class="btn-link" id="b-back" style="margin-top:12px;" data-i18n="so_back"></button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="modal-overlay" id="view-modal" style="display:none;"><div class="modal so-modal" role="dialog" aria-modal="true" id="view-body"></div></div>
+
+<div class="modal-overlay" id="receive-modal" style="display:none;">
+  <div class="modal so-modal" role="dialog" aria-modal="true">
+    <h3 id="receive-title"></h3>
+    <p class="modal-sub" data-i18n="so_receive_hint"></p>
+    <div id="receive-lines"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" data-close data-i18n="common_cancel"></button>
+      <button type="button" class="btn btn-primary" id="receive-save" data-i18n="so_receive_save"></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="cancel-modal" style="display:none;">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 id="cancel-title"></h3>
+    <div class="field"><label class="field-label" for="cancel-reason" data-i18n="so_cancel_reason"></label><input type="text" id="cancel-reason" maxlength="200"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" data-close data-i18n="so_back_short"></button>
+      <button type="button" class="btn btn-danger" id="cancel-save" data-i18n="so_act_cancelled"></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="expense-modal" style="display:none;">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 id="expense-title"></h3>
+    <p class="modal-sub" data-i18n="so_expense_hint"></p>
+    <div class="form-row">
+      <div class="field"><label class="field-label" for="x-amount" data-i18n="col_amount"></label><input type="number" id="x-amount" step="0.001" min="0"></div>
+      <div class="field"><label class="field-label" for="x-pay" data-i18n="col_paid_via"></label><select id="x-pay"></select></div>
+    </div>
+    <div class="field"><label class="field-label" for="x-cat" data-i18n="inventory_field_category"></label><select id="x-cat"></select></div>
+    <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink-soft);"><input type="checkbox" id="x-paid" checked> <span data-i18n="expense_paid"></span></label>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" data-close data-i18n="common_cancel"></button>
+      <button type="button" class="btn btn-primary" id="expense-save" data-i18n="common_save"></button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initI18n, t, tf } from "./js/i18n.js?v=20270102b";
+  import { requireAuth } from "./js/auth-guard.js?v=20270102b";
+  import {
+    listSupplyOrders, addSupplyOrder, updateSupplyOrder, setSupplyStatus, receiveSupplyOrder, addSupplyExpense,
+    supplyOrderNo, SUPPLY_OPEN, inventoryStatus, todayId, normalizePhone, PaymentMethods, getReceiptConfig
+  } from "./js/db.js?v=20270102b";
+  import { showToast, confirmDialog, formatDate } from "./js/ui.js?v=20270102b";
+  import { icon } from "./js/icons.js?v=20270102b";
+  import { printSupplyOrder } from "./js/print.js?v=20270102b";
+  import { esc, nameOf, fmtQty, qtyUnit, readQty, loadStock, options, wireCategoryFilters, matchesSearch, statusLabel, when, openModal, closeModal } from "./js/inventory-shared.js?v=20270102b";
+
+  initI18n();
+  const $ = (id) => document.getElementById(id);
+  let who = null, role = "cashier", restaurant = {};
+  let data = { categories: [], subCategories: [], suppliers: [], items: [] };
+  let orders = [];
+  let group = "open";
+  let current = null; // the order an open window is about
+  const GROUPS = { open: (o) => SUPPLY_OPEN.includes(o.status), delivered: (o) => o.status === "delivered", cancelled: (o) => o.status === "cancelled", all: () => true };
+  const NEXT = { pending: "submitted", submitted: "in_progress", in_progress: "delivered" };
+
+  const linesOf = (o) => Object.entries(o.items || {}).map(([itemId, l]) => ({ itemId, ...l }));
+  const isLate = (o) => SUPPLY_OPEN.includes(o.status) && o.neededBy && o.neededBy < todayId();
+  const supplierOf = (o) => data.suppliers.find((s) => s.id === o.supplierId);
+  const supplierText = (o) => (o.supplierId ? nameOf(supplierOf(o)) || o.supplierName : "") || t("so_no_supplier");
+  const pill = (o) => `<span class="status-pill so-${o.status}">${t("so_st_" + o.status)}</span>${isLate(o) ? ` <span class="so-late">${t("so_late")}</span>` : ""}`;
+  const date = (v) => `<bdi dir="ltr" class="qty">${formatDate(v)}</bdi>`;
+  const itemCount = (n) => tf(n === 1 ? "so_n_item" : "so_n_items", { n });
+
+  function fail(err) {
+    console.error(err);
+    const changed = ["supply-order-changed", "supply-order-not-found"].includes(err && err.message);
+    showToast(t(changed ? "so_err_changed" : err && err.message === "day-not-open" ? "so_err_day" : "so_err_save"), "danger", 5000);
+    if (changed) { document.querySelectorAll(".modal-overlay").forEach((m) => { m.style.display = "none"; }); return loadOrders(); }
+  }
+  // Runs a button's action once, however often it is tapped.
+  async function busy(btn, fn) {
+    if (btn.disabled) return;
+    btn.disabled = true;
+    try { await fn(); } catch (err) { await fail(err); } finally { btn.disabled = false; }
+  }
+
+  // ---------- list ----------
+  function renderList() {
+    $("f-group").innerHTML = Object.keys(GROUPS).map((g) => `<button type="button" class="pos-cat${g === group ? " active" : ""}" data-g="${g}" aria-pressed="${g === group}">${t("so_g_" + g)} <span class="so-count">${orders.filter(GROUPS[g]).length}</span></button>`).join("");
+    const q = $("f-search").value.trim().toLowerCase();
+    const rows = orders.filter(GROUPS[group]).filter((o) => !q || [supplyOrderNo(o), o.supplierName, supplierText(o), ...linesOf(o).flatMap((l) => [l.nameEn, l.nameAr])].some((x) => String(x || "").toLowerCase().includes(q)));
+    $("rows").innerHTML = rows.length ? rows.map((o) => `
+      <tr data-id="${esc(o.id)}">
+        <td class="st-main"><button type="button" class="so-no" data-view>${supplyOrderNo(o)}</button></td>
+        <td data-l="${t("so_supplier")}">${esc(supplierText(o))}</td>
+        <td data-l="${t("so_items")}">${itemCount(linesOf(o).length)}</td>
+        <td data-l="${t("so_created")}">${date(o.createdAt)}</td>
+        <td data-l="${t("so_needed_by")}">${o.neededBy ? date(o.neededBy) : "—"}</td>
+        <td data-l="${t("inventory_col_status")}"><span class="so-pills">${pill(o)}</span></td>
+        <td class="st-act"><button type="button" class="btn btn-sm ${NEXT[o.status] ? "btn-soft" : "btn-outline"}" ${NEXT[o.status] ? "data-next" : "data-view"}>${NEXT[o.status] ? t("so_act_" + NEXT[o.status]) : t("so_view")}</button></td>
+      </tr>`).join("") : `<tr><td colspan="7"><div class="empty-state">${icon("truck")}<span>${t(orders.length ? "so_no_match" : "so_empty")}</span></div></td></tr>`;
+  }
+  $("f-group").addEventListener("click", (e) => { const b = e.target.closest("[data-g]"); if (b) { group = b.dataset.g; renderList(); } });
+  $("f-search").addEventListener("input", renderList);
+  $("rows").addEventListener("click", (e) => {
+    const tr = e.target.closest("tr[data-id]");
+    const o = tr && orders.find((x) => x.id === tr.dataset.id);
+    if (!o) return;
+    const next = e.target.closest("[data-next]");
+    if (next) busy(next, () => advance(o)); else openView(o);
+  });
+
+  async function advance(o) {
+    const status = NEXT[o.status];
+    if (status === "delivered") return openReceive(o);
+    await setSupplyStatus(o.id, status, who);
+    showToast(`${supplyOrderNo(o)}: ${t("so_st_" + status)}`);
+    await loadOrders();
+  }
+
+  // ---------- one order ----------
+  function waLink(o) {
+    const phone = normalizePhone(supplierOf(o) && supplierOf(o).phone);
+    const to = /^07\d{8}$/.test(phone) ? "962" + phone.slice(1) : phone;
+    const text = [`${nameOf(restaurant)} · ${t("so_order")} ${supplyOrderNo(o)}`, "", ...linesOf(o).map((l) => `• ${nameOf(l)}: ${fmtQty(l.qty)} ${l.unit || ""}`.trim()), ...(o.neededBy ? ["", `${t("so_needed_by")}: ${formatDate(o.neededBy)}`] : []), ...(o.note ? ["", o.note] : [])].join("\n");
+    return `https://wa.me/${to}?text=${encodeURIComponent(text)}`;
+  }
+  function openView(o) {
+    current = o;
+    const got = o.status === "delivered", hist = Object.values(o.history || {}).sort((a, b) => (a.at || 0) - (b.at || 0));
+    const btn = (act, cls, label) => `<button type="button" class="btn btn-sm ${cls}" data-act="${act}">${t(label)}</button>`;
+    $("view-body").innerHTML = `
+      <h3><bdi dir="ltr">${supplyOrderNo(o)}</bdi></h3>
+      <div class="so-pills" style="margin:6px 0 12px;">${pill(o)}</div>
+      <div class="so-facts">
+        <div><span>${t("so_supplier")}</span><strong>${esc(supplierText(o))}</strong></div>
+        <div><span>${t("so_needed_by")}</span><strong>${o.neededBy ? date(o.neededBy) : "—"}</strong></div>
+        ${o.note ? `<div><span>${t("so_note")}</span><strong style="white-space:pre-line;">${esc(o.note)}</strong></div>` : ""}
+        ${o.cancelReason ? `<div><span>${t("so_cancel_reason")}</span><strong>${esc(o.cancelReason)}</strong></div>` : ""}
+      </div>
+      <table class="so-lines"><thead><tr><th>${t("inventory_col_item")}</th><th>${t("so_ordered")}</th>${got ? `<th>${t("so_received")}</th>` : ""}</tr></thead>
+        <tbody>${linesOf(o).map((l) => `<tr><td style="font-weight:600;">${esc(nameOf(l))}</td><td>${qtyUnit(l.qty, l.unit)}</td>${got ? `<td${(l.receivedQty || 0) < l.qty ? ' class="su-down"' : ""}>${qtyUnit(l.receivedQty || 0, l.unit)}</td>` : ""}</tr>`).join("")}</tbody></table>
+      <div class="so-h">${t("so_timeline")}</div>
+      <div class="so-time">${hist.map((h) => `<div><strong>${t("so_h_" + h.type)}</strong><span class="st-sub">${when(h.at)}${h.byName ? " · " + esc(h.byName) : ""}${h.note ? " · " + esc(h.note) : ""}</span></div>`).join("")}</div>
+      <div class="so-tools">
+        <a class="btn btn-sm btn-outline" href="${esc(waLink(o))}" target="_blank" rel="noopener">${icon("phone", { size: 15 })}${t("so_whatsapp")}</a>
+        ${btn("a4", "btn-outline", "so_print_a4")}${btn("roll", "btn-outline", "so_print_roll")}${btn("reorder", "btn-outline", "so_reorder")}
+        ${got && !o.expenseId && role !== "kitchen" ? btn("expense", "btn-accent", "so_expense") : ""}
+        ${o.status === "pending" ? btn("edit", "btn-outline", "common_edit") : ""}
+        ${NEXT[o.status] ? btn("cancel", "btn-danger-soft", "so_act_cancelled") : ""}
+      </div>
+      ${o.expenseId ? `<div class="st-sub" style="margin-top:10px;">${t("so_expense_done")}</div>` : ""}
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" data-close>${t("common_close")}</button>
+        ${NEXT[o.status] ? `<button type="button" class="btn btn-primary" data-act="next">${t("so_act_" + NEXT[o.status])}</button>` : ""}
+      </div>`;
+    openModal("view-modal");
+  }
+  $("view-body").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-act]");
+    if (!b) return;
+    const o = current, act = b.dataset.act;
+    if (act === "a4" || act === "roll") return printSupplyOrder({ ...o, no: supplyOrderNo(o), supplier: supplierText(o), phone: (supplierOf(o) || {}).phone || "", lines: linesOf(o).map((l) => ({ name: nameOf(l), qty: fmtQty(l.qty), unit: l.unit || "" })) }, act);
+    if (act === "next") return busy(b, async () => { await advance(o); closeModal("view-modal"); });
+    closeModal("view-modal");
+    if (act === "edit") openBuilder(o, o.id);
+    if (act === "reorder") openBuilder({ ...o, neededBy: null });
+    if (act === "cancel") { $("cancel-title").textContent = tf("so_cancel_title", { no: supplyOrderNo(o) }); $("cancel-reason").value = ""; openModal("cancel-modal"); $("cancel-reason").focus(); }
+    if (act === "expense") openExpense(o).catch(fail);
+  });
+  $("cancel-save").addEventListener("click", (e) => busy(e.currentTarget, async () => {
+    const reason = $("cancel-reason").value.trim();
+    if (!reason) { showToast(t("so_err_reason"), "warning"); return; }
+    await setSupplyStatus(current.id, "cancelled", who, reason);
+    closeModal("cancel-modal"); showToast(`${supplyOrderNo(current)}: ${t("so_st_cancelled")}`);
+    await loadOrders();
+  }));
+
+  // ---------- receiving ----------
+  function openReceive(o) {
+    current = o;
+    closeModal("view-modal");
+    $("receive-title").textContent = tf("so_receive_title", { no: supplyOrderNo(o) });
+    $("receive-lines").innerHTML = linesOf(o).map((l) => `
+      <div class="so-line"><div class="so-line-top">
+        <div class="so-line-name">${esc(nameOf(l))}<div class="st-sub">${t("so_ordered")}: ${qtyUnit(l.qty, l.unit)}${data.items.some((i) => i.id === l.itemId) ? "" : " · " + t("so_item_gone")}</div></div>
+        <input type="number" class="su-num" step="any" min="0" data-item="${esc(l.itemId)}" value="${fmtQty(l.qty)}" aria-label="${t("so_received")} ${esc(nameOf(l))}"><span class="so-unit">${esc(l.unit || "")}</span>
+      </div></div>`).join("");
+    openModal("receive-modal");
+  }
+  $("receive-save").addEventListener("click", (e) => busy(e.currentTarget, async () => {
+    const o = current, received = {};
+    for (const el of $("receive-lines").querySelectorAll("[data-item]")) {
+      const q = readQty(el.value);
+      if (q == null || q < 0) { showToast(t("so_err_received"), "warning"); el.focus(); return; }
+      received[el.dataset.item] = q;
+    }
+    if (!Object.values(received).some((q) => q > 0)) { showToast(t("so_err_none"), "warning", 4500); return; }
+    await receiveSupplyOrder(o.id, received, who);
+    closeModal("receive-modal"); showToast(t("so_received_done"));
+    await loadAll();
+    const rest = linesOf(o).map((l) => ({ ...l, qty: Math.round((l.qty - received[l.itemId]) * 1000) / 1000 })).filter((l) => l.qty > 0);
+    if (rest.length && await confirmDialog(tf("so_short", { items: rest.map((l) => `${esc(nameOf(l))} (${fmtQty(l.qty)} ${esc(l.unit || "")})`).join("، ") }), { title: t("so_short_title"), okLabel: t("so_short_ok"), cancelLabel: t("so_short_no") })) {
+      const r = await addSupplyOrder({ ...o, note: tf("so_rest_of", { no: supplyOrderNo(o) }), neededBy: null, lines: rest }, "pending", who);
+      showToast(tf("so_created_toast", { no: supplyOrderNo(r) })); group = "open";
+      await loadOrders();
+    }
+  }));
+
+  // ---------- expense ----------
+  async function openExpense(o) {
+    current = o;
+    const pays = await PaymentMethods.list(false), lines = linesOf(o);
+    const it = (l) => data.items.find((i) => i.id === l.itemId) || {};
+    $("expense-title").textContent = tf("so_expense_title", { no: supplyOrderNo(o) });
+    $("x-pay").innerHTML = pays.map((p) => `<option value="${esc(p.id)}" data-kind="${esc(p.kind || "other")}">${esc(nameOf(p))}</option>`).join("");
+    $("x-cat").innerHTML = options(data.categories, (lines.map((l) => it(l).categoryId).find(Boolean)) || "");
+    // only admins see costs, so only they get the expected amount filled in
+    const cost = role === "admin" ? lines.reduce((s, l) => s + (l.receivedQty || 0) * (Number(it(l).unitCost) || 0), 0) : 0;
+    $("x-amount").value = cost ? cost.toFixed(3) : "";
+    $("x-paid").checked = true;
+    openModal("expense-modal");
+  }
+  $("expense-save").addEventListener("click", (e) => busy(e.currentTarget, async () => {
+    const amount = Number($("x-amount").value) || 0, o = current, pay = $("x-pay").selectedOptions[0], cat = $("x-cat").selectedOptions[0];
+    if (amount <= 0 || !pay || !cat) { showToast(t("so_err_amount"), "warning"); return; }
+    await addSupplyExpense(o.id, {
+      categoryId: cat.value, categoryName: cat.textContent, supplierId: o.supplierId || null, supplierName: o.supplierId ? supplierText(o) : "",
+      description: `${supplyOrderNo(o)}: ${linesOf(o).map((l) => nameOf(l)).join("، ")}`.slice(0, 300), amount,
+      paymentMethodId: pay.value, paymentMethodName: pay.textContent, paymentMethodKind: pay.dataset.kind, paid: $("x-paid").checked, createdBy: who.uid
+    });
+    closeModal("expense-modal"); showToast(t("so_expense_done"));
+    await loadOrders();
+  }));
+
+  // ---------- new / edit ----------
+  let build = null; // { id, lines: [{ itemId, nameEn, nameAr, unit, qty, supplierId }] }
+  const fillFilters = wireCategoryFilters($("b-cat"), $("b-sub"), () => data, renderPick);
+  // Enough to reach twice the minimum, so the item isn't low again right away.
+  function suggested(it) {
+    const min = Number(it.minQty) || 0;
+    return Math.max(1, Math.ceil(min * 2 - (Number(it.availableQty) || 0)));
+  }
+  const lineFor = (it) => ({ itemId: it.id, nameEn: it.nameEn || "", nameAr: it.nameAr || "", unit: it.unit || "", qty: suggested(it), supplierId: build.id ? "" : (it.supplierIds || []).find((id) => data.suppliers.some((s) => s.id === id)) || "" });
+  const builderHasWork = () => !!build && build.touched && build.lines.length > 0;
+
+  function showBuilder(on) {
+    $("build-view").style.display = on ? "" : "none";
+    $("list-view").style.display = on ? "none" : "";
+    $("new-btn").style.display = on ? "none" : "";
+    pageTitle();
+    window.scrollTo(0, 0);
+  }
+  function pageTitle() { $("page-title").textContent = build ? (build.id ? tf("so_edit_title", { no: build.no }) : t("so_new")) : t("inv_tab_orders"); }
+  function openBuilder(from = null, id = null) {
+    build = { id, touched: false, no: id ? supplyOrderNo(from) : "", lines: from ? linesOf(from).filter((l) => id || data.items.some((i) => i.id === l.itemId)).map((l) => ({ itemId: l.itemId, nameEn: l.nameEn, nameAr: l.nameAr, unit: l.unit, qty: l.qty, supplierId: from.supplierId || "" })) : [], supplierId: from ? from.supplierId || "" : "" };
+    if (from && !id) build.touched = true;
+    $("b-needed").value = (from && from.neededBy) || "";
+    $("b-note").value = (from && from.note) || "";
+    ["b-cat", "b-sub", "b-search"].forEach((x) => { $(x).value = ""; });
+    fillFilters(); showBuilder(true); renderBuilder();
+  }
+  function renderBuilder() {
+    $("b-title").textContent = build.id ? tf("so_edit_title", { no: build.no }) : t("so_this_order");
+    $("b-supplier-label").textContent = t(build.id ? "so_supplier" : "so_supplier_all");
+    $("b-supplier").innerHTML = build.id ? options(data.suppliers, build.supplierId, t("so_no_supplier")) : options(data.suppliers, "", t("so_supplier_each"));
+    renderPick(); renderLines();
+  }
+  function pickable() {
+    const cat = $("b-cat").value, sub = $("b-sub").value;
+    return data.items.filter((it) => (!cat || it.categoryId === cat) && (!sub || it.subCategoryId === sub) && matchesSearch(it, $("b-search").value));
+  }
+  function renderPick() {
+    if (!build) return;
+    const rows = pickable();
+    $("b-items").innerHTML = rows.length ? rows.map((it) => {
+      const on = build.lines.some((l) => l.itemId === it.id), s = inventoryStatus(it);
+      return `<div class="so-pick-row" data-id="${esc(it.id)}"><div class="so-line-name">${esc(nameOf(it))}<div class="st-sub">${t("su_in_stock")}: ${qtyUnit(Number(it.availableQty) || 0, it.unit)} · ${t("inventory_col_min")}: ${qtyUnit(it.minQty ?? null, it.unit)}</div></div>
+        <span class="status-pill ${s}">${statusLabel(s)}</span>
+        <button type="button" class="btn btn-sm ${on ? "btn-soft" : "btn-outline"}" data-add aria-pressed="${on}">${on ? icon("check", { size: 14 }) + t("so_added") : t("common_add")}</button></div>`;
+    }).join("") : `<div class="empty-state">${icon("inbox")}<span>${t(data.items.length ? "su_no_match" : "inventory_empty")}</span></div>`;
+  }
+  // Suppliers linked to the item first, then all the others.
+  function supplierOptions(l) {
+    const it = data.items.find((i) => i.id === l.itemId), linked = new Set((it && it.supplierIds) || []);
+    return options([...data.suppliers.filter((s) => linked.has(s.id)), ...data.suppliers.filter((s) => !linked.has(s.id))], l.supplierId, t("so_no_supplier"));
+  }
+  function renderLines() {
+    $("b-lines").innerHTML = build.lines.length ? build.lines.map((l) => `
+      <div class="so-line" data-id="${esc(l.itemId)}"><div class="so-line-top">
+        <div class="so-line-name">${esc(nameOf(l))}</div>
+        <input type="number" class="su-num" step="any" min="0" data-f="qty" value="${esc(l.qty)}" aria-label="${t("so_qty")} ${esc(nameOf(l))}"><span class="so-unit">${esc(l.unit || "")}</span>
+        <button type="button" class="icon-btn danger" data-del title="${t("common_remove")}" aria-label="${t("common_remove")} ${esc(nameOf(l))}">${icon("x", { size: 15 })}</button></div>
+        ${build.id ? "" : `<select data-f="supplierId" aria-label="${t("so_supplier")} ${esc(nameOf(l))}">${supplierOptions(l)}</select>`}
+      </div>`).join("") : `<div class="empty-state" style="padding:22px 10px;"><span>${t("so_pick_hint")}</span></div>`;
+    renderSplit();
+  }
+  function groups() {
+    if (build.id) return [{ supplierId: build.supplierId, lines: build.lines }];
+    const m = new Map();
+    build.lines.forEach((l) => { if (!m.has(l.supplierId)) m.set(l.supplierId, []); m.get(l.supplierId).push(l); });
+    return [...m].map(([supplierId, lines]) => ({ supplierId, lines }));
+  }
+  function renderSplit() {
+    const g = build.lines.length ? groups() : [];
+    $("b-split").style.display = g.length > 1 ? "" : "none";
+    $("b-split").innerHTML = g.length > 1 ? `<strong>${tf("so_splits", { n: g.length })}</strong>${g.map((x) => `<div>${esc(nameOf(data.suppliers.find((s) => s.id === x.supplierId)) || t("so_no_supplier"))}: ${itemCount(x.lines.length)}</div>`).join("")}` : "";
+    $("b-save").disabled = $("b-submit").disabled = !build.lines.length;
+  }
+  $("b-items").addEventListener("click", (e) => {
+    const row = e.target.closest("[data-add]") && e.target.closest("[data-id]");
+    if (!row) return;
+    const id = row.dataset.id, i = build.lines.findIndex((l) => l.itemId === id);
+    if (i >= 0) build.lines.splice(i, 1); else build.lines.push(lineFor(data.items.find((x) => x.id === id)));
+    build.touched = true; renderPick(); renderLines();
+  });
+  $("b-low").addEventListener("click", async () => {
+    const add = pickable().filter((it) => inventoryStatus(it) !== "ok" && !build.lines.some((l) => l.itemId === it.id));
+    if (!add.length) { showToast(t("so_low_none"), "neutral"); return; }
+    if (add.length > 25 && !(await confirmDialog(tf("so_low_many", { n: add.length }), { okLabel: t("common_add"), cancelLabel: t("common_cancel") }))) return;
+    build.lines.push(...add.map(lineFor)); build.touched = true;
+    renderPick(); renderLines(); showToast(tf("so_low_added", { n: add.length }));
+  });
+  $("b-search").addEventListener("input", renderPick);
+  $("b-lines").addEventListener("input", (e) => {
+    const f = e.target.dataset.f, row = e.target.closest("[data-id]");
+    if (!f || !row) return;
+    build.lines.find((l) => l.itemId === row.dataset.id)[f] = e.target.value;
+    build.touched = true; renderSplit();
+  });
+  $("b-lines").addEventListener("click", (e) => {
+    if (!e.target.closest("[data-del]")) return;
+    const id = e.target.closest("[data-id]").dataset.id;
+    build.lines = build.lines.filter((l) => l.itemId !== id); build.touched = true; renderPick(); renderLines();
+  });
+  $("b-supplier").addEventListener("change", (e) => {
+    build.touched = true;
+    if (build.id) { build.supplierId = e.target.value; return; }
+    if (e.target.value) { build.lines.forEach((l) => { l.supplierId = e.target.value; }); renderLines(); e.target.value = ""; }
+  });
+  async function saveBuild(status) {
+    const bad = build.lines.find((l) => !(readQty(l.qty) > 0));
+    if (bad) { showToast(`${nameOf(bad)}: ${t("so_err_qty")}`, "warning", 4500); return; }
+    const common = { neededBy: $("b-needed").value || null, note: $("b-note").value.trim() };
+    const full = (g) => { const s = data.suppliers.find((x) => x.id === g.supplierId); return { ...common, supplierId: g.supplierId, supplierName: s ? s.nameAr || s.nameEn || "" : "", lines: g.lines }; };
+    if (build.id) { await updateSupplyOrder(build.id, full(groups()[0]), status, who); showToast(t("common_saved")); }
+    else {
+      const made = [];
+      for (const g of groups()) {
+        made.push(supplyOrderNo(await addSupplyOrder(full(g), status, who)));
+        // a failure on the next supplier must not create this one twice
+        build.lines = build.lines.filter((l) => !g.lines.includes(l)); renderLines(); renderPick();
+      }
+      showToast(tf("so_created_toast", { no: made.join("، ") }), "success", 4000);
+    }
+    build = null; group = "open"; showBuilder(false);
+    await loadOrders();
+  }
+  $("b-save").addEventListener("click", (e) => busy(e.currentTarget, () => saveBuild("pending")).then(() => build && renderSplit()));
+  $("b-submit").addEventListener("click", (e) => busy(e.currentTarget, () => saveBuild("submitted")).then(() => build && renderSplit()));
+  $("b-back").addEventListener("click", async () => {
+    if (builderHasWork() && !(await confirmDialog(t("so_leave"), { okLabel: t("so_leave_ok"), cancelLabel: t("so_leave_no") }))) return;
+    build = null; showBuilder(false); renderList();
+  });
+  $("new-btn").addEventListener("click", () => openBuilder());
+  window.addEventListener("beforeunload", (e) => { if (builderHasWork()) { e.preventDefault(); e.returnValue = ""; } });
+
+  // ---------- loading ----------
+  async function loadOrders() { orders = await listSupplyOrders(); renderList(); }
+  async function loadAll() { data = await loadStock(); await loadOrders(); }
+  function labels() { document.querySelectorAll("[data-aria]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.aria))); }
+  document.addEventListener("localechange", () => { labels(); pageTitle(); renderList(); if (build) { fillFilters(); renderBuilder(); } if ($("view-modal").style.display !== "none" && current) openView(current); });
+
+  requireAuth({ role: "kitchen" }).then(async ({ user, profile }) => {
+    role = profile.role; who = { uid: user.uid, userName: profile.name || user.email || "" };
+    labels();
+    restaurant = await getReceiptConfig().catch(() => ({}));
+    try { await loadAll(); } catch (err) { console.error(err); $("rows").innerHTML = `<tr><td colspan="7"><div class="empty-state"><span>${t("inv_load_error")}</span></div></td></tr>`; return; }
+    // other people's changes show up while the list is open
+    setInterval(() => { if (!build && !document.hidden) loadOrders().catch((err) => console.warn("supply refresh", err)); }, 15000);
+  });
+
+</script>
+</body>
+</html>

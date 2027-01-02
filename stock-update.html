@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5B3DF5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Qidra">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<title>Update inventory — Qidra wu Fakhara</title>
+<link rel="icon" href="assets/favicon.ico">
+<link rel="stylesheet" href="css/styles.css?v=20270102b">
+</head>
+<body>
+<div class="app-shell">
+
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo"><img src="assets/logo.jpg" alt=""></div>
+      <div class="sidebar-brand-name" data-i18n="appName">Qidra wu Fakhara</div>
+    </div>
+    <nav>
+      <a href="calendar.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span data-i18n="nav_calendar">Calendar</span></a>
+      <a href="day.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/></svg><span data-i18n="nav_today">Today</span></a>
+      <a href="bookings.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 15l2.5 2.5L16 13"/></svg><span data-i18n="nav_bookings">Future orders</span></a>
+      <a href="kitchen.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16"/><path d="M6 9v6a6 6 0 0 0 12 0V9"/><path d="M2 9h2"/><path d="M20 9h2"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg><span data-i18n="nav_kitchen">Kitchen</span></a>
+      <a href="inventory.html" class="active"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-5 9 5v12"/><path d="M3 21h18"/><path d="M9 21v-7h6v7"/></svg><span data-i18n="nav_inventory">Inventory</span></a>
+      <a href="customers.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i18n="nav_customers">Customers</span></a>
+      <a href="debits.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><line x1="9" y1="7" x2="16" y2="7"/><line x1="9" y1="11" x2="14" y2="11"/></svg><span data-i18n="nav_debits">Debits</span></a>
+      <a href="reports.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="20" x2="5" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="19" y1="20" x2="19" y2="14"/><line x1="3" y1="20" x2="21" y2="20"/></svg><span data-i18n="nav_reports">Reports</span></a>
+      <a href="printing.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><span data-i18n="nav_printing">Printing</span></a>
+      <div class="sidebar-divider" data-admin-only></div>
+      <div class="sidebar-section-label" data-admin-only data-i18n="nav_admin">Admin</div>
+      <a href="recipes.html" data-admin-only><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16"/><path d="M6 9v6a6 6 0 0 0 12 0V9"/><path d="M2 9h2"/><path d="M20 9h2"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg><span data-i18n="nav_recipes">Recipes &amp; costing</span></a>
+      <a href="activity.html" data-admin-only><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1Z"/><polyline points="9 13 11 15 15 11"/></svg><span data-i18n="nav_activity">Activity log</span></a>
+      <a href="admin-users.html" data-admin-only><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i18n="nav_users">Users</span></a>
+      <a href="admin-settings.html" data-admin-only><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09c0 .68.39 1.29 1 1.51.6.22 1.3.1 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06c-.43.52-.55 1.22-.33 1.82.22.61.83 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.68 0-1.29.39-1.51 1Z"/></svg><span data-i18n="nav_settings">Settings</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <button type="button" class="lang-toggle" data-lang-toggle>AR</button>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div class="avatar" data-user-initials>··</div>
+        <div>
+          <div style="font-size:13px; font-weight:500;" data-user-name>…</div>
+          <div style="font-size:11px; color:var(--muted);" data-user-role data-i18n="role_cashier">Cashier</div>
+        </div>
+      </div>
+      <a href="#" data-signout class="side-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span data-i18n="nav_signout">Sign out</span></a>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="inv-head">
+      <div>
+        <div class="page-title" id="page-title" data-i18n="inv_tab_update"></div>
+        <div class="page-subtitle" style="margin:0;" id="page-subtitle" data-i18n="su_subtitle"></div>
+      </div>
+      
+    </div>
+    <nav class="tabs inv-tabs"><a href="inventory.html" data-i18n="inv_tab_overview">Overview</a><a href="stock-update.html" class="active" aria-current="page" data-i18n="inv_tab_update">Update inventory</a><a href="supply-orders.html" data-i18n="inv_tab_orders">Supply orders</a></nav>
+    <div class="card">
+      <div class="inv-filters">
+        <select id="f-cat" data-aria="inventory_field_category"></select>
+        <select id="f-sub" data-aria="inventory_field_subcategory"></select>
+        <select id="f-status" data-aria="inventory_filter_status">
+          <option value="" data-i18n="su_any_status"></option>
+          <option value="ok" data-i18n="inventory_status_ok"></option>
+          <option value="low" data-i18n="inventory_status_low"></option>
+          <option value="out" data-i18n="inventory_status_out"></option>
+        </select>
+        <input type="search" id="f-search" data-i18n-ph="inventory_search_placeholder">
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="stack-table su-table">
+          <thead><tr>
+            <th data-i18n="inventory_col_item"></th><th data-i18n="su_in_stock"></th><th data-i18n="inventory_col_min"></th>
+            <th data-i18n="su_new_qty"></th><th data-i18n="su_reason"></th><th data-i18n="su_change"></th><th class="su-hist"></th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="inv-foot" id="foot">
+        <div class="inv-foot-text">
+          <div style="font-weight:700; font-size:14.5px;" id="foot-count"></div>
+          <div style="font-size:12.5px; color:var(--ink-soft);" id="foot-hint" data-i18n="su_not_saved"></div>
+        </div>
+        <input type="text" id="save-note" maxlength="200" data-i18n-ph="inventory_count_note">
+        <div class="inv-foot-btns">
+          <button type="button" class="btn btn-outline" id="clear-btn" data-i18n="su_clear"></button>
+          <button type="button" class="btn btn-primary" id="save-btn"></button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="modal-overlay" id="history-modal" style="display:none;">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 id="history-title"></h3>
+    <div id="history-rows"></div>
+    <div class="modal-actions"><button type="button" class="btn btn-outline" data-close data-i18n="common_close"></button></div>
+  </div>
+</div>
+
+<script type="module">
+  import { initI18n, t, tf } from "./js/i18n.js?v=20270102b";
+  import { requireAuth } from "./js/auth-guard.js?v=20270102b";
+  import { applyStockChanges, getStockQty, inventoryStatus, listInventoryCountLog, STOCK_REASONS } from "./js/db.js?v=20270102b";
+  import { showToast, confirmDialog } from "./js/ui.js?v=20270102b";
+  import { icon } from "./js/icons.js?v=20270102b";
+  import { esc, nameOf, fmtQty, qtyUnit, readQty, loadStock, wireCategoryFilters, matchesSearch, when, openModal } from "./js/inventory-shared.js?v=20270102b";
+
+  initI18n();
+  const $ = (id) => document.getElementById(id);
+  let who = null, role = "cashier";
+  let data = { categories: [], subCategories: [], suppliers: [], items: [] };
+  // What was typed but not saved yet: itemId -> { qty, reason, min, base, pending }
+  // base = the stock at the moment the quantity was typed, so later sales stay deducted.
+  const drafts = new Map();
+  const fillFilters = wireCategoryFilters($("f-cat"), $("f-sub"), () => data, render);
+
+  const draftOf = (id) => { if (!drafts.has(id)) drafts.set(id, { qty: "", reason: "count" }); return drafts.get(id); };
+  const itemOf = (id) => data.items.find((i) => i.id === id);
+  const deltaOf = (d, it) => { const q = readQty(d.qty); return q == null ? null : Math.round((q - (d.base ?? (Number(it.availableQty) || 0))) * 1000) / 1000; };
+  const minChanged = (d, it) => d.min !== undefined && readQty(d.min) !== (it.minQty ?? null);
+  const isChanged = (d, it) => deltaOf(d, it) != null || minChanged(d, it);
+  function problem(d, it) {
+    const q = readQty(d.qty), delta = deltaOf(d, it);
+    if ((q != null && q < 0) || (d.min && readQty(d.min) < 0)) return t("su_err_negative");
+    if (delta != null && d.reason === "received" && delta <= 0) return t("su_err_received");
+    if (delta != null && d.reason === "waste" && delta >= 0) return t("su_err_waste");
+    return "";
+  }
+
+  function changeHtml(d, it) {
+    const delta = d ? deltaOf(d, it) : null, err = d ? problem(d, it) : "";
+    if (err) return `<span class="su-err">${esc(err)}</span>`;
+    if (!delta) return `<span style="color:var(--muted);">${t("su_no_change")}</span>`;
+    return `<bdi dir="ltr" class="qty ${delta > 0 ? "su-up" : "su-down"}">${delta > 0 ? "+" : ""}${fmtQty(delta)} ${esc(it.unit || "")}</bdi>`;
+  }
+
+  function rowHtml(it) {
+    const d = drafts.get(it.id), cat = data.categories.find((c) => c.id === it.categoryId), name = esc(nameOf(it));
+    const min = role === "admin"
+      ? `<input type="number" class="su-num" step="any" min="0" data-f="min" value="${esc(d && d.min !== undefined ? d.min : it.minQty ?? "")}" aria-label="${t("inventory_col_min")} ${name}">`
+      : qtyUnit(it.minQty ?? null, it.unit);
+    return `<tr data-id="${esc(it.id)}"${d && isChanged(d, it) ? ' class="is-changed"' : ""}>
+      <td class="st-main"><div style="font-weight:700;">${name}</div>${!$("f-cat").value && cat ? `<div class="st-sub">${esc(nameOf(cat))}</div>` : ""}</td>
+      <td data-l="${t("su_in_stock")}" data-c="stock">${qtyUnit(Number(it.availableQty) || 0, it.unit)}</td>
+      <td data-l="${t("inventory_col_min")}">${min}</td>
+      <td data-l="${t("su_new_qty")}"><input type="number" class="su-num" step="any" min="0" data-f="qty" value="${esc(d ? d.qty : "")}" placeholder="${fmtQty(Number(it.availableQty) || 0)}" aria-label="${t("su_new_qty")} ${name}"></td>
+      <td data-l="${t("su_reason")}"><select data-f="reason" aria-label="${t("su_reason")} ${name}">${STOCK_REASONS.map((r) => `<option value="${r}"${d && d.reason === r ? " selected" : ""}>${t("su_reason_" + r)}</option>`).join("")}</select></td>
+      <td data-l="${t("su_change")}" data-c="change">${changeHtml(d, it)}</td>
+      ${role === "kitchen" ? "" : `<td class="su-hist"><button type="button" class="icon-btn" data-history title="${t("su_history")}" aria-label="${t("su_history")} ${name}">${icon("clock", { size: 16 })}</button></td>`}
+    </tr>`;
+  }
+
+  function render() {
+    const cat = $("f-cat").value, sub = $("f-sub").value, st = $("f-status").value;
+    const rows = data.items.filter((it) => (!cat || it.categoryId === cat) && (!sub || it.subCategoryId === sub) && (!st || inventoryStatus(it) === st) && matchesSearch(it, $("f-search").value));
+    $("rows").innerHTML = rows.length ? rows.map(rowHtml).join("") : `<tr><td colspan="7"><div class="empty-state">${icon("inbox")}<span>${t(data.items.length ? "su_no_match" : "inventory_empty")}</span></div></td></tr>`;
+    renderFoot();
+  }
+  function changedRows() {
+    return [...drafts].map(([id, d]) => ({ it: itemOf(id), d })).filter((x) => x.it && isChanged(x.d, x.it));
+  }
+  function renderFoot() {
+    const n = changedRows().length;
+    $("foot").classList.toggle("is-empty", !n);
+    $("foot-count").textContent = n ? tf("su_changed", { n }) : t("su_nothing");
+    $("save-btn").textContent = tf("su_save", { n });
+    $("save-btn").disabled = $("clear-btn").disabled = !n;
+  }
+  function refreshRow(id) {
+    const tr = [...$("rows").children].find((r) => r.dataset.id === id), it = itemOf(id), d = drafts.get(id);
+    if (tr && it) {
+      tr.classList.toggle("is-changed", !!d && isChanged(d, it));
+      tr.querySelector('[data-c="stock"]').innerHTML = qtyUnit(Number(it.availableQty) || 0, it.unit);
+      tr.querySelector('[data-c="change"]').innerHTML = changeHtml(d, it);
+    }
+    renderFoot();
+  }
+
+  function onEdit(e) {
+    const f = e.target.dataset.f, tr = e.target.closest("tr[data-id]");
+    if (!f || !tr) return;
+    const id = tr.dataset.id, d = draftOf(id);
+    d[f] = e.target.value;
+    if (f === "qty") {
+      if (d.qty === "") { d.base = undefined; d.pending = null; }
+      else {
+        const p = getStockQty(id).then((q) => { if (d.pending === p) { d.base = q; const it = itemOf(id); if (it) it.availableQty = q; refreshRow(id); } });
+        d.pending = p;
+      }
+    }
+    refreshRow(id);
+  }
+  $("rows").addEventListener("input", onEdit);
+
+  $("rows").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-history]");
+    if (!b) return;
+    const it = itemOf(b.closest("tr").dataset.id);
+    $("history-title").textContent = `${t("su_history")} · ${nameOf(it)}`;
+    $("history-rows").innerHTML = `<div class="spinner-row">${t("common_loading")}</div>`;
+    openModal("history-modal");
+    try {
+      const rows = await listInventoryCountLog(it.id, 50);
+      $("history-rows").innerHTML = rows.length ? rows.map((h) => `
+        <div class="inv-log">
+          <div><strong>${h.reason ? t("su_reason_" + h.reason) : t("su_reason_count")}${h.orderNo ? ` SO-${String(h.orderNo).padStart(4, "0")}` : ""}</strong><div class="st-sub">${when(h.countedAt)}${h.countedByName ? " · " + esc(h.countedByName) : ""}${h.note ? " · " + esc(h.note) : ""}</div></div>
+          <bdi dir="ltr" class="qty">${fmtQty(h.previousQty)} → <strong>${fmtQty(h.newQty)}</strong></bdi>
+        </div>`).join("") : `<div class="empty-state"><span>${t("su_no_history")}</span></div>`;
+    } catch (err) { console.warn(err); $("history-rows").innerHTML = `<div class="empty-state"><span>${t("common_error")}</span></div>`; }
+  });
+
+  $("clear-btn").addEventListener("click", async () => {
+    if (!(await confirmDialog(t("su_clear_confirm"), { okLabel: t("su_clear"), cancelLabel: t("common_cancel") }))) return;
+    drafts.clear(); $("save-note").value = ""; render();
+  });
+
+  $("save-btn").addEventListener("click", async () => {
+    $("save-btn").disabled = true;
+    try {
+      await Promise.all([...drafts.values()].map((d) => d.pending));
+      const rows = changedRows();
+      const bad = rows.find((x) => problem(x.d, x.it));
+      if (bad) { showToast(`${nameOf(bad.it)}: ${problem(bad.d, bad.it)}`, "warning", 4500); return; }
+      const note = $("save-note").value.trim();
+      const { missing } = await applyStockChanges(rows.map(({ d, it }) => {
+        const delta = deltaOf(d, it);
+        return { itemId: it.id, itemName: it.nameAr || it.nameEn || "", delta: delta || 0, reason: delta == null ? "min" : d.reason, note, ...(minChanged(d, it) ? { minQty: readQty(d.min) } : {}) };
+      }), who);
+      drafts.clear(); $("save-note").value = "";
+      showToast(missing.length ? tf("su_missing", { n: missing.length }) : t("common_saved"), missing.length ? "warning" : "success");
+      await load();
+    } catch (err) { console.error(err); showToast(t("so_err_save"), "danger", 5000); }
+    finally { renderFoot(); }
+  });
+
+  ["f-status"].forEach((id) => $(id).addEventListener("change", render));
+  $("f-search").addEventListener("input", render);
+  window.addEventListener("beforeunload", (e) => { if (changedRows().length) { e.preventDefault(); e.returnValue = ""; } });
+
+  async function load() { data = await loadStock(); fillFilters(); render(); }
+  function labels() { document.querySelectorAll("[data-aria]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.aria))); }
+  document.addEventListener("localechange", () => { labels(); fillFilters(); render(); });
+
+  requireAuth({ role: "kitchen" }).then(async ({ user, profile }) => {
+    role = profile.role; who = { uid: user.uid, userName: profile.name || user.email || "" };
+    if (role === "kitchen") document.querySelectorAll("th.su-hist").forEach((el) => el.remove());
+    labels();
+    try { await load(); } catch (err) { console.error(err); $("rows").innerHTML = `<tr><td colspan="7"><div class="empty-state"><span>${t("inv_load_error")}</span></div></td></tr>`; }
+  });
+
+</script>
+</body>
+</html>
