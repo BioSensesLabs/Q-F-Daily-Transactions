@@ -371,6 +371,10 @@ textarea { resize: vertical; min-height: 44px; }
 .pos-sum-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 13.5px; color: var(--ink-soft); font-weight: 600; }
 .entry-card.is-voided { opacity: 0.62; background: var(--bg); }
 .entry-card.is-voided .entry-card-title, .entry-card.is-voided .entry-card-amount { text-decoration: line-through; }
+.del-order-box { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); overflow-wrap: anywhere; }
+.del-order-items { font-weight: 700; color: var(--ink); }
+.del-order-amount { font-weight: 600; }
+.del-order-text { display: block; margin-top: 8px; line-height: 1.5; }
 .entry-meta-chip.chip-bad { background: var(--danger-wash); color: var(--danger); border-color: transparent; }
 .entry-meta-chip.chip-warn { background: var(--accent-wash); color: var(--accent-ink); border-color: transparent; }
 .entry-card-note { display: flex; align-items: center; white-space: pre-line; overflow-wrap: anywhere; gap: 6px; margin-top: 6px; font-size: 12.5px; font-weight: 600; color: var(--accent-ink); }
@@ -641,3 +645,12 @@ select {
   .so-pick-row { flex-wrap: wrap; } .so-pick-row .so-line-name { flex-basis: 100%; } .so-pick-row .btn { margin-inline-start: auto; }
   .inv-foot-btns, .inv-foot-btns .btn { flex: 1; }
 }
+
+/* a save in progress (see saveOnce in js/ui.js) */
+.btn.is-saving, .btn.is-saving:disabled { opacity: .75; cursor: progress; }
+.btn.is-saving::before {
+  content: ""; width: 15px; height: 15px; flex-shrink: 0; border-radius: 50%;
+  border: 2px solid currentColor; border-inline-end-color: transparent; animation: qf-spin .7s linear infinite;
+}
+@keyframes qf-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .btn.is-saving::before { animation-duration: 2.4s; } }

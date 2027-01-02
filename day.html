@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <title>Today — Qidra wu Fakhara</title>
 <link rel="icon" href="assets/favicon.ico">
-<link rel="stylesheet" href="css/styles.css?v=20270102b">
+<link rel="stylesheet" href="css/styles.css?v=20270102d">
 </head>
 <body>
 <div class="app-shell">
@@ -400,18 +400,18 @@
 </div>
 
 <script type="module">
-  import { printReceipt, printKitchenTicket, autoPrintOrder } from "./js/print.js?v=20270102b";
-  import { initI18n, getLocale, pickLocalized, t } from "./js/i18n.js?v=20270102b";
-  import { icon } from "./js/icons.js?v=20270102b";
-  import { requireAuth } from "./js/auth-guard.js?v=20270102b";
-  import { auth } from "./js/firebase.js?v=20270102b";
+  import { printReceipt, printKitchenTicket, autoPrintOrder } from "./js/print.js?v=20270102d";
+  import { initI18n, getLocale, pickLocalized, t } from "./js/i18n.js?v=20270102d";
+  import { icon } from "./js/icons.js?v=20270102d";
+  import { requireAuth } from "./js/auth-guard.js?v=20270102d";
+  import { auth } from "./js/firebase.js?v=20270102d";
   import {
     todayId, shiftDays, getGeneralConfig, getDay, openDay, PaymentMethods, PackagingMethods, Categories,
     SubCategories, Suppliers, ItemCategories, ItemSubCategories, listOrders, getOrder, listExpenses, addOrder, updateOrder, removeOrder, voidOrder, refundOrder, orderKept, orderNet, refundedTotal, discountAmountFor,
     addExpense, updateExpense, removeExpense,
     listCustomers, normalizePhone, listFutureOrders, addFutureOrder, updateFutureOrder, removeFutureOrder, confirmFutureOrder, kitchenStatusOf
-  } from "./js/db.js?v=20270102b";
-  import { formatMoney, showToast, confirmDialog, escapeHtml, formatDateWithWeekday, keepAwake } from "./js/ui.js?v=20270102b";
+  } from "./js/db.js?v=20270102d";
+  import { formatMoney, showToast, confirmDialog, escapeHtml, formatDateWithWeekday, keepAwake, saveOnce } from "./js/ui.js?v=20270102d";
 
   initI18n();
   keepAwake();
@@ -692,12 +692,17 @@
       if (!voided && refunded > 0) meta.push(`<span class="entry-meta-chip chip-bad">${icon("exchange", { size: 12 })}<span>${t(kept <= 0 ? "order_refunded" : "order_part_refunded")} −${money(refunded)}</span></span>`);
       const notes = orderNotesHtml(o);
       const canRefund = !voided && o.paid !== false && kept > 0;
-      const actions = voided ? "" : `<span class="row-actions">
+      // Admins only, same as in the database rules. Voided orders can be deleted too.
+      const deleteBtn = isAdmin
+        ? `<button class="icon-btn danger" data-delete-order="${o.id}" title="${t("order_delete")}" aria-label="${t("order_delete")}">${icon("trash", { size: 16 })}</button>`
+        : "";
+      const actions = voided ? (deleteBtn && `<span class="row-actions">${deleteBtn}</span>`) : `<span class="row-actions">
           <button class="icon-btn" data-print-order="${o.id}" title="${t("order_print")}" aria-label="${t("order_print")}">${icon("printer", { size: 16 })}</button>
           <button class="icon-btn" data-print-kitchen="${o.id}" title="${t("order_print_kitchen")}" aria-label="${t("order_print_kitchen")}">${icon("ticket", { size: 16 })}</button>
           <button class="icon-btn edit" data-edit-order="${o.id}" title="${t("common_edit")}" aria-label="${t("common_edit")}">${icon("edit", { size: 16 })}</button>
           ${canRefund ? `<button class="icon-btn" data-refund-order="${o.id}" title="${t("order_refund")}" aria-label="${t("order_refund")}">${icon("exchange", { size: 16 })}</button>` : ""}
           <button class="icon-btn danger" data-void-order="${o.id}" title="${t("order_void")}" aria-label="${t("order_void")}">${icon("x", { size: 16 })}</button>
+          ${deleteBtn}
         </span>`;
       return `
       <div class="entry-card${voided ? " is-voided" : ""}">
@@ -779,11 +784,12 @@
     btn.addEventListener("click", (e) => { e.target.closest(".modal-overlay").style.display = "none"; });
   });
 
-  document.getElementById("start-day-btn").addEventListener("click", async () => {
+  document.getElementById("start-day-btn").addEventListener("click", (e) => {
     const openingFloat = document.getElementById("opening-float-input").value;
-    await openDay(dayId, { openingFloat, uid: currentUser.uid });
-    showToast(t("startday_submit"));
-    await refreshDay();
+    saveOnce(e.currentTarget, async () => {
+      if (await openDay(dayId, { openingFloat, uid: currentUser.uid })) showToast(t("startday_submit"));
+      await refreshDay();
+    });
   });
 
   // ---------- order lines (multi-item) ----------
@@ -1088,9 +1094,27 @@
     openModal("sale-modal");
   }
 
+  async function orderSaveError(err) {
+    console.error(err);
+    if (err && err.message === "booking-already-kept") {
+      showToast(t("book_already_kept"), "neutral", 4500);
+      closeModal("sale-modal");
+      await refreshDay();
+      return;
+    }
+    if (err && err.message === "order-not-found") { // deleted on another device meanwhile
+      showToast(t("kstatus_order_gone"), "neutral", 4500);
+      closeModal("sale-modal");
+      await refreshDay();
+      return;
+    }
+    showToast(err && err.message === "day-not-open" ? t("day_closed") : t("common_error"), "danger");
+  }
+
   document.getElementById("add-sale-btn").addEventListener("click", () => openOrderModal(null));
 
-  document.getElementById("save-sale-btn").addEventListener("click", async () => {
+  document.getElementById("save-sale-btn").addEventListener("click", async (e) => {
+    const saveBtn = e.currentTarget;
     const lines = [];
     document.querySelectorAll("#order-lines .order-line").forEach((row) => {
       if (!row.dataset.itemId) return;
@@ -1132,16 +1156,16 @@
       updatedBy: currentUser.uid,
       updatedByName: currentUserName
     };
-    let printAfterSave = null;
-    try {
+    const date = document.getElementById("book-date").value;
+    if ((orderMode === "book" || orderMode === "editBooking") && (!date || date <= todayId())) { showToast(t("book_pick_future"), "warning"); return; }
+    let printAfterSave = null, leaving = false;
+    const saved = await saveOnce(saveBtn, async () => {
       if (orderMode === "book" || orderMode === "editBooking") {
-        const date = document.getElementById("book-date").value;
-        if (!date || date <= todayId()) { showToast(t("book_pick_future"), "warning"); return; }
         if (orderMode === "book") await addFutureOrder(date, payload);
         else await updateFutureOrder(editingBooking.dayId, editingBooking.id, date, payload);
         showToast(t("book_saved"));
         if (new URLSearchParams(window.location.search).get("book") || new URLSearchParams(window.location.search).get("editBooking")) {
-          window.location.href = "bookings.html"; return;
+          leaving = true; window.location.href = "bookings.html"; return;
         }
       } else if (orderMode === "confirmEdit") {
         printAfterSave = await confirmFutureOrder(editingBooking.dayId, editingBooking.id, payload);
@@ -1153,12 +1177,9 @@
         printAfterSave = await addOrder(dayId, payload);
         showToast(t("common_save"));
       }
-    } catch (err) {
-      console.error(err);
-      showToast(err && err.message === "day-not-open" ? t("day_closed") : t("common_error"), "danger");
-      return;
-    }
-    closeModal("sale-modal");
+      closeModal("sale-modal");
+    }, orderSaveError);
+    if (!saved || leaving) return;
     if (printAfterSave) {
       const newId = printAfterSave;
       getOrder(dayId, newId).then((o) => autoPrintOrder(o)).catch((e) => console.warn("auto-print failed", e));
@@ -1214,7 +1235,34 @@
     });
   }
 
+  // The confirmation screen for deleting: shows exactly which order goes, and what that changes.
+  function confirmDeleteOrder(o) {
+    const voided = o.status === "voided";
+    const who = [o.customerName, o.customerPhone].filter(Boolean).map((x) => `<bdi>${escapeHtml(x)}</bdi>`).join(" · ");
+    const status = voided ? t("order_voided") : (o.paid !== false ? t("col_paid") : t("common_unpaid"));
+    return confirmDialog(`
+      <span class="del-order-box">
+        <span class="del-order-items"><span class="order-no">#${o.orderNo}</span>${escapeHtml(orderItemsText(o))}</span>
+        ${who ? `<span>${who}</span>` : ""}
+        <span class="del-order-amount"><span class="mono">${escapeHtml(currencySymbol)} ${money(voided ? o.amount : orderKept(o))}</span> · ${status}</span>
+      </span>
+      <span class="del-order-text">${t(voided ? "order_delete_effect_voided" : "order_delete_effect")}</span>
+      ${voided ? "" : `<span class="del-order-text">${t("order_delete_vs_void")}</span>`}`,
+    { title: t("order_delete_title"), danger: true, okLabel: t("order_delete_ok"), cancelLabel: t("order_delete_keep") });
+  }
+
   document.getElementById("sales-rows").addEventListener("click", async (e) => {
+    const deleteBtn = e.target.closest("[data-delete-order]");
+    if (deleteBtn) {
+      const order = ordersCache.find((o) => o.id === deleteBtn.dataset.deleteOrder);
+      if (!order || !(await confirmDeleteOrder(order))) return;
+      await saveOnce(deleteBtn, async () => {
+        await removeOrder(dayId, order.id, { orderNo: order.orderNo, uid: currentUser.uid, userName: currentUserName });
+        showToast(t("order_deleted"));
+        await refreshDay();
+      }, orderSaveError);
+      return;
+    }
     const editBtn = e.target.closest("[data-edit-order]");
     const voidBtn = e.target.closest("[data-void-order]");
     const refundBtn = e.target.closest("[data-refund-order]");
@@ -1235,9 +1283,11 @@
         if (!order) return;
         const res = await askReason({ title: t("order_void"), sub: `${orderItemsText(order)} · ${money(orderKept(order))}`, okLabel: t("order_void"), kind: "void" });
         if (!res) return;
-        await voidOrder(dayId, order.id, { reason: res.reason, uid: currentUser.uid, userName: currentUserName });
-        showToast(t("order_voided"));
-        await refreshDay();
+        await saveOnce(voidBtn, async () => {
+          await voidOrder(dayId, order.id, { reason: res.reason, uid: currentUser.uid, userName: currentUserName });
+          showToast(t("order_voided"));
+          await refreshDay();
+        });
       }
       if (refundBtn) {
         const order = ordersCache.find((o) => o.id === refundBtn.dataset.refundOrder);
@@ -1245,9 +1295,11 @@
         const kept = orderKept(order);
         const res = await askReason({ title: t("order_refund"), sub: `${orderItemsText(order)}`, okLabel: t("order_refund"), kind: "refund", maxAmount: kept });
         if (!res) return;
-        await refundOrder(dayId, order.id, { amount: res.amount, reason: res.reason, uid: currentUser.uid, userName: currentUserName });
-        showToast(t("order_refunded"));
-        await refreshDay();
+        await saveOnce(refundBtn, async () => {
+          await refundOrder(dayId, order.id, { amount: res.amount, reason: res.reason, uid: currentUser.uid, userName: currentUserName });
+          showToast(t("order_refunded"));
+          await refreshDay();
+        });
       }
     } catch (err) {
       console.error(err);
@@ -1298,7 +1350,8 @@
 
   document.getElementById("add-expense-btn").addEventListener("click", () => openExpenseModal(null));
 
-  document.getElementById("save-expense-btn").addEventListener("click", async () => {
+  document.getElementById("save-expense-btn").addEventListener("click", async (e) => {
+    const saveBtn = e.currentTarget;
     const catSelect = document.getElementById("expense-category");
     const catOpt = catSelect.options[catSelect.selectedIndex];
     const subSelect = document.getElementById("expense-subcategory");
@@ -1324,11 +1377,13 @@
       invoiced: document.getElementById("expense-invoiced").checked,
       createdBy: currentUser.uid
     };
-    if (editingExpenseId) await updateExpense(dayId, editingExpenseId, payload);
-    else await addExpense(dayId, payload);
-    closeModal("expense-modal");
-    showToast(t("common_save"));
-    await refreshDay();
+    const saved = await saveOnce(saveBtn, async () => {
+      if (editingExpenseId) await updateExpense(dayId, editingExpenseId, payload);
+      else await addExpense(dayId, payload);
+      closeModal("expense-modal");
+      showToast(t("common_save"));
+    }, orderSaveError);
+    if (saved) await refreshDay();
   });
 
   document.getElementById("expenses-rows").addEventListener("click", async (e) => {
@@ -1340,8 +1395,7 @@
     }
     if (removeBtn) {
       if (await confirmDialog(t("common_remove") + "?", { danger: true, okLabel: t("common_remove") })) {
-        await removeExpense(dayId, removeBtn.dataset.removeExpense);
-        await refreshDay();
+        await saveOnce(removeBtn, async () => { await removeExpense(dayId, removeBtn.dataset.removeExpense); await refreshDay(); });
       }
     }
   });
@@ -1414,19 +1468,18 @@
     const rem = e.target.closest("[data-remove-booking]");
     const idOf = (btn, attr) => btn.dataset[attr];
     if (keep) {
-      try {
+      await saveOnce(keep, async () => {
         const keptId = await confirmFutureOrder(dayId, idOf(keep, "keepBooking"));
         showToast(t("book_kept"));
         if (keptId) getOrder(dayId, keptId).then((o) => autoPrintOrder(o)).catch((e) => console.warn("auto-print failed", e));
-      } catch (err) { console.error(err); showToast(t("common_error"), "danger"); }
-      await refreshDay();
+        await refreshDay();
+      }, orderSaveError);
     } else if (edit) {
       const b = bookingsCache.find((x) => x.id === idOf(edit, "editBooking"));
       if (b) openOrderModal(b, "confirmEdit", { dayId, id: b.id });
     } else if (rem) {
       if (await confirmDialog(t("common_remove") + "?", { danger: true, okLabel: t("common_remove") })) {
-        await removeFutureOrder(dayId, idOf(rem, "removeBooking"));
-        await refreshDay();
+        await saveOnce(rem, async () => { await removeFutureOrder(dayId, idOf(rem, "removeBooking")); await refreshDay(); });
       }
     }
   });

@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <title>Users — Qidra wu Fakhara</title>
 <link rel="icon" href="assets/favicon.ico">
-<link rel="stylesheet" href="css/styles.css?v=20270102b">
+<link rel="stylesheet" href="css/styles.css?v=20270102d">
 </head>
 <body>
 <div class="app-shell">
@@ -140,12 +140,12 @@
 </div>
 
 <script type="module">
-  import { initI18n, t } from "./js/i18n.js?v=20270102b";
-  import { requireAuth } from "./js/auth-guard.js?v=20270102b";
-  import { auth, getSecondaryAuth, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail } from "./js/firebase.js?v=20270102b";
-  import { listUsers, createUserDoc, updateUserDoc, getUsernameEntry, setUsernameEntry } from "./js/db.js?v=20270102b";
-  import { showToast, formatDate } from "./js/ui.js?v=20270102b";
-  import { icon } from "./js/icons.js?v=20270102b";
+  import { initI18n, t } from "./js/i18n.js?v=20270102d";
+  import { requireAuth } from "./js/auth-guard.js?v=20270102d";
+  import { auth, getSecondaryAuth, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail } from "./js/firebase.js?v=20270102d";
+  import { listUsers, createUserDoc, updateUserDoc, getUsernameEntry, setUsernameEntry } from "./js/db.js?v=20270102d";
+  import { showToast, formatDate, saveOnce } from "./js/ui.js?v=20270102d";
+  import { icon } from "./js/icons.js?v=20270102d";
 
   initI18n();
 
@@ -194,8 +194,8 @@
     const resendId = hit("data-resend");
     const resetId = hit("data-reset");
     if (resetId) { openReset(resetId); return; }
-    if (deactivateId) { await updateUserDoc(deactivateId, { active: false }); await renderUsers(); }
-    if (reactivateId) { await updateUserDoc(reactivateId, { active: true }); await renderUsers(); }
+    if (deactivateId) await saveOnce(e.target.closest("[data-deactivate]"), async () => { await updateUserDoc(deactivateId, { active: false }); await renderUsers(); });
+    if (reactivateId) await saveOnce(e.target.closest("[data-reactivate]"), async () => { await updateUserDoc(reactivateId, { active: true }); await renderUsers(); });
     if (resendId) {
       const email = e.target.closest("[data-resend]").getAttribute("data-email");
       try { await sendPasswordResetEmail(auth, email); showToast("Reset email sent"); }
@@ -253,9 +253,7 @@
     if (!name) { showToast(t("users_err_name"), "danger"); return; }
     if (!USERNAME_RE.test(username)) { showToast(t("users_err_username"), "danger"); return; }
     if (password.length < 6) { showToast(t("users_err_password_short"), "danger"); return; }
-    const btn = document.getElementById("save-invite-btn");
-    btn.disabled = true;
-    try {
+    await saveOnce(document.getElementById("save-invite-btn"), async () => {
       if (await getUsernameEntry(username)) { showToast(t("users_err_username_taken"), "danger"); return; }
       const email = `${username}@${EMAIL_DOMAIN}`;
       const uid = await createLogin(email, password);
@@ -264,12 +262,10 @@
       closeModal("invite-modal");
       await renderUsers();
       showCreds(t("users_created_title"), username, password);
-    } catch (err) {
+    }, (err) => {
       console.error(err);
       showToast(err && err.code === "auth/email-already-in-use" ? t("users_err_username_taken") : t("common_error"), "danger");
-    } finally {
-      btn.disabled = false;
-    }
+    });
   });
 
   // Reset = a fresh login for the same person (an admin cannot set another person's password directly).
@@ -297,8 +293,7 @@
     }
     const password = document.getElementById("reset-password").value;
     if (password.length < 6) { showToast(t("users_err_password_short"), "danger"); return; }
-    main.disabled = true;
-    try {
+    await saveOnce(main, async () => {
       const old = resetUser;
       const email = `${old.username}.${Date.now().toString(36)}@${EMAIL_DOMAIN}`;
       const uid = await createLogin(email, password);
@@ -308,10 +303,7 @@
       closeModal("cred-modal");
       await renderUsers();
       showCreds(t("users_reset_done"), old.username, password);
-    } catch (err) {
-      console.error(err);
-      showToast(t("common_error"), "danger");
-    } finally { main.disabled = false; }
+    });
   });
 
   document.addEventListener("localechange", () => renderUsers());

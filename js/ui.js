@@ -1,7 +1,8 @@
 // Small shared UI helpers: toast, confirm dialog, smooth collapsible groups,
 // and money formatting. Kept dependency-light (only icons.js).
 
-import { icon } from "./icons.js?v=20270102b";
+import { icon } from "./icons.js?v=20270102d";
+import { t } from "./i18n.js?v=20270102d";
 
 // All dates are shown as DD/MM/YYYY (Latin digits, no month names), in both
 // languages. Accepts a "YYYY-MM-DD" day id, a Date, or a timestamp.
@@ -82,6 +83,35 @@ export function confirmDialog(message, opts = {}) {
     };
     document.addEventListener("keydown", onKey);
   });
+}
+
+// saveOnce(btn, fn, onError?) — runs a save exactly once, however often it is tapped.
+// EVERY button that writes to the database goes through this. While fn runs:
+//  - no other save can start on the page (also covers buttons redrawn meanwhile)
+//  - the button is disabled and shows a spinner, and its pop-up can't be edited or closed
+// Resolves true when fn finished, false when it failed, returned false, or was ignored
+// because a save was already running. Validate and ask for confirmation BEFORE calling it.
+const SLOW_SAVE_MS = 8000;
+let saveRunning = false;
+export async function saveOnce(btn, fn, onError) {
+  if (saveRunning) { showToast(t("common_saving_wait"), "neutral"); return false; }
+  saveRunning = true;
+  const modal = btn && btn.closest(".modal-overlay .modal");
+  if (btn) { btn.disabled = true; btn.classList.add("is-saving"); btn.setAttribute("aria-busy", "true"); }
+  if (modal) { modal.inert = true; modal.parentElement.dataset.saving = "1"; }
+  const slow = setTimeout(() => showToast(t("common_saving_slow"), "warning", 8000), SLOW_SAVE_MS);
+  try {
+    return (await fn()) !== false;
+  } catch (err) {
+    if (onError) await onError(err);
+    else { console.error(err); showToast(t("common_error"), "danger"); }
+    return false;
+  } finally {
+    clearTimeout(slow);
+    saveRunning = false;
+    if (btn) { btn.disabled = false; btn.classList.remove("is-saving"); btn.removeAttribute("aria-busy"); }
+    if (modal) { modal.inert = false; delete modal.parentElement.dataset.saving; }
+  }
 }
 
 // alertDialog(message, opts?) — Promise<void> replacement for the browser's

@@ -34,7 +34,7 @@
 // item — only the small per-day totals object.
 //
 //   recipes/{menuItemId}/{base|small|medium|large}/{inventoryItemId}: qty   ingredients per ONE sold unit
-//   orderLog/{dayId}/{id}          audit trail: { type:'void'|'refund'|'discount', orderId, summary, amount, reason, byName, at }
+//   orderLog/{dayId}/{id}          audit trail: { type:'void'|'refund'|'discount'|'delete', orderId, summary, amount, reason, byName, at }
 //   Orders also carry: discount {type,value,reason}, discountAmount, subtotal, status ('active'|'voided'),
 //                      refunds {id:{amount,reason,byName,at}}, per-line note/cost, stockUsed {invId:qty}, cost,
 //                      kitchenStatus ('pending'|'in_progress'|'completed'|'delivered'), kitchenStatusAt, kitchenStatusByName.
@@ -48,7 +48,7 @@ import {
   db, ref, get, set, update, remove, push,
   query, orderByChild, orderByKey, startAt, endAt,
   serverTimestamp, runTransaction
-} from "./firebase.js?v=20270102b";
+} from "./firebase.js?v=20270102d";
 
 // ---------- dates ----------
 
@@ -266,19 +266,51 @@ const emptyTotals = () => ({
   byCategory: {}, bySubCategory: {}, bySupplier: {}, byItem: {}, byPaymentMethod: {}
 });
 
+// Transactions (unlike plain writes) are rejected when the connection drops halfway, even
+// if the server had already applied them. Callers must make `fn` safe to apply again.
+async function transactUntilDone(path, fn) {
+  for (let wait = 500; ; wait = Math.min(wait * 2, 15000)) {
+    try { return await runTransaction(ref(db, path), fn); }
+    catch (err) {
+      if (/permission/i.test(`${err && err.code} ${err && err.message}`)) throw err;
+      console.warn("retrying:", path, err);
+      await new Promise((r) => setTimeout(r, wait));
+    }
+  }
+}
+
+// Adds a change to the day's totals exactly once. The record itself is already stored when
+// this runs, so a failure must not reach the screen as "try again": that made people save
+// the same order twice. totals/applied remembers the latest changes, so a retry can't count twice.
+const APPLIED_KEPT = 50;
+async function applyTotals(dayId, change, key = push(ref(db, `days/${dayId}/totals/applied`)).key) {
+  try {
+    await transactUntilDone(`days/${dayId}/totals`, (totals) => {
+      totals = totals || emptyTotals();
+      const applied = totals.applied || {};
+      if (applied[key]) return totals;
+      change(totals);
+      totals.applied = Object.fromEntries([...Object.entries(applied).sort((a, b) => a[1] - b[1]).slice(1 - APPLIED_KEPT), [key, Date.now()]]);
+      return totals;
+    });
+  } catch (err) { console.error("day totals not updated:", err); }
+}
+
 export async function getDay(dayId) {
   const snap = await get(ref(db, `days/${dayId}`));
   return snap.exists() ? { id: dayId, ...snap.val() } : null;
 }
 
+// Never restarts a day that exists (that would reset its totals): false when it was already started.
 export async function openDay(dayId, { openingFloat, uid }) {
-  await set(ref(db, `days/${dayId}`), {
+  const res = await transactUntilDone(`days/${dayId}`, (day) => (day && day.status ? undefined : {
     status: "open",
     openedAt: serverTimestamp(),
     openedBy: uid,
     openingFloat: Number(openingFloat) || 0,
     totals: emptyTotals()
-  });
+  }));
+  return res.committed;
 }
 
 export async function closeDay(dayId, { countedCash, uid }) {
@@ -582,7 +614,7 @@ function stockDelta(oldUsed, newUsed) {
   return d;
 }
 
-// ---------- audit log of voids, refunds and discounts ----------
+// ---------- audit log of voids, refunds, discounts and deletions ----------
 // The number shown for an order: stored orderNo, or its position in the day for older orders.
 async function orderNoFor(dayId, orderId) {
   const snap = await get(ref(db, `dayOrders/${dayId}`));
@@ -615,14 +647,15 @@ function orderSummary(o) {
   return (o.items || []).map((l) => `${l.qty}× ${l.itemName}`).join(", ");
 }
 
-export async function addOrder(dayId, order) {
+// id: optional fixed key for the new order (a booking keeps its own).
+export async function addOrder(dayId, order, id = null) {
   const statusSnap = await get(ref(db, `days/${dayId}/status`));
   if (statusSnap.val() !== "open") throw new Error("day-not-open");
 
   let normalized = normalizeOrder(order);
   const costing = await costOrderLines(normalized.items);
   normalized = { ...normalized, items: costing.items, cost: costing.cost, stockUsed: costing.stockUsed };
-  const orderRef = push(ref(db, `dayOrders/${dayId}`));
+  const orderRef = id ? ref(db, `dayOrders/${dayId}/${id}`) : push(ref(db, `dayOrders/${dayId}`));
   // Running order number for the day (1, 2, 3 …), printed on receipts and kitchen tickets.
   let orderNo = null;
   try {
@@ -642,11 +675,9 @@ export async function addOrder(dayId, order) {
   });
 
   const effect = orderEffect(normalized);
-  await runTransaction(ref(db, `days/${dayId}/totals`), (totals) => {
-    totals = totals || emptyTotals();
+  await applyTotals(dayId, (totals) => {
     applyOrderEffect(totals, effect, 1);
-    return totals;
-  });
+  }, orderRef.key);
 
   await adjustStock(costing.stockUsed);
   await syncCustomerForOrder(dayId, orderRef.key, null, normalized);
@@ -676,30 +707,35 @@ export async function updateOrder(dayId, orderId, patch) {
 
   const oldEffect = orderEffect(old);
   const newEffect = orderEffect(updated);
-  await runTransaction(ref(db, `days/${dayId}/totals`), (totals) => {
-    totals = totals || emptyTotals();
+  await applyTotals(dayId, (totals) => {
     applyOrderEffect(totals, oldEffect, -1);
     applyOrderEffect(totals, newEffect, 1);
-    return totals;
   });
   await syncCustomerForOrder(dayId, orderId, old, updated);
 }
 
-export async function removeOrder(dayId, orderId) {
+// Delete = take the order off the day completely (admins only, see database.rules.json).
+// Unlike a void nothing stays in the list; only the activity log remembers it.
+export async function removeOrder(dayId, orderId, { orderNo, uid, userName } = {}) {
   const orderRef = ref(db, `dayOrders/${dayId}/${orderId}`);
-  const snap = await get(orderRef);
-  if (!snap.exists()) return;
+  const [daySnap, snap] = await Promise.all([get(ref(db, `days/${dayId}/status`)), get(orderRef)]);
+  if (daySnap.val() !== "open") throw new Error("day-not-open");
+  if (!snap.exists()) throw new Error("order-not-found");
   const old = snap.val();
+  const voided = old.status === "voided";
   await remove(orderRef);
-  await adjustStock(stockDelta(old.stockUsed, {}));
 
   const effect = orderEffect(old);
-  await runTransaction(ref(db, `days/${dayId}/totals`), (totals) => {
-    totals = totals || emptyTotals();
+  // Fixed key: two people deleting the same order can't take it off the totals twice.
+  await applyTotals(dayId, (totals) => {
     applyOrderEffect(totals, effect, -1);
-    return totals;
-  });
+  }, `del_${orderId}`);
+  // Voiding already put the ingredients back in stock, so don't add them a second time.
+  if (!voided) await adjustStock(stockDelta(old.stockUsed, {}));
   await syncCustomerForOrder(dayId, orderId, old, null);
+  await logOrderEvent(dayId, { type: "delete", orderId, orderNo: old.orderNo || orderNo || null, summary: orderSummary(old),
+    amount: voided ? orderNet(old) : orderKept(old), ...(voided ? { wasVoided: true } : {}),
+    by: uid || null, byName: userName || "", customerName: old.customerName || "" });
 }
 
 // Void = cancel the whole order but keep it on record (with who and why).
@@ -714,11 +750,9 @@ export async function voidOrder(dayId, orderId, { reason, uid, userName }) {
   await update(orderRef, { status: "voided", voidReason: reason || "", voidedBy: uid || null, voidedByName: userName || "", voidedAt: serverTimestamp() });
   const oldEffect = orderEffect(old);
   const newEffect = orderEffect(voided);
-  await runTransaction(ref(db, `days/${dayId}/totals`), (totals) => {
-    totals = totals || emptyTotals();
+  await applyTotals(dayId, (totals) => {
     applyOrderEffect(totals, oldEffect, -1);
     applyOrderEffect(totals, newEffect, 1);
-    return totals;
   });
   await adjustStock(stockDelta(old.stockUsed, {}));
   await syncCustomerForOrder(dayId, orderId, old, null);
@@ -741,11 +775,9 @@ export async function refundOrder(dayId, orderId, { amount, reason, uid, userNam
   const updated = { ...old, refunds: { ...(old.refunds || {}), [rid]: entry } };
   const oldEffect = orderEffect(old);
   const newEffect = orderEffect(updated);
-  await runTransaction(ref(db, `days/${dayId}/totals`), (totals) => {
-    totals = totals || emptyTotals();
+  await applyTotals(dayId, (totals) => {
     applyOrderEffect(totals, oldEffect, -1);
     applyOrderEffect(totals, newEffect, 1);
-    return totals;
   });
   await logOrderEvent(dayId, { type: "refund", orderId, summary: orderSummary(old), amount: value, reason: reason || "", by: uid || null, byName: userName || "", customerName: old.customerName || "" });
   return value;
@@ -887,13 +919,18 @@ export async function removeFutureOrder(dayId, id) {
 
 // Cashier "keep": becomes a real order on that (open) day, then the booking goes away.
 export async function confirmFutureOrder(dayId, id, orderOverride) {
+  // The order takes the booking's id, so one booking can never become two orders.
+  if ((await get(ref(db, `dayOrders/${dayId}/${id}`))).exists()) {
+    await remove(ref(db, `futureOrders/${dayId}/${id}`));
+    throw new Error("booking-already-kept");
+  }
   let data = orderOverride;
   if (!data) {
     const snap = await get(ref(db, `futureOrders/${dayId}/${id}`));
     if (!snap.exists()) return null;
     data = snap.val();
   }
-  const newId = await addOrder(dayId, data);
+  const newId = await addOrder(dayId, data, id);
   await remove(ref(db, `futureOrders/${dayId}/${id}`));
   return newId;
 }
@@ -954,14 +991,26 @@ export async function removeDebit(id) {
 export async function addDebitPayment(id, { amount, date, note, by }) {
   const amt = Number(amount) || 0;
   if (amt <= 0) throw new Error("bad-amount");
-  const pRef = push(ref(db, `debits/${id}/payments`));
-  await set(pRef, { amount: amt, date: date || todayId(), note: note || "", by: by || null });
-  await runTransaction(ref(db, `debits/${id}/paidAmount`), (v) => (Number(v) || 0) + amt);
+  const key = push(ref(db, `debits/${id}/payments`)).key;
+  await changeDebit(id, (d) => {
+    if (d.payments && d.payments[key]) return; // already applied
+    d.payments = { ...(d.payments || {}), [key]: { amount: amt, date: date || todayId(), note: note || "", by: by || null } };
+    d.paidAmount = (Number(d.paidAmount) || 0) + amt;
+  });
 }
 
 export async function removeDebitPayment(id, paymentId, amount) {
-  await remove(ref(db, `debits/${id}/payments/${paymentId}`));
-  await runTransaction(ref(db, `debits/${id}/paidAmount`), (v) => Math.max(0, (Number(v) || 0) - (Number(amount) || 0)));
+  await changeDebit(id, (d) => {
+    if (!d.payments || !d.payments[paymentId]) return; // already removed
+    delete d.payments[paymentId];
+    d.paidAmount = Math.max(0, (Number(d.paidAmount) || 0) - (Number(amount) || 0));
+  });
+}
+
+// The payment and the paid amount change together, so they can't disagree after a lost connection.
+async function changeDebit(id, change) {
+  const res = await transactUntilDone(`debits/${id}`, (d) => { if (d) change(d); return d; });
+  if (!res.snapshot.exists()) throw new Error("debit-not-found");
 }
 
 // ---------- expenses ----------
@@ -1003,11 +1052,9 @@ export async function addExpense(dayId, expense) {
   });
 
   const effect = expenseEffect(normalized);
-  await runTransaction(ref(db, `days/${dayId}/totals`), (totals) => {
-    totals = totals || emptyTotals();
+  await applyTotals(dayId, (totals) => {
     applyExpenseEffect(totals, effect, 1);
-    return totals;
-  });
+  }, expRef.key);
 
   return expRef.key;
 }
@@ -1023,11 +1070,9 @@ export async function updateExpense(dayId, expId, patch) {
 
   const oldEffect = expenseEffect(old);
   const newEffect = expenseEffect(updated);
-  await runTransaction(ref(db, `days/${dayId}/totals`), (totals) => {
-    totals = totals || emptyTotals();
+  await applyTotals(dayId, (totals) => {
     applyExpenseEffect(totals, oldEffect, -1);
     applyExpenseEffect(totals, newEffect, 1);
-    return totals;
   });
 }
 
@@ -1039,10 +1084,8 @@ export async function removeExpense(dayId, expId) {
   await remove(expRef);
 
   const effect = expenseEffect(old);
-  await runTransaction(ref(db, `days/${dayId}/totals`), (totals) => {
-    totals = totals || emptyTotals();
+  await applyTotals(dayId, (totals) => {
     applyExpenseEffect(totals, effect, -1);
-    return totals;
   });
 }
 

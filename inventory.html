@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <title>Inventory — Qidra wu Fakhara</title>
 <link rel="icon" href="assets/favicon.ico">
-<link rel="stylesheet" href="css/styles.css?v=20270102b">
+<link rel="stylesheet" href="css/styles.css?v=20270102d">
 <style>
   .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 20px; }
   .kpi-tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
@@ -208,16 +208,16 @@
 </div>
 
 <script type="module">
-  import { initI18n, getLocale, pickLocalized, t, tf } from "./js/i18n.js?v=20270102b";
-  import { requireAuth } from "./js/auth-guard.js?v=20270102b";
+  import { initI18n, getLocale, pickLocalized, t, tf } from "./js/i18n.js?v=20270102d";
+  import { requireAuth } from "./js/auth-guard.js?v=20270102d";
   import {
     Categories, SubCategories, Suppliers, listInventoryItems, addInventoryItem, updateInventoryItem,
     removeInventoryItem, updateInventoryCount, listInventoryCountLog, inventoryStatus, importInventorySeed,
     resetAndReimportInventory
-  } from "./js/db.js?v=20270102b";
-  import { showToast, confirmDialog, alertDialog, wireSmoothDetails } from "./js/ui.js?v=20270102b";
-  import { esc } from "./js/ticket.js?v=20270102b";
-  import { icon } from "./js/icons.js?v=20270102b";
+  } from "./js/db.js?v=20270102d";
+  import { showToast, confirmDialog, alertDialog, wireSmoothDetails, saveOnce } from "./js/ui.js?v=20270102d";
+  import { esc } from "./js/ticket.js?v=20270102d";
+  import { icon } from "./js/icons.js?v=20270102d";
 
   initI18n();
 
@@ -468,7 +468,8 @@
   document.getElementById("add-item-btn").addEventListener("click", () => openItemModal());
   document.getElementById("cancel-item-btn").addEventListener("click", () => { document.getElementById("item-modal").style.display = "none"; });
 
-  document.getElementById("save-item-btn").addEventListener("click", async () => {
+  document.getElementById("save-item-btn").addEventListener("click", async (e) => {
+    const saveBtn = e.currentTarget;
     const nameEn = document.getElementById("item-name-en").value.trim();
     const nameAr = document.getElementById("item-name-ar").value.trim();
     if (!nameEn && !nameAr) { showToast(t("common_name_required") || "Name is required", "warning"); return; }
@@ -483,14 +484,13 @@
       availableQty: parseFloat(document.getElementById("item-available-qty").value || "0"),
       supplierIds: Array.from(document.querySelectorAll(".item-supplier-check:checked")).map((c) => c.value)
     };
-    if (editingId) {
-      await updateInventoryItem(editingId, data);
-    } else {
-      await addInventoryItem({ ...data, createdBy: currentUser.uid });
-    }
-    document.getElementById("item-modal").style.display = "none";
-    showToast(t("common_saved") || "Saved");
-    await loadItems();
+    const saved = await saveOnce(saveBtn, async () => {
+      if (editingId) await updateInventoryItem(editingId, data);
+      else await addInventoryItem({ ...data, createdBy: currentUser.uid });
+      document.getElementById("item-modal").style.display = "none";
+      showToast(t("common_saved") || "Saved");
+    });
+    if (saved) await loadItems();
   });
 
   // ---------- count modal ----------
@@ -507,13 +507,16 @@
     document.getElementById("count-modal").style.display = "flex";
   }
   document.getElementById("cancel-count-btn").addEventListener("click", () => { document.getElementById("count-modal").style.display = "none"; });
-  document.getElementById("save-count-btn").addEventListener("click", async () => {
+  document.getElementById("save-count-btn").addEventListener("click", async (e) => {
+    const saveBtn = e.currentTarget;
     const newQty = parseFloat(document.getElementById("count-new-qty").value || "0");
     const note = document.getElementById("count-note").value.trim();
-    await updateInventoryCount(countingId, newQty, { uid: currentUser.uid, userName, note });
-    document.getElementById("count-modal").style.display = "none";
-    showToast(t("common_saved") || "Saved");
-    await loadItems();
+    const saved = await saveOnce(saveBtn, async () => {
+      await updateInventoryCount(countingId, newQty, { uid: currentUser.uid, userName, note });
+      document.getElementById("count-modal").style.display = "none";
+      showToast(t("common_saved") || "Saved");
+    });
+    if (saved) await loadItems();
   });
 
   // ---------- row actions ----------
@@ -526,8 +529,7 @@
       if (item) openItemModal(item);
     } else if (removeBtn) {
       if (await confirmDialog(t("common_confirm_remove") || "Remove this item?", { danger: true, okLabel: t("common_remove") })) {
-        await removeInventoryItem(removeBtn.dataset.remove);
-        await loadItems();
+        await saveOnce(removeBtn, async () => { await removeInventoryItem(removeBtn.dataset.remove); await loadItems(); });
       }
     } else if (countBtn) {
       const item = items.find((it) => it.id === countBtn.dataset.count);

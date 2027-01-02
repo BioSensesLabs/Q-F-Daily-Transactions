@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <title>Supply orders — Qidra wu Fakhara</title>
 <link rel="icon" href="assets/favicon.ico">
-<link rel="stylesheet" href="css/styles.css?v=20270102b">
+<link rel="stylesheet" href="css/styles.css?v=20270102d">
 </head>
 <body>
 <div class="app-shell">
@@ -155,16 +155,16 @@
 </div>
 
 <script type="module">
-  import { initI18n, t, tf } from "./js/i18n.js?v=20270102b";
-  import { requireAuth } from "./js/auth-guard.js?v=20270102b";
+  import { initI18n, t, tf } from "./js/i18n.js?v=20270102d";
+  import { requireAuth } from "./js/auth-guard.js?v=20270102d";
   import {
     listSupplyOrders, addSupplyOrder, updateSupplyOrder, setSupplyStatus, receiveSupplyOrder, addSupplyExpense,
     supplyOrderNo, SUPPLY_OPEN, inventoryStatus, todayId, normalizePhone, PaymentMethods, getReceiptConfig
-  } from "./js/db.js?v=20270102b";
-  import { showToast, confirmDialog, formatDate } from "./js/ui.js?v=20270102b";
-  import { icon } from "./js/icons.js?v=20270102b";
-  import { printSupplyOrder } from "./js/print.js?v=20270102b";
-  import { esc, nameOf, fmtQty, qtyUnit, readQty, loadStock, options, wireCategoryFilters, matchesSearch, statusLabel, when, openModal, closeModal } from "./js/inventory-shared.js?v=20270102b";
+  } from "./js/db.js?v=20270102d";
+  import { showToast, confirmDialog, formatDate, saveOnce } from "./js/ui.js?v=20270102d";
+  import { icon } from "./js/icons.js?v=20270102d";
+  import { printSupplyOrder } from "./js/print.js?v=20270102d";
+  import { esc, nameOf, fmtQty, qtyUnit, readQty, loadStock, options, wireCategoryFilters, matchesSearch, statusLabel, when, openModal, closeModal } from "./js/inventory-shared.js?v=20270102d";
 
   initI18n();
   const $ = (id) => document.getElementById(id);
@@ -191,11 +191,7 @@
     if (changed) { document.querySelectorAll(".modal-overlay").forEach((m) => { m.style.display = "none"; }); return loadOrders(); }
   }
   // Runs a button's action once, however often it is tapped.
-  async function busy(btn, fn) {
-    if (btn.disabled) return;
-    btn.disabled = true;
-    try { await fn(); } catch (err) { await fail(err); } finally { btn.disabled = false; }
-  }
+  const busy = (btn, fn) => saveOnce(btn, fn, fail);
 
   // ---------- list ----------
   function renderList() {
@@ -301,24 +297,29 @@
       </div></div>`).join("");
     openModal("receive-modal");
   }
-  $("receive-save").addEventListener("click", (e) => busy(e.currentTarget, async () => {
-    const o = current, received = {};
+  $("receive-save").addEventListener("click", async (e) => {
+    const btn = e.currentTarget, o = current, received = {};
     for (const el of $("receive-lines").querySelectorAll("[data-item]")) {
       const q = readQty(el.value);
       if (q == null || q < 0) { showToast(t("so_err_received"), "warning"); el.focus(); return; }
       received[el.dataset.item] = q;
     }
     if (!Object.values(received).some((q) => q > 0)) { showToast(t("so_err_none"), "warning", 4500); return; }
-    await receiveSupplyOrder(o.id, received, who);
-    closeModal("receive-modal"); showToast(t("so_received_done"));
-    await loadAll();
+    const saved = await busy(btn, async () => {
+      await receiveSupplyOrder(o.id, received, who);
+      closeModal("receive-modal"); showToast(t("so_received_done"));
+      await loadAll();
+    });
+    if (!saved) return;
     const rest = linesOf(o).map((l) => ({ ...l, qty: Math.round((l.qty - received[l.itemId]) * 1000) / 1000 })).filter((l) => l.qty > 0);
     if (rest.length && await confirmDialog(tf("so_short", { items: rest.map((l) => `${esc(nameOf(l))} (${fmtQty(l.qty)} ${esc(l.unit || "")})`).join("، ") }), { title: t("so_short_title"), okLabel: t("so_short_ok"), cancelLabel: t("so_short_no") })) {
-      const r = await addSupplyOrder({ ...o, note: tf("so_rest_of", { no: supplyOrderNo(o) }), neededBy: null, lines: rest }, "pending", who);
-      showToast(tf("so_created_toast", { no: supplyOrderNo(r) })); group = "open";
-      await loadOrders();
+      await busy(null, async () => {
+        const r = await addSupplyOrder({ ...o, note: tf("so_rest_of", { no: supplyOrderNo(o) }), neededBy: null, lines: rest }, "pending", who);
+        showToast(tf("so_created_toast", { no: supplyOrderNo(r) })); group = "open";
+        await loadOrders();
+      });
     }
-  }));
+  });
 
   // ---------- expense ----------
   async function openExpense(o) {
