@@ -2,8 +2,8 @@
 // Prints through the device's own print system (AirPrint on iPad, installed printers on Windows/Mac).
 // Per-device options live in localStorage; the receipt header/footer is shared in config/receipt.
 
-import { getGeneralConfig, getReceiptConfig } from "./db.js?v=20270102e";
-import { esc, doc, receiptBody, kitchenBody, reportBody, supplyBody, supplyA4, repeat, DEMO_ORDER } from "./ticket.js?v=20270102e";
+import { getGeneralConfig, getReceiptConfig } from "./db.js?v=20270102f";
+import { esc, doc, receiptBody, kitchenBody, reportBody, supplyBody, supplyA4, repeat, DEMO_ORDER } from "./ticket.js?v=20270102f";
 
 const KEY = "qf_print_settings";
 const DEFAULTS = { width: 80, autoReceipt: false, autoKitchen: false, kitchenScreenAuto: false, copiesReceipt: 1, copiesKitchen: 1 };

@@ -1,7 +1,7 @@
 // "Change password" for the signed-in user: a link above Sign out on every page, and its pop-up.
-import { auth, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "./firebase.js?v=20270102e";
-import { t } from "./i18n.js?v=20270102e";
-import { showToast } from "./ui.js?v=20270102e";
+import { auth, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "./firebase.js?v=20270102f";
+import { t } from "./i18n.js?v=20270102f";
+import { showToast } from "./ui.js?v=20270102f";
 
 function buildModal() {
   const m = document.createElement("div");

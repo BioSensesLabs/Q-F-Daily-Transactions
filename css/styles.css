@@ -661,3 +661,18 @@ select {
 }
 @keyframes qf-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .btn.is-saving::before { animation-duration: 2.4s; } }
+
+/* ---- Today: sales by payment type ---- */
+.pay-head{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:14px}
+.pay-total{display:flex;align-items:baseline;gap:8px;font-size:13px;color:var(--ink-soft);font-weight:600}.pay-total .mono{font-size:17px;color:var(--ink)}
+.pay-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
+.pay-tile{border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.pay-tile.drawer{background:var(--primary-wash);border-color:transparent}
+.pay-tile.unpaid{border-style:dashed}
+.pay-name{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700}
+.pay-name svg{flex-shrink:0;color:var(--ink-soft)}.drawer .pay-name svg{color:var(--primary)}
+.pay-amt{font-size:21px;font-weight:600;margin:10px 0 6px;text-align:start}
+.pay-sub{font-size:12px;color:var(--ink-soft);display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:space-between}
+.drawer .pay-sub b{color:var(--primary-dark)}.pay-sub b{font-weight:600}
+[dir="rtl"] .pay-amt{text-align:right}
+@media(max-width:520px){.pay-grid{grid-template-columns:1fr 1fr}.pay-tile{padding:12px}.pay-amt{font-size:18px}}

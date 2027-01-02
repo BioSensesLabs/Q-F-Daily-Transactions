@@ -49,7 +49,7 @@ import {
   db, ref, get, set, update, remove, push,
   query, orderByChild, orderByKey, startAt, endAt,
   serverTimestamp, runTransaction
-} from "./firebase.js?v=20270102e";
+} from "./firebase.js?v=20270102f";
 
 // ---------- dates ----------
 
@@ -1092,6 +1092,33 @@ export async function removeExpense(dayId, expId) {
 }
 
 // ---------- reporting ----------
+
+// Each order and expense keeps the kind (cash / cliq / other) its payment method had when it
+// was saved. If an admin corrects a method's "Counts toward" later, this moves what is already
+// saved on an OPEN day to the corrected kind, so the drawer is right. Closed days never change.
+export async function syncPaymentKinds(dayId) {
+  try {
+    if ((await get(ref(db, `days/${dayId}/status`))).val() !== "open") return;
+    const [methods, orders, expenses] = await Promise.all([PaymentMethods.list(true), listOrders(dayId), listExpenses(dayId)]);
+    const kindOf = Object.fromEntries(methods.map((m) => [m.id, m.kind || "other"]));
+    const fix = async (tree, row, effectOf, applyEffect) => {
+      const from = row.paymentMethodKind, to = kindOf[row.paymentMethodId];
+      if (!from || !to || from === to) return;
+      // Only the device whose transaction really changes the kind moves the totals.
+      let changed = false;
+      const res = await runTransaction(ref(db, `${tree}/${dayId}/${row.id}`), (v) => {
+        changed = !!v && v.paymentMethodKind === from;
+        return changed ? { ...v, paymentMethodKind: to } : v;
+      });
+      if (!res.committed || !changed) return;
+      const now = res.snapshot.val();
+      const oldEffect = effectOf({ ...now, paymentMethodKind: from }), newEffect = effectOf(now);
+      await applyTotals(dayId, (totals) => { applyEffect(totals, oldEffect, -1); applyEffect(totals, newEffect, 1); });
+    };
+    for (const o of orders) await fix("dayOrders", o, orderEffect, applyOrderEffect);
+    for (const e of expenses) await fix("dayExpenses", e, expenseEffect, applyExpenseEffect);
+  } catch (err) { console.warn("payment kinds not checked:", err); }
+}
 
 export async function getDaysInRange(startId, endId) {
   const snap = await get(query(ref(db, "days"), orderByKey(), startAt(startId), endAt(endId)));

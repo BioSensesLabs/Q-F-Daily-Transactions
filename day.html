@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <title>Today — Qidra wu Fakhara</title>
 <link rel="icon" href="assets/favicon.ico">
-<link rel="stylesheet" href="css/styles.css?v=20270102e">
+<link rel="stylesheet" href="css/styles.css?v=20270102f">
 </head>
 <body>
 <div class="app-shell">
@@ -117,6 +117,14 @@
           </div>
           <div class="bar-track"><div class="bar-fill" id="float-bar" style="width:0%; background:var(--primary);"></div></div>
         </div>
+      </div>
+
+      <div class="card" style="padding:18px 20px; margin-bottom:24px;">
+        <div class="pay-head">
+          <div style="font-weight:600; font-size:14.5px;" data-i18n="pay_by_type">Sales by payment type</div>
+          <div class="pay-total"><span data-i18n="day_total_sales">Total sales</span><span class="mono"><span data-currency></span> <span id="pay-total">0.000</span></span></div>
+        </div>
+        <div class="pay-grid" id="pay-grid"></div>
       </div>
 
       <div style="display:flex; flex-direction:column; gap:20px; margin-bottom:20px;">
@@ -401,18 +409,18 @@
 </div>
 
 <script type="module">
-  import { printReceipt, printKitchenTicket, autoPrintOrder } from "./js/print.js?v=20270102e";
-  import { initI18n, getLocale, pickLocalized, t } from "./js/i18n.js?v=20270102e";
-  import { icon } from "./js/icons.js?v=20270102e";
-  import { requireAuth } from "./js/auth-guard.js?v=20270102e";
-  import { auth } from "./js/firebase.js?v=20270102e";
+  import { printReceipt, printKitchenTicket, autoPrintOrder } from "./js/print.js?v=20270102f";
+  import { initI18n, getLocale, pickLocalized, t } from "./js/i18n.js?v=20270102f";
+  import { icon } from "./js/icons.js?v=20270102f";
+  import { requireAuth } from "./js/auth-guard.js?v=20270102f";
+  import { auth } from "./js/firebase.js?v=20270102f";
   import {
-    todayId, shiftDays, getGeneralConfig, getDay, openDay, PaymentMethods, PackagingMethods, Categories,
+    syncPaymentKinds, todayId, shiftDays, getGeneralConfig, getDay, openDay, PaymentMethods, PackagingMethods, Categories,
     SubCategories, Suppliers, ItemCategories, ItemSubCategories, listOrders, getOrder, listExpenses, addOrder, updateOrder, removeOrder, voidOrder, refundOrder, orderKept, orderNet, refundedTotal, discountAmountFor,
     addExpense, updateExpense, removeExpense,
     listCustomers, normalizePhone, listFutureOrders, addFutureOrder, updateFutureOrder, removeFutureOrder, confirmFutureOrder, kitchenStatusOf
-  } from "./js/db.js?v=20270102e";
-  import { formatMoney, showToast, confirmDialog, escapeHtml, formatDateWithWeekday, keepAwake, saveOnce, fulfillmentLabel, fulfillmentIcon, orderItemsHtml } from "./js/ui.js?v=20270102e";
+  } from "./js/db.js?v=20270102f";
+  import { formatMoney, showToast, confirmDialog, escapeHtml, formatDateWithWeekday, keepAwake, saveOnce, fulfillmentLabel, fulfillmentIcon, orderItemsHtml } from "./js/ui.js?v=20270102f";
 
   initI18n();
   keepAwake();
@@ -613,6 +621,38 @@
     document.getElementById("sum-net").textContent = (net >= 0 ? "+" : "") + money(net);
   }
 
+  function orderCountText(n) {
+    if (getLocale() !== "ar") return `${n} ${n === 1 ? "order" : "orders"}`;
+    if (n === 1) return "طلب واحد";
+    if (n === 2) return "طلبان";
+    return `${n} ${n >= 3 && n <= 10 ? "طلبات" : "طلب"}`;
+  }
+
+  // One box per payment method, plus one for unpaid orders, so the boxes add up to total sales.
+  function renderPayTotals() {
+    const live = ordersCache.filter((o) => o.status !== "voided" && orderKept(o) > 0);
+    const sum = (rows) => rows.reduce((x, o) => x + orderKept(o), 0);
+    const groups = new Map(paymentMethods.map((m) => [m.id, { name: pickLocalized(m, "name"), kind: m.kind || "other", rows: [] }]));
+    const unpaid = [];
+    live.forEach((o) => {
+      if (o.paid === false) { unpaid.push(o); return; }
+      // a method switched off or deleted since still gets its box while the day has orders paid with it
+      const key = o.paymentMethodId || o.paymentMethodName || "";
+      if (!groups.has(key)) groups.set(key, { name: o.paymentMethodName || t("kind_other"), kind: o.paymentMethodKind || "other", rows: [] });
+      groups.get(key).rows.push(o);
+    });
+    const tile = (cls, iconName, name, rows, inDrawer) => `
+      <div class="pay-tile ${cls}">
+        <div class="pay-name">${icon(iconName, { size: 18 })}<span>${escapeHtml(name)}</span></div>
+        <div class="mono pay-amt">${escapeHtml(currencySymbol)} ${money(sum(rows))}</div>
+        <div class="pay-sub"><span>${orderCountText(rows.length)}</span><b>${t(inDrawer ? "pay_in_drawer" : "pay_not_in_drawer")}</b></div>
+      </div>`;
+    document.getElementById("pay-total").textContent = money(sum(live));
+    document.getElementById("pay-grid").innerHTML =
+      [...groups.values()].map((g) => tile(g.kind === "cash" ? "drawer" : "", paymentIconFor(g.kind), g.name, g.rows, g.kind === "cash")).join("")
+      + (unpaid.length ? tile("unpaid", "clock", t("pay_unpaid"), unpaid, false) : "");
+  }
+
   function paidPillHtml(paid) {
     return `<span class="status-pill ${paid ? "ok" : "out"}">${paid ? t("col_paid") : t("common_unpaid")}</span>`;
   }
@@ -679,6 +719,7 @@
 
   async function renderSales() {
     ordersCache = await listOrders(dayId);
+    renderPayTotals();
     document.getElementById("sales-count").textContent = ordersCache.filter((o) => o.status !== "voided").length;
     const list = document.getElementById("sales-rows");
     list.innerHTML = ordersCache.map((o) => {
@@ -1496,6 +1537,7 @@
     currentUserName = profile.name || (user && user.email) || "";
     document.getElementById("date-label").textContent = formatDayId(dayId);
     await loadConfig();
+    await syncPaymentKinds(dayId);
     await refreshDay();
     const qs = new URLSearchParams(window.location.search);
     if (qs.get("book")) openOrderModal(null, "book");

@@ -9,8 +9,8 @@ import {
   getDatabase, ref, get, set, update, remove, push,
   query, orderByChild, orderByKey, startAt, endAt,
   serverTimestamp, runTransaction
-} from "./vendor/firebase.js?v=20270102e"; // Firebase 10.14.1, bundled locally (was loaded from gstatic)
-import { firebaseConfig } from "./firebase-config.js?v=20270102e";
+} from "./vendor/firebase.js?v=20270102f"; // Firebase 10.14.1, bundled locally (was loaded from gstatic)
+import { firebaseConfig } from "./firebase-config.js?v=20270102f";
 
 export const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 export const auth = getAuth(app);
