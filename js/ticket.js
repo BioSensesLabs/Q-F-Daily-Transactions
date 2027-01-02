@@ -43,6 +43,7 @@ hr.solid { border-top: 1px solid #000; }
 .tag.inv { background: #000; color: #fff; }
 .k-item { font-size: 17px; font-weight: 800; margin: 5px 0 1px; }
 .k-note { font-size: 14px; font-weight: 700; background: #000; color: #fff; padding: 1px 5px; display: inline-block; margin: 2px 0; }
+.k-pack { font-size: 13px; margin: 2px 0; }
 .big-time { font-size: 22px; font-weight: 800; }
 .foot { font-size: 11px; margin-top: 4px; }
 `;
@@ -58,7 +59,7 @@ const bi = (en, ar) => `<span class="bi">${en} · <bdi dir="rtl">${ar}</bdi></sp
 const money = (n) => (Number(n) || 0).toLocaleString("en-US", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 
 function fulfil(o) {
-  return o.fulfillment === "delivery" ? ["Delivery", "توصيل"] : ["Pick-up", "استلام"];
+  return { delivery: ["Delivery", "توصيل"], dinein: ["Dine In", "داخل المطعم"] }[o.fulfillment] || ["Pick-up", "استلام"];
 }
 
 export function receiptBody(o, c) {
@@ -109,6 +110,7 @@ export function kitchenBody(o, c) {
   const time = o.deliveryTime ? `<div class="big-time">${esc(o.deliveryTime)}</div>` : `<div class="big-time">ASAP · فوراً</div>`;
   const items = (o.items || []).map((l) => `
     <div class="k-item" dir="auto">${esc(l.qty)} × ${esc(l.itemName)}</div>
+    ${l.packagingName ? `<div class="k-pack"><span class="tag" dir="auto">${esc(l.packagingName)}</span></div>` : ""}
     ${l.note ? `<div class="k-note" dir="auto">${esc(l.note)}</div>` : ""}`).join("");
   return `<div class="ticket">
     <div class="c"><div class="sub b">KITCHEN · المطبخ</div><div class="no">#${esc(o.orderNo || "—")}</div>${time}
@@ -157,7 +159,7 @@ export function reportBody(day, dayId, c, extra = {}) {
 
 export const DEMO_ORDER = {
   orderNo: 7, createdAt: Date.now(), createdByName: "Test", fulfillment: "delivery", deliveryAddress: "Amman, Abdoun", customerName: "Sami", customerPhone: "0790000000",
-  items: [{ itemName: "Fakhara · Large", qty: 2, unitPrice: 5.5, amount: 11, note: "no onions" }, { itemName: "حمص", qty: 1, unitPrice: 2.5, amount: 2.5 }],
+  items: [{ itemName: "Fakhara · Large", qty: 2, unitPrice: 5.5, amount: 11, note: "no onions", packagingName: "Box" }, { itemName: "حمص", qty: 1, unitPrice: 2.5, amount: 2.5 }],
   subtotal: 13.5, discountAmount: 1.35, amount: 12.15, paymentMethodName: "Cash", paid: true, deliveryTime: "14:30", description: "extra bread"
 };
 

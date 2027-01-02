@@ -1,10 +1,10 @@
 // Drop this import at the top of every protected page's script.
 // requireAuth() resolves once we know who's signed in (and their Firestore
 // profile/role), or redirects to the login page if nobody is.
-import { auth, onAuthStateChanged, signOut } from "./firebase.js?v=20270102d";
-import { getUser } from "./db.js?v=20270102d";
-import { t } from "./i18n.js?v=20270102d";
-import { injectChangePassword } from "./account.js?v=20270102d";
+import { auth, onAuthStateChanged, signOut } from "./firebase.js?v=20270102e";
+import { getUser } from "./db.js?v=20270102e";
+import { t } from "./i18n.js?v=20270102e";
+import { injectChangePassword } from "./account.js?v=20270102e";
 
 // role: "any" = admin or cashier, "admin" = admin only, "kitchen" = everyone,
 // including kitchen accounts (Kitchen, Update inventory, Supply orders); any other page sends them back to Kitchen.

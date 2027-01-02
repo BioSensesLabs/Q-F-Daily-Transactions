@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <title>Future orders — Qidra wu Fakhara</title>
 <link rel="icon" href="assets/favicon.ico">
-<link rel="stylesheet" href="css/styles.css?v=20270102d">
+<link rel="stylesheet" href="css/styles.css?v=20270102e">
 </head>
 <body>
 <div class="app-shell">
@@ -67,11 +67,11 @@
 
 
 <script type="module">
-  import { initI18n, getLocale, t } from "./js/i18n.js?v=20270102d";
-  import { requireAuth } from "./js/auth-guard.js?v=20270102d";
-  import { todayId, shiftDays, getGeneralConfig, listUpcomingBookings, removeFutureOrder } from "./js/db.js?v=20270102d";
-  import { formatMoney, confirmDialog, escapeHtml, formatDateWithWeekday, saveOnce } from "./js/ui.js?v=20270102d";
-  import { icon } from "./js/icons.js?v=20270102d";
+  import { initI18n, getLocale, t } from "./js/i18n.js?v=20270102e";
+  import { requireAuth } from "./js/auth-guard.js?v=20270102e";
+  import { todayId, shiftDays, getGeneralConfig, listUpcomingBookings, removeFutureOrder } from "./js/db.js?v=20270102e";
+  import { formatMoney, confirmDialog, escapeHtml, formatDateWithWeekday, saveOnce, fulfillmentLabel, fulfillmentIcon, orderItemsHtml } from "./js/ui.js?v=20270102e";
+  import { icon } from "./js/icons.js?v=20270102e";
 
   initI18n();
   let currency = "JD", rows = [];
@@ -80,7 +80,6 @@
     return formatDateWithWeekday(id, getLocale() === "ar" ? "ar-JO" : "en-US");
   }
   function chip(ic, text) { return `<span class="entry-meta-chip">${icon(ic, { size: 12 })}<span>${text}</span></span>`; }
-  function itemsText(o) { return (o.items || []).map((l) => `${l.qty}× ${escapeHtml(l.itemName)}`).join(", ") || "—"; }
 
   function notesHtml(o) {
     return (o.items || []).filter((l) => l.note).map((l) => `<div class="entry-card-note">${icon("edit", { size: 11 })} ${escapeHtml(l.itemName)}: ${escapeHtml(l.note)}</div>`).join("")
@@ -88,7 +87,8 @@
   }
 
   function metaChips(o) {
-    const m = [chip(o.fulfillment === "delivery" ? "truck" : "bag", (o.fulfillment === "delivery" ? t("fulfillment_delivery") : t("fulfillment_pickup")) + (o.deliveryTime ? ` · ${o.deliveryTime}` : ""))];
+    const m = [chip(fulfillmentIcon(o), fulfillmentLabel(o) + (o.deliveryTime ? ` · ${o.deliveryTime}` : ""))];
+    if (o.packagingMethodName) m.push(chip("box", escapeHtml(o.packagingMethodName))); // bookings saved before packaging moved to the items
     if (o.customerName) m.push(chip("user", escapeHtml(o.customerName)));
     if (o.customerPhone) m.push(`<a class="entry-meta-chip" href="tel:${escapeHtml(o.customerPhone)}">${icon("phone", { size: 12 })}<span dir="ltr">${escapeHtml(o.customerPhone)}</span></a>`);
     if (o.fulfillment === "delivery" && o.deliveryAddress) m.push(chip("pin", escapeHtml(o.deliveryAddress)));
@@ -113,7 +113,7 @@
         <div class="entry-list">${orders.map((o) => `
           <div class="entry-card">
             <div class="entry-card-main">
-              <div class="entry-card-title">${itemsText(o)}</div>
+              <div class="entry-card-title">${orderItemsHtml(o)}</div>
               <div class="entry-card-meta">${metaChips(o)}</div>${notesHtml(o)}
             </div>
             <div class="entry-card-side">

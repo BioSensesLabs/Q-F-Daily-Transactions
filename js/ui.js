@@ -1,8 +1,8 @@
 // Small shared UI helpers: toast, confirm dialog, smooth collapsible groups,
 // and money formatting. Kept dependency-light (only icons.js).
 
-import { icon } from "./icons.js?v=20270102d";
-import { t } from "./i18n.js?v=20270102d";
+import { icon } from "./icons.js?v=20270102e";
+import { t } from "./i18n.js?v=20270102e";
 
 // All dates are shown as DD/MM/YYYY (Latin digits, no month names), in both
 // languages. Accepts a "YYYY-MM-DD" day id, a Date, or a timestamp.
@@ -199,4 +199,17 @@ export function keepAwake() {
   grab();
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") grab(); });
   document.addEventListener("pointerdown", () => { if (!lock || lock.released) grab(); }, { passive: true });
+}
+
+// ---------- how an order is served, and what each item is packed in ----------
+// Anything unknown (or missing on old orders) counts as pick-up.
+export const FULFILLMENTS = ["pickup", "delivery", "dinein"];
+export function fulfillmentOf(o) { return FULFILLMENTS.includes(o && o.fulfillment) ? o.fulfillment : "pickup"; }
+export function fulfillmentLabel(o) { return t("fulfillment_" + fulfillmentOf(o)); }
+export function fulfillmentIcon(o) { return { delivery: "truck", dinein: "utensils", pickup: "bag" }[fulfillmentOf(o)]; }
+
+// "2× Mansaf [Pottery], 1× Salad" as safe HTML. Orders saved before packaging
+// moved to the items have one method for the whole order (order.packagingMethodName).
+export function orderItemsHtml(o) {
+  return ((o && o.items) || []).map((l) => `${l.qty}× ${escapeHtml(l.itemName)}${l.packagingName ? ` <span class="line-pack">${icon("box", { size: 11 })}${escapeHtml(l.packagingName)}</span>` : ""}`).join(", ") || "—";
 }

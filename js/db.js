@@ -16,8 +16,9 @@
 //                                              byCategory: {catId: amount}, bySubCategory: {subId: amount},
 //                                              bySupplier: {supId: amount}, byItem: {itemId: {name, amount}},
 //                                              byPaymentMethod: {pmId: {name, amount}} } }
-//   dayOrders/{YYYY-MM-DD}/{orderId}    { items: [{itemId,itemName,qty,unitPrice,amount,size?}], amount,
-//                                         customerName, description, fulfillment: 'delivery'|'pickup',
+//   dayOrders/{YYYY-MM-DD}/{orderId}    { items: [{itemId,itemName,qty,unitPrice,amount,size?,note?,packagingId?,packagingName?}], amount,
+//                                         customerName, description, fulfillment: 'delivery'|'pickup'|'dinein',
+//                                         packagingMethodId/Name (only on orders saved before packaging moved to the items),
 //                                         paymentMethodId, paymentMethodName, paid, createdBy, createdAt }
 //   dayExpenses/{YYYY-MM-DD}/{expId}    { categoryId, categoryName, subCategoryId, subCategoryName,
 //                                         supplierId, supplierName, quantity, description, amount,
@@ -48,7 +49,7 @@ import {
   db, ref, get, set, update, remove, push,
   query, orderByChild, orderByKey, startAt, endAt,
   serverTimestamp, runTransaction
-} from "./firebase.js?v=20270102d";
+} from "./firebase.js?v=20270102e";
 
 // ---------- dates ----------
 
@@ -507,6 +508,7 @@ function normalizeOrder(order) {
     amount: Number(l.amount) || 0,
     ...(l.size ? { size: l.size } : {}),
     ...(l.note ? { note: String(l.note).slice(0, 200) } : {}),
+    ...(l.packagingId ? { packagingId: l.packagingId, packagingName: l.packagingName || "" } : {}),
     ...(l.cost ? { cost: round3(l.cost) } : {})
   }));
   const subtotal = round3(items.reduce((sum, l) => sum + l.amount, 0));

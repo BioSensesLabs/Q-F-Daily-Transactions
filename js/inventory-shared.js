@@ -1,7 +1,7 @@
 // Shared by the three Inventory tabs: stock-update.html, supply-orders.html and inventory.html.
-import { t, pickLocalized } from "./i18n.js?v=20270102d";
-import { Categories, SubCategories, Suppliers, listInventoryItems } from "./db.js?v=20270102d";
-import { esc } from "./ticket.js?v=20270102d";
+import { t, pickLocalized } from "./i18n.js?v=20270102e";
+import { Categories, SubCategories, Suppliers, listInventoryItems } from "./db.js?v=20270102e";
+import { esc } from "./ticket.js?v=20270102e";
 
 export { esc };
 export const nameOf = (o) => pickLocalized(o, "name");

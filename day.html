@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <title>Today — Qidra wu Fakhara</title>
 <link rel="icon" href="assets/favicon.ico">
-<link rel="stylesheet" href="css/styles.css?v=20270102d">
+<link rel="stylesheet" href="css/styles.css?v=20270102e">
 </head>
 <body>
 <div class="app-shell">
@@ -198,6 +198,10 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
             <span data-i18n="fulfillment_delivery">Delivery</span>
           </button>
+          <button type="button" class="ff-seg-btn" id="ff-dinein-btn" data-ff="dinein">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2v7a3 3 0 0 0 6 0V2"/><line x1="8" y1="2" x2="8" y2="22"/><path d="M19 15V2a4 4 0 0 0-4 4v7a2 2 0 0 0 2 2h2Zm0 0v7"/></svg>
+            <span data-i18n="fulfillment_dinein">Dine In</span>
+          </button>
         </div>
 
         <div id="book-date-field" style="display:none;" class="field">
@@ -269,10 +273,6 @@
           <input type="text" id="disc-reason" maxlength="200" data-i18n-ph="disc_reason_ph" placeholder="Reason (required), e.g. loyal customer">
         </div>
         </div>
-        <div class="field">
-          <label class="field-label" data-i18n="order_packaging">Packaging method</label>
-          <div id="order-packaging-chips" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
-        </div>
       </div>
 
       <div class="pos-cart-foot">
@@ -310,6 +310,7 @@
     </div>
     <input type="number" class="line-amount mono" step="0.001" aria-label="Amount">
     <button type="button" class="icon-btn danger line-remove"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
+    <label class="line-pack-row"><svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg><select class="line-packaging"></select></label>
     <input type="text" class="line-note" maxlength="200" dir="auto" data-i18n-ph="line_note_ph" placeholder="Customize this item, e.g. no onions" style="flex:0 0 100%;">
   </div>
 </template>
@@ -400,18 +401,18 @@
 </div>
 
 <script type="module">
-  import { printReceipt, printKitchenTicket, autoPrintOrder } from "./js/print.js?v=20270102d";
-  import { initI18n, getLocale, pickLocalized, t } from "./js/i18n.js?v=20270102d";
-  import { icon } from "./js/icons.js?v=20270102d";
-  import { requireAuth } from "./js/auth-guard.js?v=20270102d";
-  import { auth } from "./js/firebase.js?v=20270102d";
+  import { printReceipt, printKitchenTicket, autoPrintOrder } from "./js/print.js?v=20270102e";
+  import { initI18n, getLocale, pickLocalized, t } from "./js/i18n.js?v=20270102e";
+  import { icon } from "./js/icons.js?v=20270102e";
+  import { requireAuth } from "./js/auth-guard.js?v=20270102e";
+  import { auth } from "./js/firebase.js?v=20270102e";
   import {
     todayId, shiftDays, getGeneralConfig, getDay, openDay, PaymentMethods, PackagingMethods, Categories,
     SubCategories, Suppliers, ItemCategories, ItemSubCategories, listOrders, getOrder, listExpenses, addOrder, updateOrder, removeOrder, voidOrder, refundOrder, orderKept, orderNet, refundedTotal, discountAmountFor,
     addExpense, updateExpense, removeExpense,
     listCustomers, normalizePhone, listFutureOrders, addFutureOrder, updateFutureOrder, removeFutureOrder, confirmFutureOrder, kitchenStatusOf
-  } from "./js/db.js?v=20270102d";
-  import { formatMoney, showToast, confirmDialog, escapeHtml, formatDateWithWeekday, keepAwake, saveOnce } from "./js/ui.js?v=20270102d";
+  } from "./js/db.js?v=20270102e";
+  import { formatMoney, showToast, confirmDialog, escapeHtml, formatDateWithWeekday, keepAwake, saveOnce, fulfillmentLabel, fulfillmentIcon, orderItemsHtml } from "./js/ui.js?v=20270102e";
 
   initI18n();
   keepAwake();
@@ -662,12 +663,12 @@
   // The small tags under an order's title: fulfillment/time, payment, packaging,
   // customer, phone and (for delivery) a tappable address.
   function orderMetaChips(o) {
-    const fulfillLabel = o.fulfillment === "delivery" ? t("fulfillment_delivery") : t("fulfillment_pickup");
     const meta = [
-      metaChip(o.fulfillment === "delivery" ? "truck" : "bag", fulfillLabel + (o.deliveryTime ? ` · ${o.deliveryTime}` : "")),
+      metaChip(fulfillmentIcon(o), fulfillmentLabel(o) + (o.deliveryTime ? ` · ${o.deliveryTime}` : "")),
       metaChip(paymentIconFor(o.paymentMethodKind), o.paymentMethodName || "—")
     ];
-    if (o.packagingMethodName) meta.push(metaChip("box", o.packagingMethodName));
+    // one method for the whole order: only on orders saved before packaging moved to the items
+    if (o.packagingMethodName) meta.push(metaChip("box", escapeHtml(o.packagingMethodName)));
     if (o.customerName) meta.push(`<span class="entry-meta-chip">${escapeHtml(o.customerName)}</span>`);
     if (o.customerPhone) meta.push(`<a class="entry-meta-chip" href="tel:${escapeHtml(o.customerPhone)}">${icon("phone", { size: 12 })}<span dir="ltr">${escapeHtml(o.customerPhone)}</span></a>`);
     if (o.fulfillment === "delivery" && (o.deliveryAddress || o.deliveryMapLink)) {
@@ -707,7 +708,7 @@
       return `
       <div class="entry-card${voided ? " is-voided" : ""}">
         <div class="entry-card-main">
-          <div class="entry-card-title"><span class="order-no">#${o.orderNo}</span>${orderItemsText(o)}</div>
+          <div class="entry-card-title"><span class="order-no">#${o.orderNo}</span>${orderItemsHtml(o)}</div>
           <div class="entry-card-meta">${meta.join("")}</div>
           ${notes}
         </div>
@@ -877,9 +878,9 @@
     if (!it) return;
     const size = b.dataset.size || "";
     const rows = [...document.querySelectorAll("#order-lines .order-line")];
-    // A line that already has a customization stays as it is: tapping the same
-    // item again starts a new line, so each one can be customized differently.
-    const hit = rows.find((r) => r.dataset.itemId === it.id && (r.dataset.size || "") === size && !r.querySelector(".line-note").value.trim());
+    // A line that already has a customization or packaging stays as it is: tapping the
+    // same item again starts a new line, so each one can be made and packed differently.
+    const hit = rows.find((r) => r.dataset.itemId === it.id && (r.dataset.size || "") === size && !r.querySelector(".line-note").value.trim() && !r.querySelector(".line-packaging").value);
     if (hit) {
       const input = hit.querySelector(".line-qty");
       input.value = (Number(input.value) || 1) + 1;
@@ -889,6 +890,7 @@
     const tpl = document.getElementById("order-line-template");
     const row = tpl.content.firstElementChild.cloneNode(true);
     wireLineRemoveTitle(row);
+    fillLinePackaging(row);
     document.getElementById("order-lines").appendChild(row);
     setRowItem(row, it, size);
     row.scrollIntoView({ block: "nearest" });
@@ -906,10 +908,24 @@
     note.setAttribute("aria-label", t("line_note_ph"));
   }
 
+  // The packaging choices for one line. A saved method that was since switched off
+  // in Settings stays selectable here, so editing an order never loses it.
+  function fillLinePackaging(row, savedId = "", savedName = "") {
+    const select = row.querySelector(".line-packaging");
+    const opts = packagingMethods.filter((m) => m.active !== false).map((m) => ({ id: m.id, name: pickLocalized(m, "name") }));
+    if (savedId && !opts.some((m) => m.id === savedId)) opts.push({ id: savedId, name: savedName || "—" });
+    select.innerHTML = `<option value="">${t("line_packaging_none")}</option>` + opts.map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join("");
+    select.value = savedId || "";
+    select.setAttribute("aria-label", t("order_packaging"));
+    select.classList.toggle("is-set", !!select.value);
+    row.querySelector(".line-pack-row").style.display = opts.length ? "" : "none"; // nothing set up in Settings
+  }
+
   function addOrderLine() {
     const tpl = document.getElementById("order-line-template");
     const row = tpl.content.firstElementChild.cloneNode(true);
     wireLineRemoveTitle(row);
+    fillLinePackaging(row);
     document.getElementById("order-lines").appendChild(row);
     openItemPicker(row);
     return row;
@@ -918,7 +934,9 @@
   // Appends a line already filled in from a saved order — no picker needed,
   // the item was chosen before. l.unitPrice is trusted over a live lookup so
   // the line still shows correctly even if the item was later renamed/repriced.
-  function addOrderLineFilled(l) {
+  // order: orders saved before packaging moved to the items have one method for
+  // the whole order, so each of their items starts with that one.
+  function addOrderLineFilled(l, order) {
     const tpl = document.getElementById("order-line-template");
     const row = tpl.content.firstElementChild.cloneNode(true);
     row.dataset.itemId = l.itemId || "";
@@ -931,10 +949,15 @@
     row.querySelector(".line-amount").value = Number(l.amount || 0).toFixed(3);
     if (l.note) { const n = row.querySelector(".line-note"); n.value = l.note; }
     wireLineRemoveTitle(row);
+    if (l.packagingId) fillLinePackaging(row, l.packagingId, l.packagingName);
+    else fillLinePackaging(row, order.packagingMethodId, order.packagingMethodName);
     document.getElementById("order-lines").appendChild(row);
     return row;
   }
 
+  document.getElementById("order-lines").addEventListener("change", (e) => {
+    if (e.target.classList.contains("line-packaging")) e.target.classList.toggle("is-set", !!e.target.value);
+  });
 
   document.getElementById("order-lines").addEventListener("input", (e) => {
     const row = e.target.closest(".order-line");
@@ -963,20 +986,17 @@
     }
   });
 
-  // ---------- fulfillment segment, ready-time quick-picks, payment & packaging chips, paid switch ----------
+  // ---------- fulfillment segment, ready-time quick-picks, payment chips, paid switch ----------
   let selectedFulfillment = "pickup";
   let selectedPaymentId = null;
-  let selectedPackagingId = "";
   let paidState = true;
 
   function setFulfillment(val) {
     selectedFulfillment = val;
-    document.getElementById("ff-pickup-btn").classList.toggle("active", val === "pickup");
-    document.getElementById("ff-delivery-btn").classList.toggle("active", val === "delivery");
+    document.querySelectorAll("[data-ff]").forEach((b) => b.classList.toggle("active", b.dataset.ff === val));
     document.getElementById("delivery-location-field").style.display = val === "delivery" ? "block" : "none";
   }
-  document.getElementById("ff-pickup-btn").addEventListener("click", () => setFulfillment("pickup"));
-  document.getElementById("ff-delivery-btn").addEventListener("click", () => setFulfillment("delivery"));
+  document.querySelectorAll("[data-ff]").forEach((b) => b.addEventListener("click", () => setFulfillment(b.dataset.ff)));
 
   // Ready-time quick-picks just fill the native time input relative to now —
   // the field stays the source of truth, this is only a fast shortcut.
@@ -1020,32 +1040,6 @@
     updatePaymentChipsUI();
   });
 
-  function updatePackagingChipsUI() {
-    document.querySelectorAll("#order-packaging-chips .pay-chip").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.packagingId === selectedPackagingId);
-    });
-  }
-
-  function renderPackagingChips(preferredId) {
-    const rows = packagingMethods.filter((m) => m.active !== false);
-    const noneChip = `<button type="button" class="pay-chip" data-packaging-id="">${icon("x", { size: 14 })}<span>${t("common_none")}</span></button>`;
-    const chips = rows.map((m) => `
-      <button type="button" class="pay-chip" data-packaging-id="${m.id}">
-        ${icon("box", { size: 14 })}
-        <span>${pickLocalized(m, "name")}</span>
-      </button>`).join("");
-    document.getElementById("order-packaging-chips").innerHTML = noneChip + chips;
-    selectedPackagingId = preferredId && rows.some((m) => m.id === preferredId) ? preferredId : "";
-    updatePackagingChipsUI();
-  }
-
-  document.getElementById("order-packaging-chips").addEventListener("click", (e) => {
-    const btn = e.target.closest(".pay-chip");
-    if (!btn) return;
-    selectedPackagingId = btn.dataset.packagingId;
-    updatePackagingChipsUI();
-  });
-
   function setPaid(val) {
     paidState = val;
     const btn = document.getElementById("order-paid-toggle");
@@ -1075,11 +1069,10 @@
     }
     document.getElementById("order-lines").innerHTML = "";
     if (order && order.items && order.items.length) {
-      order.items.forEach((l) => addOrderLineFilled(l));
+      order.items.forEach((l) => addOrderLineFilled(l, order));
     }
     renderPosMenu();
     renderPaymentChips(order ? order.paymentMethodId : null);
-    renderPackagingChips(order ? order.packagingMethodId : null);
     document.getElementById("order-customer").value = order ? (order.customerName || "") : "";
     document.getElementById("order-phone").value = order ? (order.customerPhone || "") : "";
     document.getElementById("order-address").value = order ? (order.deliveryAddress || "") : "";
@@ -1128,12 +1121,13 @@
       if (row.dataset.size) line.size = row.dataset.size;
       const note = row.querySelector(".line-note").value.trim();
       if (note) line.note = note;
+      const pack = row.querySelector(".line-packaging");
+      if (pack.value) { line.packagingId = pack.value; line.packagingName = pack.selectedOptions[0].textContent; }
       lines.push(line);
     });
     if (!lines.length) { showToast(t("order_add_line"), "warning"); return; }
     const discount = readDiscount();
     if (discount && !discount.reason) { showToast(t("disc_reason_required"), "warning"); document.getElementById("disc-reason").focus(); return; }
-    const pkgMethod = packagingMethods.find((m) => m.id === selectedPackagingId);
     const payMethod = paymentMethods.find((m) => m.id === selectedPaymentId);
     const payload = {
       items: lines,
@@ -1144,8 +1138,6 @@
       description: document.getElementById("order-description").value.trim(),
       fulfillment: selectedFulfillment,
       deliveryTime: document.getElementById("order-delivery-time").value || null,
-      packagingMethodId: pkgMethod ? pkgMethod.id : null,
-      packagingMethodName: pkgMethod ? pickLocalized(pkgMethod, "name") : "",
       paymentMethodId: payMethod ? payMethod.id : null,
       paymentMethodName: payMethod ? pickLocalized(payMethod, "name") : "",
       paymentMethodKind: payMethod ? (payMethod.kind || "other") : "other",
@@ -1448,7 +1440,7 @@
     document.getElementById("bookings-rows").innerHTML = bookingsCache.map((o) => `
       <div class="entry-card" style="background:#fff;">
         <div class="entry-card-main">
-          <div class="entry-card-title">${orderItemsText(o)}</div>
+          <div class="entry-card-title">${orderItemsHtml(o)}</div>
           <div class="entry-card-meta">${orderMetaChips(o).join("")}</div>${orderNotesHtml(o)}
         </div>
         <div class="entry-card-side">

@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <title>Kitchen — Qidra wu Fakhara</title>
 <link rel="icon" href="assets/favicon.ico">
-<link rel="stylesheet" href="css/styles.css?v=20270102d">
+<link rel="stylesheet" href="css/styles.css?v=20270102e">
 <style>
   .k-grid { display: flex; flex-direction: column; gap: 12px; }
   .k-card {
@@ -110,11 +110,12 @@
 </div>
 
 <script type="module">
-  import { initI18n, getLocale, t } from "./js/i18n.js?v=20270102d";
-  import { requireAuth } from "./js/auth-guard.js?v=20270102d";
-  import { formatDateWithWeekday, keepAwake, escapeHtml, showToast } from "./js/ui.js?v=20270102d";
-  import { todayId, listOrders, KITCHEN_STATUSES, kitchenStatusOf, setKitchenStatus } from "./js/db.js?v=20270102d";
-  import { printKitchenTicket, getPrintSettings } from "./js/print.js?v=20270102d";
+  import { initI18n, getLocale, t } from "./js/i18n.js?v=20270102e";
+  import { requireAuth } from "./js/auth-guard.js?v=20270102e";
+  import { icon } from "./js/icons.js?v=20270102e";
+  import { formatDateWithWeekday, keepAwake, escapeHtml, showToast, fulfillmentLabel } from "./js/ui.js?v=20270102e";
+  import { todayId, listOrders, KITCHEN_STATUSES, kitchenStatusOf, setKitchenStatus } from "./js/db.js?v=20270102e";
+  import { printKitchenTicket, getPrintSettings } from "./js/print.js?v=20270102e";
 
   initI18n();
   keepAwake();
@@ -143,7 +144,7 @@
   }
 
   function fulfillLabel(o) {
-    return o.fulfillment === "delivery" ? t("fulfillment_delivery") : t("fulfillment_pickup");
+    return fulfillmentLabel(o);
   }
 
   let ordersCache = [], filter = "all", me = {};
@@ -194,7 +195,7 @@
     const shown = sorted.filter((o) => filter === "all" || kitchenStatusOf(o) === filter);
     setHtml(tbody, shown.map((o) => {
       const key = sortKey(o);
-      const itemsHtml = (o.items || []).map((l) => `<div><span class="qty">${l.qty}×</span>${l.itemName}${l.note ? `<div class="k-note">${escapeHtml(l.note)}</div>` : ""}</div>`).join("") || "—";
+      const itemsHtml = (o.items || []).map((l) => `<div><span class="qty">${l.qty}×</span>${escapeHtml(l.itemName)}${l.packagingName ? ` <span class="line-pack">${icon("box", { size: 11 })}${escapeHtml(l.packagingName)}</span>` : ""}${l.note ? `<div class="k-note">${escapeHtml(l.note)}</div>` : ""}</div>`).join("") || "—";
       const timeHtml = key.hasTime
         ? `<div class="k-time">${o.deliveryTime}</div>`
         : `<div class="k-time is-asap">${t("kitchen_asap")}</div>`;
@@ -205,7 +206,7 @@
           <div class="k-head">
             <span class="order-no">#${o.orderNo}</span><span class="k-customer">${o.customerName || t("kitchen_walkin")}</span>
             <span class="chip chip-cashier">${fulfillLabel(o)}</span>
-            ${o.packagingMethodName ? `<span class="chip chip-cashier">${o.packagingMethodName}</span>` : ""}
+            ${o.packagingMethodName ? `<span class="chip chip-cashier">${escapeHtml(o.packagingMethodName)}</span>` : ""}
           </div>
           <div class="k-items">${itemsHtml}</div>
           ${o.description ? `<div class="k-note k-order-note">${t("order_note_label")}: ${escapeHtml(o.description)}</div>` : ""}
